@@ -128,6 +128,18 @@
   .bigcard .b-foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;padding:0 4px;}
   .bigcard .b-foot b{font-size:13.5px;word-break:break-all;text-align:left;}
   .get-msg{text-align:center;font-size:20px;font-weight:700;color:var(--gold);margin:0 0 var(--sp-1);}
+  .a4-box{max-width:620px;margin:0 auto;}
+  .a4-preview{background:#fff;box-shadow:0 4px 18px rgba(30,41,59,.18);border:1px solid var(--line);}
+  .a4-preview svg{width:100%;height:auto;display:block;}
+  @page{size:A4;margin:0;}
+  @media print{
+    .brand-bar,.site-header,.no-print{display:none !important;}
+    body{background:#fff;}
+    .wrap{padding:0;max-width:none;}
+    .a4-box{max-width:none;}
+    .a4-preview{box-shadow:none;border:0;width:210mm;height:297mm;overflow:hidden;}
+    .a4-preview svg{width:210mm;height:297mm;}
+  }
   .cert-note{font-size:14px;color:var(--sub);margin:var(--sp-2) 0 0;text-align:center;}
   .submit-box textarea{width:100%;font-family:inherit;font-size:14px;line-height:1.6;border:1px solid var(--line);border-radius:var(--radius-md);padding:10px;resize:vertical;background:#f8fafc;color:var(--ink);}
 
@@ -894,7 +906,7 @@
           <span class="msg" id="nameMsg"></span>
         </div>
       </div>
-      ${nMaster === STAGES.length ? `<div class="card certificate"><div class="big">★ 図形の性質マスター 認定 ★</div><div>マスターカードを10枚すべて集めました。名前を入れて賞状を表示し、スクリーンショットを先生に送りましょう。</div></div>` : ''}
+      ${nMaster === STAGES.length ? `<div class="card certificate"><div class="big">★ 図形の性質マスター 認定 ★</div><div>マスターカードを10枚すべて集めました。名前を入れて賞状を表示し、スクリーンショットを先生に送りましょう。A4 の賞状を PDF で保存して印刷することもできます。</div></div>` : ''}
       <div class="stage-grid">${cards}</div>
       <div class="card submit-box" style="margin-top:var(--sp-3)">
         <p class="section-title">提出用テキスト（先生に出すときは、コピーして貼り付けます）</p>
@@ -1037,10 +1049,140 @@
           <div class="c-foot"><span>金色のカードをおすと大きく表示できます</span><span>${date}</span></div>
         </div>
         <p class="cert-note">この画面のスクリーンショットを撮って、先生に送ってください。</p>
-        <div class="actions" style="justify-content:center"><button class="btn" id="homeBtn">← 性質の一覧へ</button></div>
+        <div class="actions" style="justify-content:center">${all ? '<button class="btn primary" id="a4Btn">A4 の賞状を見る（PDF・印刷）</button>' : ''}<button class="btn" id="homeBtn">← 性質の一覧へ</button></div>
       </div>`;
     $('homeBtn').addEventListener('click', home);
+    if($('a4Btn')) $('a4Btn').addEventListener('click', () => a4View(false));
     app.querySelectorAll('.mcard.got').forEach(b => b.addEventListener('click', () => cardView(b.dataset.id)));
+    window.scrollTo(0, 0);
+  }
+
+  /* ================= A4 の賞状（印刷・PDF ダウンロード） =================
+     賞状は1枚の SVG（210×297 の比）で組み立てる。画面ではそのまま表示し、
+     PDF は SVG → canvas → JPEG にして、自前で A4 1ページの PDF に包む（外部ライブラリなし）。 */
+  const MINCHO = `'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP','Noto Serif CJK JP',serif`;
+  const GOTHIC = `'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Meiryo','Noto Sans JP','Noto Sans CJK JP',sans-serif`;
+  const xesc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function a4SVG(name, date, sample){
+    const W = 2100, H = 2970, GOLD = '#A8740F', DG = '#7A5200', INKC = '#2b2118', RED = '#D62839';
+    const t = (x, y, size, str, o) => { o = o || {};
+      return `<text x="${x}" y="${y}" font-size="${size}" font-family="${o.f || GOTHIC}" font-weight="${o.w || 700}" fill="${o.c || INKC}" text-anchor="${o.a || 'middle'}">${str}</text>`; };
+    const star = (cx, cy, r, c) => { let d = '';
+      for(let i = 0; i < 10; i++){ const rr = i % 2 ? r * 0.42 : r, a = -Math.PI / 2 + i * Math.PI / 5; d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); }
+      return `<path d="${d}Z" fill="${c}"/>`; };
+    const s = [];
+    s.push(`<rect width="${W}" height="${H}" fill="#FFFDF4"/>`);
+    // 枠（太線＋細線、四隅に星）
+    s.push(`<rect x="70" y="70" width="${W - 140}" height="${H - 140}" fill="none" stroke="${GOLD}" stroke-width="22"/>`);
+    s.push(`<rect x="118" y="118" width="${W - 236}" height="${H - 236}" fill="none" stroke="${GOLD}" stroke-width="5"/>`);
+    [[118, 118], [W - 118, 118], [118, H - 118], [W - 118, H - 118]].forEach(p =>
+      s.push(`<circle cx="${p[0]}" cy="${p[1]}" r="64" fill="#FFFDF4" stroke="${GOLD}" stroke-width="6"/>` + star(p[0], p[1], 44, GOLD)));
+    // 見出し
+    s.push(t(W / 2, 300, 52, '数学学習サイト　数学A「図形の性質」', { c: '#6b5a44', w: 400 }));
+    s.push(t(W / 2, 560, 250, '賞　　状', { f: MINCHO, c: DG }));
+    s.push(star(W / 2 - 560, 475, 56, GOLD) + star(W / 2 + 560, 475, 56, GOLD));
+    s.push(t(W / 2, 710, 84, '― 図形の性質マスター ―', { f: MINCHO }));
+    // 名前（長い名前は文字を小さくして線の中に収める）
+    const nm = String(name || '');
+    const wlen = [...nm].reduce((n, ch) => n + (/[\x20-\x7e｡-ﾟ]/.test(ch) ? 0.55 : 1), 0) || 1;
+    const ns = Math.min(132, Math.floor(1180 / wlen));
+    s.push(t(1010, 935, ns, xesc(nm), { f: MINCHO }));
+    s.push(t(W - 400, 935, 72, '殿', { f: MINCHO, a: 'end' }));
+    s.push(`<line x1="360" y1="975" x2="${W - 360}" y2="975" stroke="${INKC}" stroke-width="5"/>`);
+    // 本文
+    ['あなたは数学A「図形の性質」の10の性質について', 'すべての問題をヒントなしで解き', 'マスターカードを10枚すべて集めました',
+     'よって「図形の性質マスター」と認め', 'ここにこれを賞します'].forEach((ln, i) =>
+      s.push(t(330, 1130 + i * 100, 64, ln, { f: MINCHO, a: 'start', w: 600 })));
+    // 集めたマスターカード（5枚×2段）
+    const cw = 330, ch = 440, gap = 27.5, x0 = 170, y0 = 1650;
+    CHARS.forEach((c, k) => {
+      const x = x0 + (k % 5) * (cw + gap), y = y0 + Math.floor(k / 5) * (ch + 36);
+      s.push(`<g transform="translate(${x} ${y})">
+        <rect x="0" y="0" width="${cw}" height="${ch}" rx="30" fill="${c.l}" stroke="${c.d}" stroke-width="9"/>
+        <rect x="14" y="14" width="${cw - 28}" height="${ch - 28}" rx="20" fill="none" stroke="#fff" stroke-width="5"/>
+        <rect x="26" y="28" width="108" height="44" rx="22" fill="${c.d}"/>
+        ${t(80, 61, 28, 'No.' + (k + 1), { c: '#fff' })}
+        ${star(cw - 50, 50, 22, '#F5A400')}
+        <g transform="translate(45 76) scale(1.2)">${c.art(c)}</g>
+        <rect x="20" y="322" width="${cw - 40}" height="64" rx="16" fill="${c.d}"/>
+        ${t(cw / 2, 366, 38, c.name, { c: '#fff' })}
+        ${t(cw / 2, 422, 28, STAGES[k].card, { c: c.d })}
+      </g>`);
+    });
+    // 日付・サイト名・認定印
+    s.push(t(330, 2700, 60, date, { f: MINCHO, a: 'start', w: 600 }));
+    s.push(t(330, 2790, 46, '数学学習サイト', { a: 'start', w: 400, c: '#6b5a44' }));
+    s.push(`<g transform="translate(1740 2700) rotate(-8)">
+      <circle r="142" fill="none" stroke="${RED}" stroke-width="10"/><circle r="120" fill="none" stroke="${RED}" stroke-width="4"/>
+      ${t(0, -46, 36, '図形の性質', { c: RED })}${t(0, 40, 96, '認定', { c: RED, f: MINCHO })}${t(0, 90, 30, 'MASTER', { c: RED })}</g>`);
+    if(sample) s.push(`<text x="${W / 2}" y="${H / 2 + 180}" font-size="560" font-family="${GOTHIC}" font-weight="700" fill="${RED}" opacity=".13" text-anchor="middle" transform="rotate(-30 ${W / 2} ${H / 2})">見本</text>`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${s.join('')}</svg>`;
+  }
+
+  // SVG → JPEG（canvas）
+  function svgToJpeg(svg, w, h){
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+          c.toBlob(b => b ? res(b) : rej(new Error('toBlob')), 'image/jpeg', 0.92);
+        } catch(e) { rej(e); }
+      };
+      img.onerror = () => rej(new Error('image'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  // JPEG 1枚を A4 1ページの PDF に包む
+  async function jpegToPDF(jpegBlob, w, h){
+    const jpg = new Uint8Array(await jpegBlob.arrayBuffer());
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+    const PW = 595.28, PH = 841.89;
+    add('%PDF-1.4\n%âãÏÓ\n');
+    offs[1] = len; add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offs[2] = len; add('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offs[3] = len; add(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+    offs[4] = len; add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+    add(jpg); add('\nendstream\nendobj\n');
+    const cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    offs[5] = len; add(`5 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+    const xref = len;
+    add('xref\n0 6\n0000000000 65535 f \n' + [1, 2, 3, 4, 5].map(i => String(offs[i]).padStart(10, '0') + ' 00000 n \n').join(''));
+    add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  async function downloadPDF(name, sample){
+    const btn = $('pdfBtn'), msg = $('pdfMsg'), label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'PDF を作っています…'; msg.textContent = '';
+    try {
+      const PXW = 1654, PXH = 2339;   // A4 を 200dpi で
+      const pdf = await jpegToPDF(await svgToJpeg(a4SVG(name, today(), sample), PXW, PXH), PXW, PXH);
+      const file = `図形の性質マスター賞状_${String(name || '').replace(/[\\/:*?"<>|\s]+/g, '_')}${sample ? '_見本' : ''}.pdf`;
+      const url = URL.createObjectURL(pdf), a = document.createElement('a');
+      a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      msg.textContent = `「${file}」を保存しました。`;
+    } catch(e) {
+      msg.textContent = 'PDF を作れませんでした。「印刷する」を押して、プリンターの代わりに「PDF に保存」を選んでください。';
+    }
+    btn.disabled = false; btn.textContent = label;
+  }
+  function a4View(sample){
+    const name = sample ? (save._name || '1年A組 倉吉 太郎') : save._name;
+    app.innerHTML = `<div class="a4-box">
+      <p class="cert-note no-print" style="margin:0 0 12px">${sample ? '【先生用の見本】問題を解かなくても、賞状の見た目を確かめられます（「見本」の文字が入ります）。' : 'A4 の賞状です。PDF をダウンロードして印刷できます。'}</p>
+      <div class="a4-preview">${a4SVG(name, today(), sample)}</div>
+      <div class="actions no-print" style="justify-content:center">
+        <button class="btn primary" id="pdfBtn">PDF をダウンロード（A4）</button>
+        <button class="btn" id="printBtn">印刷する</button>
+        <button class="btn" id="backBtn">${sample ? '← アプリへ' : '← 賞状にもどる'}</button>
+      </div>
+      <p class="cert-note no-print" id="pdfMsg" aria-live="polite"></p></div>`;
+    $('pdfBtn').addEventListener('click', () => downloadPDF(name, sample));
+    $('printBtn').addEventListener('click', () => window.print());
+    $('backBtn').addEventListener('click', sample ? home : certificate);
     window.scrollTo(0, 0);
   }
 
@@ -1068,7 +1210,7 @@
 
   // 確認用：?cards=1 で全カードを一覧
   function cardsDebug(){ save._name = save._name || '1年A組 倉吉 太郎'; app.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">' + STAGES.map(bigCard).join('') + '</div>'; }
-  if(/[?&]debug=1/.test(location.search)) debug(); else if(/[?&]cards=1/.test(location.search)) cardsDebug(); else home();
+  if(/[?&]debug=1/.test(location.search)) debug(); else if(/[?&]cards=1/.test(location.search)) cardsDebug(); else if(/[?&]a4=1/.test(location.search)) a4View(true); else home();
 })();
 </script>
 </body>
