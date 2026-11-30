@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数検2級｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=20261130a">
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="index.html">数学学習サイト</a></p>
+    <nav class="site-nav" aria-label="サイト内">
+      <a href="index.html#subjects">科目から探す</a>
+      <a href="furikaeri.html">AI学習サポート</a>
+      <a href="nyushi.html">入試問題</a>
+      <a href="kenken.html" aria-current="page">数検2級</a>
+      <a href="apps/math-dungeon.html">数学ダンジョン</a>
+      <a href="iroiro.html">数学いろいろ</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <nav class="breadcrumb" aria-label="パンくずナビゲーション"><a href="index.html">トップ</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">数検2級</span></nav>
+
+  <p class="eyebrow">実用数学技能検定</p>
+  <h1 class="page-title">数検2級の合格を目指そう</h1>
+  <p class="page-lead">数学検定（数検）2級は「高校2年程度」の検定です。試験は1次（計算技能）と2次（数理技能）に分かれています。ここで練習問題を解いて、本番の形に慣れておきましょう。</p>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>試験のあらまし</h2>
+      <span>はじめて受けるときは1次・2次の両方を受けます</span>
+    </div>
+    <div id="kkExams"></div>
+    <div id="kkOfficial"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>1次（計算技能）の練習</h2>
+      <span>答えだけを書く15問・50分</span>
+    </div>
+    <div id="kkIchiji"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>2次（数理技能）の練習</h2>
+      <span>考え方も書く記述式・90分</span>
+    </div>
+    <div id="kkNiji"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>練習のしかた</h2>
+    </div>
+    <div class="topic">
+      <ol class="howto">
+        <li>模擬問題を印刷し、時計を見て<b>50分</b>で解きましょう。答えは解答用紙に書きます。</li>
+        <li>終わったら解答で丸つけをします。<b>15問中11問</b>（約70%）が合格の目安です。</li>
+        <li>まちがえた問題は、問題の右にある〔単元名〕を見て、その単元のページのプリントや動画で復習しましょう。</li>
+        <li>数日おいてから、まちがえた問題だけをもう一度解きます。何も見ずに解ければ合格に近づいています。</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  このサイトは授業用の学習教材をまとめたものです。
+</footer>
+
+<script src="data/curriculum.js?v=20261130a"></script>
+<script src="data/kenken.js?v=20261130a"></script>
+<script src="assets/site.js?v=20261130a"></script>
+<script>
+  Site.renderKenkenPage();
+</script>
+
+</body>
+</html>

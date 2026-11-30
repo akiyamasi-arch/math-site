@@ -638,3 +638,14 @@ a.ex-btn:hover, a.ex-btn:focus-visible{background:var(--orange-50);text-decorati
 .ex-name{font-size:17px;font-weight:700;line-height:1.5;color:var(--ink);}
 .ex-note{font-size:13px;line-height:1.5;color:var(--sub);}
 .ex-btns{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ---- 数検2級ページ（kenken.html）2026-11-30 ----
+   1次・2次の時間・問題数・合格の目安を2枚の枠で並べる（スマホでは縦に積む） */
+.kk-exams{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--sp-2);margin-bottom:var(--sp-2);}
+.kk-exam{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--orange-800);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);}
+.kk-exam h3{margin:0 0 8px;font-size:18px;font-weight:700;line-height:1.5;}
+.kk-exam dl{margin:0;}
+.kk-exam dl div{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6;}
+.kk-exam dt{flex:none;width:6.5em;color:var(--sub);}
+.kk-exam dd{margin:0;font-weight:700;min-width:0;}
+.kk-exam p{margin:8px 0 0;font-size:14px;color:var(--sub);line-height:1.6;}

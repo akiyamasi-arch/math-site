@@ -337,6 +337,13 @@
       </span>
       <span class="chev" aria-hidden="true">›</span>
     </a>`);
+    subjects.push(`<a class="hero-btn iroiro" href="kenken.html">
+      <span class="label">
+        <span class="name">数検2級</span>
+        <span class="meta">数学検定2級の合格を目指す・1次の模擬問題</span>
+      </span>
+      <span class="chev" aria-hidden="true">›</span>
+    </a>`);
     subjects.push(`<a class="hero-btn iroiro" href="apps/math-dungeon.html">
       <span class="label">
         <span class="name">数学ダンジョン</span>
@@ -593,6 +600,27 @@
     document.getElementById('yobikoList').innerHTML = `<div class="grid">${E.yobiko.map(y => linkCard(y, '予備校')).join('')}</div>`;
   }
 
+  // ---- 数検2級ページ（kenken.html）。データは data/kenken.js ----
+  function renderKenkenPage(){
+    const K = typeof KENKEN_DATA !== 'undefined' ? KENKEN_DATA : null;
+    if(!K) return;
+    document.getElementById('kkExams').innerHTML = `<div class="kk-exams">${K.exams.map(e => `
+      <div class="kk-exam">
+        <h3>${esc(e.name)}</h3>
+        <dl>
+          <div><dt>時間</dt><dd>${esc(e.time)}</dd></div>
+          <div><dt>問題数</dt><dd>${esc(e.count)}</dd></div>
+          <div><dt>合格の目安</dt><dd>${esc(e.pass)}</dd></div>
+        </dl>
+        ${e.note ? `<p>${esc(e.note)}</p>` : ''}
+      </div>`).join('')}</div>`;
+    const o = K.official;
+    document.getElementById('kkOfficial').innerHTML = `<div class="grid wide"><a class="card" href="${esc(o.url)}" target="_blank" rel="noopener" aria-label="${esc(o.title + '（新しいタブで開きます）')}">
+        <span class="tag">公式</span><h3>${esc(o.title)}</h3>${o.description ? `<p>${esc(o.description)}</p>` : ''}</a></div>`;
+    document.getElementById('kkIchiji').innerHTML = printListOr(byOrder(K.ichiji || []), '1次の練習問題は準備中です。');
+    document.getElementById('kkNiji').innerHTML = printListOr(byOrder(K.niji || []), '2次の練習問題は準備中です。');
+  }
+
   // データの科目名・単元名がカリキュラムに無い場合は console に警告（表示はされない）
   [['slides', D.slides], ['apps', D.apps], ['prints', D.prints], ['videos', D.videos], ['gems', D.gems]].forEach(([name, arr]) => {
     arr.forEach(x => {
@@ -606,6 +634,6 @@
 
   window.Site = {
     renderHeroButtons, renderSubjectGrid, renderNews, renderTips,
-    renderTopicsTeaser, renderTopicsPage, renderSubjectPage, renderUnitPage, renderFurikaeriPage, renderNyushiPage, updates
+    renderTopicsTeaser, renderTopicsPage, renderSubjectPage, renderUnitPage, renderFurikaeriPage, renderNyushiPage, renderKenkenPage, updates
   };
 })();
