@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>数検2級｜数学学習サイト</title>
+<title>数検｜数学学習サイト</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261130b">
+<link rel="stylesheet" href="assets/style.css?v=20261201a">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
       <a href="index.html#subjects">科目から探す</a>
       <a href="furikaeri.html">AI学習サポート</a>
       <a href="nyushi.html">入試問題</a>
-      <a href="kenken.html" aria-current="page">数検2級</a>
+      <a href="kenken.html" aria-current="page">数検</a>
       <a href="apps/math-dungeon.html">数学ダンジョン</a>
       <a href="iroiro.html">数学いろいろ</a>
     </nav>
@@ -28,11 +28,12 @@
 
 <div class="wrap">
 
-  <nav class="breadcrumb" aria-label="パンくずナビゲーション"><a href="index.html">トップ</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">数検2級</span></nav>
+  <nav class="breadcrumb" aria-label="パンくずナビゲーション"><a href="index.html">トップ</a><span class="sep" aria-hidden="true">›</span><span aria-current="page" id="kkCrumb">数検</span></nav>
 
   <p class="eyebrow">実用数学技能検定</p>
-  <h1 class="page-title">数検2級の合格を目指そう</h1>
-  <p class="page-lead">数学検定（数検）2級は「高校2年程度」の検定です。試験は1次（計算技能）と2次（数理技能）に分かれています。ここで練習問題を解いて、本番の形に慣れておきましょう。</p>
+  <h1 class="page-title" id="kkTitle">数検の合格を目指そう</h1>
+  <nav class="kk-tabs" id="kkTabs" aria-label="級の切り替え"></nav>
+  <p class="page-lead" id="kkLead"></p>
 
   <div class="section">
     <div class="section-head">
@@ -69,6 +70,7 @@
         <li>終わったら解答で丸つけをします。<b>15問中11問</b>（約70%）が合格の目安です。</li>
         <li>まちがえた問題は「公式・パターンまとめ」で同じ番号の単元を確かめ、その単元のページのプリントや動画でも復習しましょう。</li>
         <li>第1回〜第4回は、同じ番号に同じ単元の問題が入っています。苦手な番号だけを4回分続けて解くのも効果的です。</li>
+        <li>2次は90分で、考え方や途中の式も書きます。解答例と見比べて、自分の答案に足りない説明がないか確かめましょう。</li>
         <li>数日おいてから、まちがえた問題だけをもう一度解きます。何も見ずに解ければ合格に近づいています。</li>
       </ol>
     </div>
@@ -80,9 +82,9 @@
   このサイトは授業用の学習教材をまとめたものです。
 </footer>
 
-<script src="data/curriculum.js?v=20261130b"></script>
-<script src="data/kenken.js?v=20261130b"></script>
-<script src="assets/site.js?v=20261130b"></script>
+<script src="data/curriculum.js?v=20261201a"></script>
+<script src="data/kenken.js?v=20261201a"></script>
+<script src="assets/site.js?v=20261201a"></script>
 <script>
   Site.renderKenkenPage();
 </script>

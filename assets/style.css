@@ -649,3 +649,12 @@ a.ex-btn:hover, a.ex-btn:focus-visible{background:var(--orange-50);text-decorati
 .kk-exam dt{flex:none;width:6.5em;color:var(--sub);}
 .kk-exam dd{margin:0;font-weight:700;min-width:0;}
 .kk-exam p{margin:8px 0 0;font-size:14px;color:var(--sub);line-height:1.6;}
+
+/* 数検ページの級の切り替え（2026-12-01） */
+.kk-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 var(--sp-2);}
+.kk-tabs a{display:flex;flex-direction:column;align-items:flex-start;min-width:9em;padding:10px 18px;border:1px solid var(--orange-800);
+  border-radius:var(--radius-md);text-decoration:none;color:var(--orange-800);background:var(--card);font-weight:700;font-size:17px;line-height:1.4;}
+.kk-tabs a span{font-size:12.5px;font-weight:400;color:var(--sub);}
+.kk-tabs a:hover,.kk-tabs a:focus-visible{background:var(--orange-50);}
+.kk-tabs a[aria-current="page"]{background:var(--orange-800);color:#fff;}
+.kk-tabs a[aria-current="page"] span{color:#FFE8D9;}

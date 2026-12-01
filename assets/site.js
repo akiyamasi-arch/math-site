@@ -339,8 +339,8 @@
     </a>`);
     subjects.push(`<a class="hero-btn iroiro" href="kenken.html">
       <span class="label">
-        <span class="name">数検2級</span>
-        <span class="meta">数学検定2級の合格を目指す・1次の模擬問題</span>
+        <span class="name">数検</span>
+        <span class="meta">2級・準2級　1次・2次の模擬問題と公式まとめ</span>
       </span>
       <span class="chev" aria-hidden="true">›</span>
     </a>`);
@@ -602,8 +602,18 @@
 
   // ---- 数検2級ページ（kenken.html）。データは data/kenken.js ----
   function renderKenkenPage(){
-    const K = typeof KENKEN_DATA !== 'undefined' ? KENKEN_DATA : null;
-    if(!K) return;
+    const ALL = typeof KENKEN_DATA !== 'undefined' ? KENKEN_DATA : null;
+    if(!ALL) return;
+    // 級の切り替え：kenken.html は2級，kenken.html?g=j2 は準2級
+    const g = ALL[param('g')] ? param('g') : '2';
+    const K = ALL[g];
+    const urlOf = key => key === '2' ? 'kenken.html' : `kenken.html?g=${encodeURIComponent(key)}`;
+    document.getElementById('kkTabs').innerHTML = Object.keys(ALL).map(key =>
+      `<a href="${urlOf(key)}"${key === g ? ' aria-current="page"' : ''}>数検${esc(ALL[key].label)}<span>${esc(ALL[key].level)}</span></a>`).join('');
+    document.title = `数検${K.label}｜数学学習サイト`;
+    document.getElementById('kkCrumb').textContent = `数検${K.label}`;
+    document.getElementById('kkTitle').textContent = `数検${K.label}の合格を目指そう`;
+    document.getElementById('kkLead').textContent = K.lead + 'ここで練習問題を解いて，本番の形に慣れておきましょう。';
     document.getElementById('kkExams').innerHTML = `<div class="kk-exams">${K.exams.map(e => `
       <div class="kk-exam">
         <h3>${esc(e.name)}</h3>
