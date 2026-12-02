@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外接円・内接円の作図｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+  :root{
+    --orange-50:#FFEEE2; --orange-100:#FFDFCA; --orange-400:#FF8D44;
+    --orange-700:#E25100; --orange-800:#C74700; --orange-900:#AC3E00;
+    --ink:#1E293B; --sub:#475569; --line:#D9DEE6; --line-strong:#B9C2CF;
+    --bg:#FBFBFA; --card:#FFFFFF; --focus:#FFD866;
+    --blue:#1D4ED8; --teal:#0F766E; --guide:#7C8BA1;
+    --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-6:48px;
+    --radius-sm:4px; --radius-md:8px; --radius-pill:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;}
+  a{color:var(--orange-800);}
+  a:focus-visible, button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .brand-bar{height:6px;background:var(--orange-700);}
+  .site-header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--sp-2);}
+  .site-header .inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;}
+  .site-title{margin:0;font-size:18px;font-weight:700;}
+  .site-title a{color:var(--ink);text-decoration:none;}
+  .back-link{font-size:14px;font-weight:700;}
+  .wrap{max-width:1100px;margin:0 auto;padding:var(--sp-3) var(--sp-2) var(--sp-6);}
+  h1{margin:0 0 4px;font-size:26px;line-height:1.4;}
+  .lead{margin:0 0 var(--sp-3);color:var(--sub);font-size:15px;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);}
+  .section-title{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 var(--sp-1);}
+
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1);margin-bottom:var(--sp-2);}
+  .mode{border:2px solid var(--line);background:var(--card);border-radius:var(--radius-md);padding:10px 12px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);}
+  .mode .t{display:block;font-size:17px;font-weight:700;}
+  .mode .s{display:block;font-size:13px;color:var(--sub);}
+  .mode[aria-pressed="true"]{border-color:var(--orange-800);background:var(--orange-50);}
+  .mode[aria-pressed="true"] .t{color:var(--orange-900);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .presets .label{font-size:13px;font-weight:700;color:var(--sub);margin-right:4px;}
+  .presets button, .btn{border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:8px 14px;border-radius:var(--radius-pill);font-size:14px;cursor:pointer;font-family:inherit;}
+  .presets button:hover, .btn:hover{border-color:var(--orange-800);background:var(--orange-50);}
+  .btn:disabled{opacity:.35;cursor:default;}
+  .btn.primary{background:var(--orange-800);border-color:var(--orange-800);color:#fff;font-weight:700;}
+  .btn.primary:hover{background:var(--orange-900);}
+  .btn.primary:disabled{background:#94a3b8;border-color:#94a3b8;}
+
+  .main-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:var(--sp-2);align-items:start;margin-top:var(--sp-2);}
+  @media (max-width:900px){ .main-grid{grid-template-columns:1fr;} }
+  .figure{padding:var(--sp-1);}
+  .figure svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:var(--radius-sm);}
+  .fig-note{font-size:13px;color:var(--sub);margin:6px 8px 0;}
+  .vtx{cursor:grab;}
+  .vtx:active{cursor:grabbing;}
+
+  .stepper{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:var(--sp-2);padding-bottom:12px;border-bottom:1px dashed var(--line);}
+  .stepper .progress{font-size:13px;font-weight:700;color:var(--sub);text-align:center;}
+  .steps{display:flex;flex-direction:column;gap:6px;}
+  .step{display:flex;gap:10px;padding:6px 8px;margin:0 -8px;border-radius:var(--radius-md);cursor:pointer;}
+  .step:hover{background:#f8fafc;}
+  .step.dim{opacity:.38;}
+  .step.now{background:var(--orange-50);}
+  .step-num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+  .step.now .step-num{background:var(--orange-800);}
+  .step.dim .step-num{background:#cbd5e1;}
+  .step-body{font-size:15px;line-height:1.7;}
+  .step-body b{color:var(--orange-900);}
+  .reset{display:block;margin:var(--sp-2) auto 0;background:none;border:none;color:var(--sub);font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit;}
+
+  .answer{margin-top:var(--sp-2);padding:14px 16px;border:1.5px solid var(--orange-800);border-radius:var(--radius-md);background:linear-gradient(135deg,#fff3ea,#fff);}
+  .answer .label{font-size:12px;font-weight:700;color:var(--orange-800);}
+  .answer .value{font-size:16px;line-height:1.8;}
+  .answer.pending{opacity:.6;}
+  .answer.pending .value{font-size:14px;}
+  .warn{background:#fff3cd;border:1px solid #ffe08a;color:#7a5b00;padding:8px 12px;border-radius:var(--radius-md);font-size:14px;margin:6px 8px 0;}
+
+  /* 作図のアニメーション（ステップを進めたときに新しく出た線だけ） */
+  .draw{animation:draw 1.1s ease-out forwards;}
+  @keyframes draw{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
+  .pop{animation:pop .5s ease-out both;}
+  @keyframes pop{from{opacity:0;}to{opacity:1;}}
+  @media (prefers-reduced-motion: reduce){ .draw,.pop{animation:none;stroke-dashoffset:0;} }
+</style>
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=mathA&u=zukei-seishitsu">← 単元ページに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>外接円・内接円の作図</h1>
+  <p class="lead">三角形の畑に、3つの角の杭すべてに水が届くスプリンクラー（外心）や、畑にちょうど収まる円形タンク（内心）を置くには？ コンパスと定規で、1段階ずつ作図して確かめます。頂点 A・B・C は指やマウスで動かせます。</p>
+
+  <div class="card">
+    <div class="modes" role="group" aria-label="作図するもの">
+      <button class="mode" id="modeCircum" aria-pressed="true"><span class="t">外接円（外心）</span><span class="s">3つの頂点を通る円</span></button>
+      <button class="mode" id="modeIn" aria-pressed="false"><span class="t">内接円（内心）</span><span class="s">3つの辺に接する円</span></button>
+    </div>
+    <div class="presets">
+      <span class="label">三角形の形：</span>
+      <button data-preset="acute">鋭角三角形</button>
+      <button data-preset="right">直角三角形</button>
+      <button data-preset="obtuse">鈍角三角形</button>
+      <button data-preset="equi">正三角形</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card figure">
+      <svg id="fig" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" aria-label="作図の図"></svg>
+      <div id="figNote"></div>
+    </div>
+
+    <div>
+      <div class="card">
+        <p class="section-title">作図の手順</p>
+        <div class="stepper">
+          <button class="btn" id="prevBtn">◀ 前へ</button>
+          <span class="progress" id="progress"></span>
+          <button class="btn primary" id="nextBtn">次へ ▶</button>
+        </div>
+        <div class="steps" id="steps"></div>
+        <button class="reset" id="resetBtn">最初からやり直す</button>
+      </div>
+      <div class="answer pending" id="answer">
+        <div class="label">わかったこと</div>
+        <div class="value" id="answerValue">手順を最後まで進めると表示されます</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const svg = $('fig');
+  const W = 640, H = 480, PAD = 36;
+  const UNIT = 20;                      // 方眼1マス = 20px = 1m
+
+  // ---- ベクトル計算 ----
+  const sub = (p, q) => ({ x: p.x - q.x, y: p.y - q.y });
+  const add = (p, q) => ({ x: p.x + q.x, y: p.y + q.y });
+  const mul = (p, k) => ({ x: p.x * k, y: p.y * k });
+  const dot = (p, q) => p.x * q.x + p.y * q.y;
+  const cross = (p, q) => p.x * q.y - p.y * q.x;
+  const len = p => Math.hypot(p.x, p.y);
+  const dist = (p, q) => len(sub(p, q));
+  const unit = p => mul(p, 1 / len(p));
+  const perp = p => ({ x: -p.y, y: p.x });
+  const mid = (p, q) => mul(add(p, q), 0.5);
+  const ang = p => Math.atan2(p.y, p.x);
+  const footOn = (P, A, B) => { const v = sub(B, A); return add(A, mul(v, dot(sub(P, A), v) / dot(v, v))); };
+  const m = px => (px / UNIT).toFixed(1);
+
+  function circumcenter(A, B, C){
+    const d = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+    const a2 = A.x*A.x + A.y*A.y, b2 = B.x*B.x + B.y*B.y, c2 = C.x*C.x + C.y*C.y;
+    const O = { x: (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / d,
+                y: (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / d };
+    return { ...O, r: dist(O, A) };
+  }
+  function incenter(A, B, C){
+    const a = dist(B, C), b = dist(C, A), c = dist(A, B), p = a + b + c;
+    const I = { x: (a * A.x + b * B.x + c * C.x) / p, y: (a * A.y + b * B.y + c * C.y) / p };
+    const area = Math.abs(cross(sub(B, A), sub(C, A))) / 2;
+    return { ...I, r: 2 * area / p };
+  }
+  // 半直線 V + t·w と 線分PQ の交点（なければ null）
+  function rayHit(V, w, P, Q){
+    const e = sub(Q, P), den = cross(w, e);
+    if(Math.abs(den) < 1e-9) return null;
+    const t = cross(sub(P, V), e) / den, s = cross(sub(P, V), w) / den;
+    return (t > 0 && s >= -1e-6 && s <= 1 + 1e-6) ? add(V, mul(w, t)) : null;
+  }
+
+  // ---- 状態 ----
+  const PRESETS = {
+    acute:  [{x:140,y:370},{x:500,y:370},{x:290,y:110}],
+    right:  [{x:170,y:290},{x:470,y:290},{x:245,y:160.10}],     // ∠C = 90°（ABが直径）
+    obtuse: [{x:110,y:380},{x:530,y:380},{x:250,y:300}],
+    equi:   [{x:170,y:390},{x:470,y:390},{x:320,y:130.19}]
+  };
+  let P = PRESETS.acute.map(p => ({...p}));
+  let mode = 'circum';      // 'circum' | 'in'
+  let level = 0;
+  let drag = null;
+
+  const MAX = { circum: 7, in: 10 };
+
+  // ---- SVG の部品 ----
+  const S = {
+    guide: 'stroke="#7C8BA1" stroke-width="1.6" fill="none" stroke-dasharray="6 5"',
+    mark: '#7C8BA1'
+  };
+  function arcPath(c, r, a1, a2){
+    const p1 = add(c, { x: r * Math.cos(a1), y: r * Math.sin(a1) });
+    const p2 = add(c, { x: r * Math.cos(a2), y: r * Math.sin(a2) });
+    const large = (a2 - a1) > Math.PI ? 1 : 0;
+    return `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 ${large} 1 ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+  }
+  // 弧は「なぞるように」かく（pathLength=1 で長さに関係なく同じ速さ）
+  const arc = (c, r, a1, a2, cls) => `<path d="${arcPath(c, r, a1, a2)}" stroke="#7C8BA1" stroke-width="1.8" fill="none" pathLength="1" stroke-dasharray="1" ${cls ? `class="${cls}"` : ''}/>`;
+  const seg = (p, q, color, w, extra = '', cls = '') =>
+    `<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" ${extra} ${cls ? `class="${cls}"` : ''}/>`;
+  const drawSeg = (p, q, color, w, cls) => seg(p, q, color, w, 'pathLength="1" stroke-dasharray="1"', cls);
+  const dotAt = (p, r, fill, stroke = 'none', cls = '') => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2" ${cls ? `class="${cls}"` : ''}/>`;
+  const label = (p, txt, color, cls = '', size = 17) =>
+    `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" fill="${color}" font-size="${size}" font-weight="700" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4" ${cls ? `class="${cls}"` : ''}>${txt}</text>`;
+  // 長さが等しいことを示すしるし（線分の真ん中に短い線）
+  function tick(p, q, n, color){
+    const c = mid(p, q), u = unit(sub(q, p)), nn = perp(u);
+    let s = '';
+    for(let i = 0; i < n; i++){
+      const o = add(c, mul(u, (i - (n - 1) / 2) * 5));
+      s += seg(add(o, mul(nn, 6)), add(o, mul(nn, -6)), color, 2);
+    }
+    return s;
+  }
+  // 辺に対してどちら側にラベルを出すか（三角形の外側へ）
+  function outward(p, G, d){ return add(p, mul(unit(sub(p, G)), d)); }
+
+  // ---- 作図データ ----
+  // 線分PQの垂直二等分線の作図
+  function perpBisector(Pp, Qq){
+    const L = dist(Pp, Qq), r = Math.max(L * 0.66, L / 2 + 20);
+    const Mm = mid(Pp, Qq), n = perp(unit(sub(Qq, Pp)));
+    const h = Math.sqrt(r * r - (L / 2) * (L / 2));
+    const X1 = add(Mm, mul(n, h)), X2 = add(Mm, mul(n, -h));
+    const phi = ang(sub(Qq, Pp)), th = Math.acos((L / 2) / r), mg = 0.28;
+    return {
+      arcP: [Pp, r, phi - th - mg, phi + th + mg],
+      arcQ: [Qq, r, phi + Math.PI - th - mg, phi + Math.PI + th + mg],
+      X1, X2, M: Mm, n,
+      line: [add(Mm, mul(n, -1200)), add(Mm, mul(n, 1200))]
+    };
+  }
+  // 頂点Vの角（辺VP・VQ）の二等分線の作図
+  function angleBisector(V, Pp, Qq){
+    const u1 = unit(sub(Pp, V)), u2 = unit(sub(Qq, V));
+    const r = Math.max(32, Math.min(dist(V, Pp), dist(V, Qq)) * 0.3);
+    const D = add(V, mul(u1, r)), E = add(V, mul(u2, r));
+    let a1 = ang(u1), a2 = ang(u2);
+    let d = a2 - a1; while(d > Math.PI) d -= 2 * Math.PI; while(d < -Math.PI) d += 2 * Math.PI;
+    const lo = Math.min(a1, a1 + d), hi = Math.max(a1, a1 + d);
+    const X = sub(add(D, E), V);                         // 2つの弧の交点（ひし形の4つ目の頂点）
+    const w = unit(sub(X, V));
+    const aD = ang(sub(X, D)), aE = ang(sub(X, E));
+    return { r, D, E, X, w, arcV: [V, r, lo - 0.18, hi + 0.18], arcD: [D, r, aD - 0.32, aD + 0.32], arcE: [E, r, aE - 0.32, aE + 0.32] };
+  }
+  // 点Iから直線BCへの垂線の作図
+  function perpendicular(I, Bb, Cc){
+    const Hh = footOn(I, Bb, Cc), d = dist(I, Hh);
+    const R = Math.max(d * 1.45, d + 24);
+    const u = unit(sub(Cc, Bb)), c = Math.sqrt(R * R - d * d);
+    const P1 = add(Hh, mul(u, -c)), P2 = add(Hh, mul(u, c));
+    const Q = sub(mul(Hh, 2), I);                        // 2つの弧の交点（Iの反対側）
+    const aI = ang(sub(Hh, I)), th = Math.acos(d / R) + 0.22;
+    const a1 = ang(sub(Q, P1)), a2 = ang(sub(Q, P2));
+    return { H: Hh, d, R, P1, P2, Q, u, arcI: [I, R, aI - th, aI + th], arc1: [P1, R, a1 - 0.3, a1 + 0.3], arc2: [P2, R, a2 - 0.3, a2 + 0.3] };
+  }
+
+  function triangleType(A, B, C){
+    const angAt = (V, X, Y) => Math.acos(Math.max(-1, Math.min(1, dot(unit(sub(X, V)), unit(sub(Y, V))))));
+    const angs = [angAt(A, B, C), angAt(B, C, A), angAt(C, A, B)];
+    const mx = Math.max(...angs), deg = mx * 180 / Math.PI, at = 'ABC'[angs.indexOf(mx)];
+    if(Math.abs(deg - 90) < 1.5) return { kind: 'right', at };
+    return { kind: deg > 90 ? 'obtuse' : 'acute', at };
+  }
+
+  // ---- 描画 ----
+  function draw(animate){
+    const [A, B, C] = P;
+    const G = mul(add(add(A, B), C), 1 / 3);
+    const area = Math.abs(cross(sub(B, A), sub(C, A))) / 2;
+    const ok = area > 1500 && Math.min(dist(A, B), dist(B, C), dist(C, A)) > 40;
+    // その段階で新しく出たものだけアニメーションさせる（ドラッグ中は動かさない）
+    const an = lv => (animate && lv === level) ? 'draw' : '';
+    const ap = lv => (animate && lv === level) ? 'pop' : '';
+    const s = [];
+
+    // 方眼
+    s.push(`<defs><pattern id="grid" width="${UNIT}" height="${UNIT}" patternUnits="userSpaceOnUse"><path d="M${UNIT},0 L0,0 0,${UNIT}" fill="none" stroke="#E6EAF0" stroke-width="1"/></pattern></defs>`);
+    s.push(`<rect width="${W}" height="${H}" fill="#FCFDF8"/><rect width="${W}" height="${H}" fill="url(#grid)"/>`);
+    // 畑（三角形）
+    s.push(`<polygon points="${P.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="rgba(132,204,22,.13)" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>`);
+
+    let note = '';
+    if(!ok){
+      note = '<div class="warn">三角形がつぶれています。頂点を少し離してください。</div>';
+    } else if(mode === 'circum'){
+      const O = circumcenter(A, B, C);
+      const ab = perpBisector(A, B), bc = perpBisector(B, C), ca = perpBisector(C, A);
+      if(level === 0) s.push(seg(A, B, 'var(--orange-400)', 7, 'opacity=".45"'));
+      if(level >= 1) s.push(arc(...ab.arcP, an(1)));
+      if(level >= 2){ s.push(arc(...ab.arcQ, an(2))); s.push(dotAt(ab.X1, 4.5, S.mark, 'none', ap(2)), dotAt(ab.X2, 4.5, S.mark, 'none', ap(2))); }
+      if(level >= 3){
+        s.push(drawSeg(ab.line[0], ab.line[1], 'var(--orange-800)', 2.6, an(3)));
+        s.push(`<g class="${ap(3)}">${tick(A, ab.M, 1, 'var(--orange-800)')}${tick(ab.M, B, 1, 'var(--orange-800)')}</g>`);
+      }
+      if(level >= 4){
+        s.push(arc(...bc.arcP, an(4)), arc(...bc.arcQ, an(4)));
+        s.push(dotAt(bc.X1, 4.5, S.mark, 'none', ap(4)), dotAt(bc.X2, 4.5, S.mark, 'none', ap(4)));
+      }
+      if(level >= 5){
+        s.push(drawSeg(bc.line[0], bc.line[1], 'var(--orange-800)', 2.6, an(5)));
+        s.push(`<g class="${ap(5)}">${tick(B, bc.M, 2, 'var(--orange-800)')}${tick(bc.M, C, 2, 'var(--orange-800)')}</g>`);
+      }
+      if(level >= 6){
+        s.push(seg(ca.line[0], ca.line[1], 'var(--orange-800)', 2, 'stroke-dasharray="3 7" opacity=".8"', ap(6)));
+        s.push(`<g class="${ap(6)}">${[A, B, C].map(V => seg(O, V, 'var(--blue)', 2)).join('')}${[A, B, C].map((V, i) => label(add(mid(O, V), mul(unit(perp(sub(V, O))), 14)), m(O.r) + 'm', 'var(--blue)', '', 14)).join('')}</g>`);
+      }
+      if(level >= 7) s.push(`<circle cx="${O.x}" cy="${O.y}" r="${O.r}" fill="rgba(29,78,216,.06)" stroke="var(--blue)" stroke-width="3" pathLength="1" stroke-dasharray="1" class="${an(7)}"/>`);
+      if(level >= 5){
+        s.push(dotAt(O, 6.5, 'var(--ink)', '#fff', ap(5)));
+        s.push(label(add(O, { x: 16, y: -14 }), 'O', 'var(--ink)', ap(5), 18));
+      }
+      const outside = O.x < 0 || O.x > W || O.y < 0 || O.y > H;
+      if(level >= 5 && outside) note = '<p class="fig-note">外心 O が画面の外に出ています。頂点を動かして三角形を細長くしすぎないようにすると見えます。</p>';
+    } else {
+      const I = incenter(A, B, C);
+      const bA = angleBisector(A, B, C), bB = angleBisector(B, C, A), bC = angleBisector(C, A, B);
+      const pr = perpendicular(I, B, C);
+      if(level === 0){ s.push(seg(A, B, 'var(--orange-400)', 7, 'opacity=".45"'), seg(A, C, 'var(--orange-400)', 7, 'opacity=".45"')); }
+      if(level >= 1){ s.push(arc(...bA.arcV, an(1))); s.push(dotAt(bA.D, 4.5, S.mark, 'none', ap(1)), dotAt(bA.E, 4.5, S.mark, 'none', ap(1))); }
+      if(level >= 2){ s.push(arc(...bA.arcD, an(2)), arc(...bA.arcE, an(2))); s.push(dotAt(bA.X, 4.5, S.mark, 'none', ap(2))); }
+      const endA = rayHit(A, bA.w, B, C) || add(A, mul(bA.w, 300));
+      const endB = rayHit(B, bB.w, C, A) || add(B, mul(bB.w, 300));
+      const endC = rayHit(C, bC.w, A, B) || add(C, mul(bC.w, 300));
+      if(level >= 3) s.push(drawSeg(A, endA, 'var(--teal)', 2.6, an(3)));
+      if(level >= 4){
+        s.push(arc(...bB.arcV, an(4)), arc(...bB.arcD, an(4)), arc(...bB.arcE, an(4)));
+        s.push(dotAt(bB.D, 4.5, S.mark, 'none', ap(4)), dotAt(bB.E, 4.5, S.mark, 'none', ap(4)), dotAt(bB.X, 4.5, S.mark, 'none', ap(4)));
+      }
+      if(level >= 5) s.push(drawSeg(B, endB, 'var(--teal)', 2.6, an(5)));
+      if(level >= 6){
+        if(level < 9) s.push(seg(add(B, mul(pr.u, -400)), add(C, mul(pr.u, 400)), '#94a3b8', 1.4, 'stroke-dasharray="2 5"', ap(6)));
+        s.push(arc(...pr.arcI, an(6)));
+        s.push(dotAt(pr.P1, 4.5, S.mark, 'none', ap(6)), dotAt(pr.P2, 4.5, S.mark, 'none', ap(6)));
+      }
+      if(level >= 7){ s.push(arc(...pr.arc1, an(7)), arc(...pr.arc2, an(7))); s.push(dotAt(pr.Q, 4.5, S.mark, 'none', ap(7))); }
+      if(level >= 8){
+        s.push(seg(pr.H, pr.Q, 'var(--blue)', 1.6, 'stroke-dasharray="4 4"', ap(8)));
+        s.push(drawSeg(I, pr.H, 'var(--blue)', 2.8, an(8)));
+        // 直角のしるし
+        const u = pr.u, n = unit(sub(I, pr.H)), k = 10;
+        const c1 = add(pr.H, mul(n, k)), c2 = add(c1, mul(u, k)), c3 = add(pr.H, mul(u, k));
+        s.push(`<path d="M${c1.x},${c1.y} L${c2.x},${c2.y} L${c3.x},${c3.y}" fill="none" stroke="var(--blue)" stroke-width="1.6" class="${ap(8)}"/>`);
+        s.push(dotAt(pr.H, 5, '#fff', 'var(--blue)', ap(8)));
+        s.push(label(outward(pr.H, I, 18), 'H', 'var(--blue)', ap(8)));
+      }
+      if(level >= 9){
+        s.push(seg(C, endC, 'var(--teal)', 2, 'stroke-dasharray="3 7"', ap(9)));
+        const f2 = footOn(I, C, A), f3 = footOn(I, A, B);
+        s.push(`<g class="${ap(9)}">${seg(I, f2, 'var(--blue)', 2)}${seg(I, f3, 'var(--blue)', 2)}</g>`);
+        s.push(`<g class="${ap(9)}">${[pr.H, f2, f3].map(f => label(add(mid(I, f), mul(unit(perp(sub(f, I))), 14)), m(I.r) + 'm', 'var(--blue)', '', 14)).join('')}</g>`);
+      }
+      if(level >= 10) s.push(`<circle cx="${I.x}" cy="${I.y}" r="${I.r}" fill="rgba(29,78,216,.08)" stroke="var(--blue)" stroke-width="3" pathLength="1" stroke-dasharray="1" class="${an(10)}"/>`);
+      if(level >= 5){
+        s.push(dotAt(I, 6.5, 'var(--ink)', '#fff', ap(5)));
+        s.push(label(add(I, { x: 15, y: -15 }), 'I', 'var(--ink)', ap(5), 18));
+      }
+    }
+
+    // 頂点（ドラッグできる）
+    P.forEach((p, i) => {
+      const lp = outward(p, G, 22);
+      s.push(`<g class="vtx" data-v="${i}"><circle cx="${p.x}" cy="${p.y}" r="22" fill="transparent"/>${dotAt(p, 7, '#fff', '#334155')}${label(lp, 'ABC'[i], '#334155')}</g>`);
+    });
+
+    svg.innerHTML = s.join('');
+    $('figNote').innerHTML = note || '<p class="fig-note">方眼1マス＝1m。頂点 A・B・C をドラッグすると、作図もいっしょに動きます。</p>';
+  }
+
+  // ---- 手順の文 ----
+  function stepsFor(){
+    const [A, B, C] = P;
+    if(mode === 'circum'){
+      const O = circumcenter(A, B, C);
+      return [
+        { lv: 1, t: 'コンパスを<b>辺ABの半分より長く</b>開き、点Aを中心に弧をかく。' },
+        { lv: 2, t: '<b>半径を変えずに</b>、点Bを中心に弧をかく。2つの弧は2点で交わる。' },
+        { lv: 3, t: '2つの交点を直線で結ぶ。これが辺ABの<b>垂直二等分線</b>。この線上の点は、<b>AとBから等しい距離</b>にある。' },
+        { lv: 4, t: '辺BCでも同じように、BとCを中心に同じ半径の弧をかく。' },
+        { lv: 5, t: '交点を結んで辺BCの垂直二等分線を引く。2本の交点を<b>O</b>とする。OはAとBから等距離、BとCからも等距離。' },
+        { lv: 6, t: `確かめ：辺CAの垂直二等分線（点線）も、<b>Oを通る</b>。OA＝OB＝OC＝${m(O.r)}m で、3つの頂点から等距離。この点Oが<b>外心</b>。` },
+        { lv: 7, t: `Oを中心、半径OA（${m(O.r)}m）で円をかくと、3つの頂点をすべて通る<b>外接円</b>ができる。` }
+      ];
+    }
+    const I = incenter(A, B, C);
+    return [
+      { lv: 1, t: 'コンパスを適当な長さに開き、頂点Aを中心に弧をかく。辺AB・ACと交わった2点に印をつける。' },
+      { lv: 2, t: 'その2点を中心に、<b>同じ半径で</b>弧をかき、交点を見つける。' },
+      { lv: 3, t: '頂点Aと交点を結ぶ。これが<b>∠Aの二等分線</b>。この線上の点は、<b>辺ABと辺ACから等しい距離</b>にある。' },
+      { lv: 4, t: '頂点Bでも同じように、弧を3つかく。' },
+      { lv: 5, t: 'Bと交点を結んで∠Bの二等分線を引く。2本の交点を<b>I</b>とする。Iは3つの辺から等距離。この点Iが<b>内心</b>。' },
+      { lv: 6, t: 'でも、まだ円の<b>半径</b>がわからない。辺BCへ垂線を引くために、Iを中心に、直線BCと2点で交わる弧をかく。' },
+      { lv: 7, t: 'その2点を中心に、同じ半径で弧をかき、交点を見つける。' },
+      { lv: 8, t: 'Iと交点を結ぶと、辺BCに<b>垂直</b>な直線になる。辺BCとの交点を<b>H</b>とすると、IHが内接円の半径。' },
+      { lv: 9, t: `確かめ：∠Cの二等分線（点線）も<b>Iを通る</b>。Iから3つの辺までの距離は、どれも${m(I.r)}m。` },
+      { lv: 10, t: `Iを中心、半径IH（${m(I.r)}m）で円をかくと、3つの辺すべてに接する<b>内接円</b>ができる。` }
+    ];
+  }
+  const LABELS = {
+    circum: ['三角形を確認', '① 弧をかく', '② 弧をかく', '③ 垂直二等分線', '④ 弧をかく', '⑤ 外心O', '⑥ 確かめ', '⑦ 外接円'],
+    in: ['三角形を確認', '① 弧をかく', '② 弧をかく', '③ 角の二等分線', '④ 弧をかく', '⑤ 内心I', '⑥ 弧をかく', '⑦ 弧をかく', '⑧ 垂線と接点H', '⑨ 確かめ', '⑩ 内接円']
+  };
+
+  function summary(){
+    const [A, B, C] = P;
+    if(mode === 'circum'){
+      const t = triangleType(A, B, C);
+      const where = t.kind === 'acute' ? '今の三角形は<b>鋭角三角形</b>なので、外心は三角形の<b>内部</b>にあります。'
+                  : t.kind === 'right' ? `今の三角形は∠${t.at}が直角の<b>直角三角形</b>なので、外心は<b>斜辺の中点</b>にあります。`
+                  : `今の三角形は∠${t.at}が鈍角の<b>鈍角三角形</b>なので、外心は三角形の<b>外部</b>にあります。`;
+      return `外心は<b>3辺の垂直二等分線の交点</b>。3つの頂点から等しい距離にあるので、外接円の中心になります。<br>${where} 形を変えて確かめてみよう。`;
+    }
+    return '内心は<b>3つの角の二等分線の交点</b>。3つの辺から等しい距離にあるので、内接円の中心になります。半径は、内心から辺に下ろした<b>垂線の長さ</b>です。内心は、どんな三角形でも必ず内部にあります。';
+  }
+
+  function renderSteps(){
+    const steps = stepsFor();
+    $('steps').innerHTML = steps.map((st, i) =>
+      `<div class="step${st.lv > level ? ' dim' : ''}${st.lv === level ? ' now' : ''}" data-lv="${st.lv}">
+         <div class="step-num">${i + 1}</div><div class="step-body">${st.t}</div></div>`).join('');
+    $('progress').textContent = `${LABELS[mode][level]}（${level}/${MAX[mode]}）`;
+    $('prevBtn').disabled = level <= 0;
+    $('nextBtn').disabled = level >= MAX[mode];
+    $('nextBtn').textContent = level >= MAX[mode] ? '完成' : '次へ ▶';
+    const done = level >= MAX[mode];
+    $('answer').classList.toggle('pending', !done);
+    $('answerValue').innerHTML = done ? summary() : '手順を最後まで進めると表示されます';
+  }
+
+  function goTo(n, animate = true){
+    level = Math.max(0, Math.min(MAX[mode], n));
+    draw(animate);
+    renderSteps();
+  }
+
+  $('steps').addEventListener('click', e => {
+    const el = e.target.closest('.step'); if(!el) return;
+    const lv = +el.dataset.lv;
+    goTo(lv === level ? lv - 1 : lv);     // いまの段階をもう一度押すと1つ戻る
+  });
+  $('prevBtn').addEventListener('click', () => goTo(level - 1));
+  $('nextBtn').addEventListener('click', () => goTo(level + 1));
+  $('resetBtn').addEventListener('click', () => goTo(0));
+  document.addEventListener('keydown', e => {
+    if(e.target.closest('input,textarea')) return;
+    if(e.key === 'ArrowRight') goTo(level + 1);
+    if(e.key === 'ArrowLeft') goTo(level - 1);
+  });
+
+  function setMode(md){
+    mode = md;
+    $('modeCircum').setAttribute('aria-pressed', md === 'circum');
+    $('modeIn').setAttribute('aria-pressed', md === 'in');
+    goTo(0);
+  }
+  $('modeCircum').addEventListener('click', () => setMode('circum'));
+  $('modeIn').addEventListener('click', () => setMode('in'));
+
+  // 形を変えても、作図の段階はそのまま（図だけが追いかける）
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    P = PRESETS[b.dataset.preset].map(p => ({...p}));
+    draw(false); renderSteps();
+  }));
+
+  // ---- ドラッグ ----
+  function toSvg(e){
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  svg.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.vtx'); if(!g) return;
+    drag = +g.dataset.v;
+    svg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove', e => {
+    if(drag === null) return;
+    const p = toSvg(e);
+    P[drag] = { x: Math.min(W - PAD, Math.max(PAD, p.x)), y: Math.min(H - PAD, Math.max(PAD, p.y)) };
+    draw(false); renderSteps();
+  });
+  const end = () => { drag = null; };
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', end);
+
+  goTo(0, false);
+})();
+</script>
+</body>
+</html>
