@@ -85,6 +85,31 @@
   .pop{animation:pop .5s ease-out both;}
   @keyframes pop{from{opacity:0;}to{opacity:1;}}
   @media (prefers-reduced-motion: reduce){ .draw,.pop{animation:none;stroke-dashoffset:0;} }
+
+  /* フェーズ切りかえ（作図／農場ミッション） */
+  .phases{display:flex;gap:0;margin-bottom:var(--sp-2);border-bottom:2px solid var(--line);}
+  .phase{border:none;background:none;font-family:inherit;font-size:16px;font-weight:700;color:var(--sub);padding:10px 16px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px;}
+  .phase[aria-selected="true"]{color:var(--orange-900);border-bottom-color:var(--orange-800);}
+  .phase .tag{display:inline-block;font-size:11px;background:var(--orange-50);color:var(--orange-900);border-radius:var(--radius-pill);padding:1px 8px;margin-left:6px;vertical-align:2px;}
+  [hidden]{display:none !important;}
+
+  /* 農場ミッション */
+  .missions{display:flex;flex-wrap:wrap;gap:8px;}
+  .missions button{border:1.5px solid var(--line);background:var(--card);border-radius:var(--radius-pill);padding:8px 14px;font-size:14px;font-family:inherit;cursor:pointer;color:var(--ink);}
+  .missions button[aria-pressed="true"]{border-color:var(--orange-800);background:var(--orange-50);font-weight:700;}
+  .missions .ok{color:#15803d;font-weight:700;margin-left:4px;}
+  .story{font-size:15px;line-height:1.8;margin:0 0 12px;}
+  .goal{font-size:14px;font-weight:700;color:var(--orange-900);background:var(--orange-50);border-radius:var(--radius-md);padding:8px 12px;margin-bottom:12px;}
+  .readout{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px;}
+  .readout td{padding:4px 6px;border-bottom:1px solid var(--line);}
+  .readout td.v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
+  .readout tr.hl td{color:var(--blue);}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .result{margin-top:12px;padding:12px 14px;border-radius:var(--radius-md);font-size:15px;line-height:1.8;}
+  .result.good{background:#ecfdf3;border:1.5px solid #16a34a;}
+  .result.info{background:#f1f5f9;border:1px solid var(--line);color:var(--sub);}
+  .hint-text{font-size:14px;color:var(--sub);margin-top:8px;}
+  #storyFig{cursor:crosshair;}
 </style>
 </head>
 <body>
@@ -101,6 +126,12 @@
   <h1>外接円・内接円の作図</h1>
   <p class="lead">三角形の畑に、3つの角の杭すべてに水が届くスプリンクラー（外心）や、畑にちょうど収まる円形タンク（内心）を置くには？ コンパスと定規で、1段階ずつ作図して確かめます。頂点 A・B・C は指やマウスで動かせます。</p>
 
+  <div class="phases" role="tablist">
+    <button class="phase" id="phaseBuild" role="tab" aria-selected="true">教科書どおりに作図する</button>
+    <button class="phase" id="phaseStory" role="tab" aria-selected="false">農場ミッション<span class="tag">おまけ</span></button>
+  </div>
+
+  <div id="buildPhase">
   <div class="card">
     <div class="modes" role="group" aria-label="作図するもの">
       <button class="mode" id="modeCircum" aria-pressed="true"><span class="t">外接円（外心）</span><span class="s">3つの頂点を通る円</span></button>
@@ -135,6 +166,33 @@
       <div class="answer pending" id="answer">
         <div class="label">わかったこと</div>
         <div class="value" id="answerValue">手順を最後まで進めると表示されます</div>
+      </div>
+    </div>
+  </div>
+  </div><!-- /buildPhase -->
+
+  <div id="storyPhase" hidden>
+    <div class="card">
+      <p class="section-title">作図で覚えたことを、農場の問題に使ってみよう</p>
+      <div class="missions" id="missions"></div>
+    </div>
+    <div class="main-grid">
+      <div class="card figure">
+        <svg id="storyFig" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" aria-label="農場の図"></svg>
+        <p class="fig-note" id="storyNote"></p>
+      </div>
+      <div class="card">
+        <p class="section-title" id="mTitle"></p>
+        <p class="story" id="mStory"></p>
+        <div class="goal" id="mGoal"></div>
+        <table class="readout" id="readout"></table>
+        <div class="btn-row">
+          <button class="btn" id="hintBtn">ヒント</button>
+          <button class="btn" id="checkBtn">作図で確かめる</button>
+          <button class="btn primary" id="nextMission">次のミッション ▶</button>
+        </div>
+        <div class="hint-text" id="hintText"></div>
+        <div id="mResult"></div>
       </div>
     </div>
   </div>
@@ -457,7 +515,7 @@
   $('nextBtn').addEventListener('click', () => goTo(level + 1));
   $('resetBtn').addEventListener('click', () => goTo(0));
   document.addEventListener('keydown', e => {
-    if(e.target.closest('input,textarea')) return;
+    if(e.target.closest('input,textarea') || $('buildPhase').hidden) return;
     if(e.key === 'ArrowRight') goTo(level + 1);
     if(e.key === 'ArrowLeft') goTo(level - 1);
   });
@@ -497,6 +555,198 @@
   const end = () => { drag = null; };
   svg.addEventListener('pointerup', end);
   svg.addEventListener('pointercancel', end);
+
+  // =====================================================================
+  //  おまけ：農場ミッション（作図で覚えた外心・内心を、農場の問題に使う）
+  // =====================================================================
+  const sfig = $('storyFig');
+  const MISSIONS = [
+    { kind: 'circum', short: '① 梨の木に水やり',
+      tri: [{x:130,y:380},{x:510,y:360},{x:330,y:100}], start: {x:560,y:440},
+      story: '三角形の果樹園の角に、梨の木A・B・Cが1本ずつ植わっています。1台のスプリンクラーで、3本に<b>同じ量</b>の水をやりたい。3本の木から<b>等しい距離</b>になる場所をさがして、スプリンクラーを置こう。',
+      goal: 'ねらい：3本の木までの距離をそろえる' },
+    { kind: 'in', short: '② 円形の花壇',
+      tri: [{x:110,y:400},{x:540,y:400},{x:200,y:90}], start: {x:190,y:350},
+      story: '三角形の畑の中に、まるい花壇を作ります。畑から<b>はみ出さずに</b>、<b>できるだけ大きな</b>花壇にしたい。花壇の中心をどこにすればよいでしょう。中心を動かすと、そこではみ出さない一番大きな円がかかれます。',
+      goal: 'ねらい：花壇の半径をいちばん大きくする' },
+    { kind: 'circum', short: '③ 細長い果樹園',
+      tri: [{x:150,y:200},{x:490,y:200},{x:260,y:130}], start: {x:330,y:180},
+      story: '今度の果樹園は、細長い三角形です。①と同じように、3本の木から<b>等しい距離</b>になる場所にスプリンクラーを置こう。畑の中だけをさがしていると、見つからないかも…？',
+      goal: 'ねらい：3本の木までの距離をそろえる' }
+  ];
+  const TOL = 12;                 // 正解とみなす距離（約0.6m）
+  let mi = 0, item = null, hint = 0, checked = false, best = 0, sDrag = false;
+  const cleared = [false, false, false];
+
+  const target = ms => ms.kind === 'circum' ? circumcenter(...ms.tri) : incenter(...ms.tri);
+  const lineDist = (p, a, b) => Math.abs(cross(sub(b, a), sub(p, a))) / dist(a, b);
+  function insideTri(p, [A, B, C]){
+    const s1 = cross(sub(B, A), sub(p, A)), s2 = cross(sub(C, B), sub(p, B)), s3 = cross(sub(A, C), sub(p, C));
+    return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
+  }
+  // 花壇：中心pで、はみ出さない最大の半径（と、ぶつかる辺）
+  function bedRadius(p, tri){
+    if(!insideTri(p, tri)) return { r: 0, side: -1 };
+    const ds = [0, 1, 2].map(i => lineDist(p, tri[i], tri[(i + 1) % 3]));
+    const r = Math.min(...ds);
+    return { r, side: ds.indexOf(r) };
+  }
+
+  function bisectorLine(ms, k){         // ヒント・確かめ用の線（k = 0,1,2）
+    const T = ms.tri;
+    if(ms.kind === 'circum'){
+      const b = perpBisector(T[k], T[(k + 1) % 3]);
+      return b.line;
+    }
+    const V = T[k], Pp = T[(k + 1) % 3], Qq = T[(k + 2) % 3];
+    const w = angleBisector(V, Pp, Qq).w;
+    return [V, rayHit(V, w, Pp, Qq) || add(V, mul(w, 400))];
+  }
+
+  function drawStory(){
+    const ms = MISSIONS[mi], T = ms.tri, [A, B, C] = T;
+    const G = mul(add(add(A, B), C), 1 / 3);
+    const tg = target(ms);
+    const s = [];
+    s.push(`<defs><pattern id="sgrid" width="${UNIT}" height="${UNIT}" patternUnits="userSpaceOnUse"><path d="M${UNIT},0 L0,0 0,${UNIT}" fill="none" stroke="#E4E0D3" stroke-width="1"/></pattern>
+      <pattern id="rows" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="14" height="14" fill="#DCEFC0"/><path d="M0,7 H14" stroke="#C3E19A" stroke-width="3"/></pattern></defs>`);
+    s.push(`<rect width="${W}" height="${H}" fill="#F6F3EA"/><rect width="${W}" height="${H}" fill="url(#sgrid)"/>`);
+    s.push(`<polygon points="${T.map(p => `${p.x},${p.y}`).join(' ')}" fill="url(#rows)" stroke="#4D7C0F" stroke-width="3" stroke-linejoin="round"/>`);
+
+    // ヒントの線
+    const names = ms.kind === 'circum' ? ['AとBの木から等距離', 'BとCの木から等距離', 'CとAの木から等距離'] : ['辺AB・ACから等距離', '辺BA・BCから等距離', '辺CA・CBから等距離'];
+    const nLines = checked ? 3 : hint;
+    for(let k = 0; k < nLines; k++){
+      const [p, q] = bisectorLine(ms, k);
+      s.push(seg(p, q, ms.kind === 'circum' ? 'var(--orange-800)' : 'var(--teal)', 2.2, checked ? '' : 'stroke-dasharray="7 6"', 'pop'));
+    }
+    if(checked){
+      if(ms.kind === 'circum') s.push(`<circle cx="${tg.x}" cy="${tg.y}" r="${tg.r}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="1" pathLength="1" class="draw"/>`);
+      s.push(dotAt(tg, 6.5, 'var(--ink)', '#fff', 'pop'));
+      s.push(label(add(tg, { x: -18, y: -16 }), ms.kind === 'circum' ? '外心O' : '内心I', 'var(--ink)', 'pop', 15));
+    }
+
+    if(ms.kind === 'circum'){
+      // 水の届く範囲（クリア後）
+      if(cleared[mi]) s.push(`<circle cx="${item.x}" cy="${item.y}" r="${dist(item, A)}" fill="rgba(37,99,235,.10)" stroke="rgba(37,99,235,.5)" stroke-width="2"/>`);
+      const ds = T.map(p => dist(item, p));
+      const mx = Math.max(...ds), mn = Math.min(...ds);
+      T.forEach((p, i) => {
+        const col = cleared[mi] ? 'var(--blue)' : (ds[i] === mx ? '#B91C1C' : ds[i] === mn ? '#15803D' : '#475569');
+        s.push(seg(item, p, col, 2, 'stroke-dasharray="2 4"'));
+        s.push(label(add(mid(item, p), mul(unit(perp(sub(p, item))), 13)), m(ds[i]) + 'm', col, '', 14));
+      });
+      // 梨の木
+      T.forEach((p, i) => {
+        s.push(`<circle cx="${p.x}" cy="${p.y}" r="15" fill="#65A30D" stroke="#365314" stroke-width="2"/><circle cx="${p.x - 4}" cy="${p.y - 4}" r="5" fill="#FDE68A"/>`);
+        s.push(label(outward(p, G, 28), '梨' + 'ABC'[i], '#365314', '', 15));
+      });
+      // スプリンクラー
+      s.push(`<circle cx="${item.x}" cy="${item.y}" r="16" fill="rgba(37,99,235,.18)"/><circle cx="${item.x}" cy="${item.y}" r="9" fill="#2563EB" stroke="#fff" stroke-width="2.5"/>`);
+    } else {
+      T.forEach((p, i) => s.push(label(outward(p, G, 22), 'ABC'[i], '#365314')));
+      const bd = bedRadius(item, T);
+      if(bd.r > 0){
+        s.push(`<circle cx="${item.x}" cy="${item.y}" r="${bd.r}" fill="rgba(236,72,153,.22)" stroke="#DB2777" stroke-width="2.5"/>`);
+        if(!cleared[mi]){
+          const f = footOn(item, T[bd.side], T[(bd.side + 1) % 3]);
+          s.push(seg(item, f, '#9D174D', 1.8, 'stroke-dasharray="3 4"'));
+          s.push(dotAt(f, 4.5, '#9D174D'));
+          s.push(label(outward(f, item, 16), 'ここで辺に当たる', '#9D174D', '', 12));
+        }
+      }
+      s.push(`<circle cx="${item.x}" cy="${item.y}" r="8" fill="#DB2777" stroke="#fff" stroke-width="2.5"/>`);
+    }
+    sfig.innerHTML = s.join('');
+  }
+
+  function renderStoryPanel(){
+    const ms = MISSIONS[mi], T = ms.tri;
+    $('missions').innerHTML = MISSIONS.map((x, i) =>
+      `<button data-m="${i}" aria-pressed="${i === mi}">${x.short}${cleared[i] ? '<span class="ok">✓</span>' : ''}</button>`).join('');
+    $('mTitle').textContent = 'ミッション ' + ms.short;
+    $('mStory').innerHTML = ms.story;
+    $('mGoal').textContent = ms.goal;
+    if(ms.kind === 'circum'){
+      const ds = T.map(p => dist(item, p));
+      $('readout').innerHTML = T.map((p, i) => `<tr${cleared[mi] ? ' class="hl"' : ''}><td>梨${'ABC'[i]} までの距離</td><td class="v">${m(ds[i])} m</td></tr>`).join('') +
+        `<tr><td>いちばん遠い木と近い木の差</td><td class="v">${m(Math.max(...ds) - Math.min(...ds))} m</td></tr>`;
+    } else {
+      const bd = bedRadius(item, T);
+      $('readout').innerHTML = `<tr${cleared[mi] ? ' class="hl"' : ''}><td>花壇の半径</td><td class="v">${bd.r > 0 ? m(bd.r) + ' m' : '畑の外です'}</td></tr>
+        <tr><td>これまでの最高記録</td><td class="v">${m(best)} m</td></tr>`;
+    }
+    const hintsC = ['', 'ヒント1：点線の上なら、AとBの木から等しい距離。（作図の「垂直二等分線」です）', 'ヒント2：BとCの木から等しい距離の線も引きました。2本の線の交わるところは…？'];
+    const hintsI = ['', 'ヒント1：点線の上なら、辺ABと辺ACから等しい距離。（作図の「角の二等分線」です）', 'ヒント2：∠Bの二等分線も引きました。3つの辺から等しい距離になるのは…？'];
+    $('hintText').textContent = (ms.kind === 'circum' ? hintsC : hintsI)[hint];
+    $('hintBtn').disabled = hint >= 2 || cleared[mi];
+    $('checkBtn').disabled = !cleared[mi] || checked;
+    $('nextMission').hidden = !cleared[mi] || mi >= MISSIONS.length - 1;
+    $('storyNote').textContent = cleared[mi] ? '方眼1マス＝1m。' : '方眼1マス＝1m。図の中をタップ・ドラッグして' + (ms.kind === 'circum' ? 'スプリンクラー（青）' : '花壇の中心（ピンク）') + 'を動かそう。';
+
+    let res = '';
+    if(cleared[mi]){
+      const tg = target(ms);
+      if(mi === 0) res = `<b>ミッション成功！</b> ここが<b>外心O</b>です。3本の木から等しく ${m(tg.r)}m。水が届く範囲の円は、三角形の<b>外接円</b>そのものです。`;
+      if(mi === 1) res = `<b>ミッション成功！</b> ここが<b>内心I</b>です。花壇は3つの辺すべてに接する<b>内接円</b>になり、半径は ${m(tg.r)}m。これより大きな円は、どこに置いても畑からはみ出します。`;
+      if(mi === 2) res = `<b>ミッション成功！</b> スプリンクラーは<b>畑の外</b>になりました。∠Cが鈍角の<b>鈍角三角形</b>では、外心は三角形の外に出ます。<br><small>※実際の水やりでは、いちばん長い辺ABの中点に置くと、もっと短い距離で3本すべてに水が届きます（ただし距離は等しくなりません）。「等しい距離」と「全部に届く」は別の条件です。</small>`;
+      if(checked) res += `<br>作図の線（${MISSIONS[mi].kind === 'circum' ? '3本の垂直二等分線' : '3本の角の二等分線'}）が1点で交わり、あなたが見つけた場所とぴったり重なりました。`;
+      res = `<div class="result good">${res}</div>`;
+    } else {
+      res = `<div class="result info">場所が決まったら、指（マウス）をはなしてください。正しい場所の近くではなすと、ミッション成功です。</div>`;
+    }
+    if(cleared.every(Boolean)) res += `<div class="result good">🎉 3つのミッションをすべてクリア！ 外心は「3つの<b>点</b>から等距離」、内心は「3つの<b>辺</b>から等距離」。何から等しいのかで、使う作図が変わります。</div>`;
+    $('mResult').innerHTML = res;
+  }
+  const refreshStory = () => { drawStory(); renderStoryPanel(); };
+
+  function loadMission(i){
+    mi = i; hint = 0; checked = false;
+    const ms = MISSIONS[mi];
+    item = cleared[mi] ? (({ x, y }) => ({ x, y }))(target(ms)) : { ...ms.start };
+    best = ms.kind === 'in' ? bedRadius(item, ms.tri).r : 0;
+    refreshStory();
+  }
+
+  function moveItem(e){
+    const p = (() => { const pt = sfig.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(sfig.getScreenCTM().inverse()); })();
+    item = { x: Math.min(W - 10, Math.max(10, p.x)), y: Math.min(H - 10, Math.max(10, p.y)) };
+    const ms = MISSIONS[mi];
+    if(ms.kind === 'in') best = Math.max(best, bedRadius(item, ms.tri).r);
+    refreshStory();
+  }
+  sfig.addEventListener('pointerdown', e => {
+    if(cleared[mi]) return;                 // 成功したら位置は固定
+    sDrag = true; sfig.setPointerCapture(e.pointerId); e.preventDefault(); moveItem(e);
+  });
+  sfig.addEventListener('pointermove', e => { if(sDrag) moveItem(e); });
+  const sEnd = () => {
+    if(!sDrag) return;
+    sDrag = false;
+    const ms = MISSIONS[mi], tg = target(ms);
+    if(dist(item, tg) < TOL){
+      cleared[mi] = true; item = { x: tg.x, y: tg.y };
+      if(ms.kind === 'in') best = tg.r;
+    }
+    refreshStory();
+  };
+  sfig.addEventListener('pointerup', sEnd);
+  sfig.addEventListener('pointercancel', sEnd);
+
+  $('missions').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if(b) loadMission(+b.dataset.m); });
+  $('hintBtn').addEventListener('click', () => { hint = Math.min(2, hint + 1); refreshStory(); });
+  $('checkBtn').addEventListener('click', () => { checked = true; refreshStory(); });
+  $('nextMission').addEventListener('click', () => loadMission(mi + 1));
+
+  function setPhase(ph){
+    $('phaseBuild').setAttribute('aria-selected', ph === 'build');
+    $('phaseStory').setAttribute('aria-selected', ph === 'story');
+    $('buildPhase').hidden = ph !== 'build';
+    $('storyPhase').hidden = ph !== 'story';
+    if(ph === 'story' && item === null) loadMission(0);
+  }
+  $('phaseBuild').addEventListener('click', () => setPhase('build'));
+  $('phaseStory').addEventListener('click', () => setPhase('story'));
 
   goTo(0, false);
 })();
