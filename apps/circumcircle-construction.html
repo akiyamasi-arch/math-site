@@ -93,23 +93,40 @@
   .phase .tag{display:inline-block;font-size:11px;background:var(--orange-50);color:var(--orange-900);border-radius:var(--radius-pill);padding:1px 8px;margin-left:6px;vertical-align:2px;}
   [hidden]{display:none !important;}
 
-  /* 農場ミッション */
+  /* 農場クエスト */
   .missions{display:flex;flex-wrap:wrap;gap:8px;}
   .missions button{border:1.5px solid var(--line);background:var(--card);border-radius:var(--radius-pill);padding:8px 14px;font-size:14px;font-family:inherit;cursor:pointer;color:var(--ink);}
   .missions button[aria-pressed="true"]{border-color:var(--orange-800);background:var(--orange-50);font-weight:700;}
-  .missions .ok{color:#15803d;font-weight:700;margin-left:4px;}
-  .story{font-size:15px;line-height:1.8;margin:0 0 12px;}
-  .goal{font-size:14px;font-weight:700;color:var(--orange-900);background:var(--orange-50);border-radius:var(--radius-md);padding:8px 12px;margin-bottom:12px;}
-  .readout{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px;}
-  .readout td{padding:4px 6px;border-bottom:1px solid var(--line);}
-  .readout td.v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
-  .readout tr.hl td{color:var(--blue);}
-  .btn-row{display:flex;flex-wrap:wrap;gap:8px;}
-  .result{margin-top:12px;padding:12px 14px;border-radius:var(--radius-md);font-size:15px;line-height:1.8;}
-  .result.good{background:#ecfdf3;border:1.5px solid #16a34a;}
-  .result.info{background:#f1f5f9;border:1px solid var(--line);color:var(--sub);}
-  .hint-text{font-size:14px;color:var(--sub);margin-top:8px;}
-  #storyFig{cursor:crosshair;}
+  .missions .ok{color:#B45309;margin-left:6px;letter-spacing:.05em;}
+  .qstatus{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);}
+  .map{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}
+  .room-chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:var(--radius-pill);background:#eef2f6;color:#94a3b8;}
+  .room-chip.now{background:var(--orange-800);color:#fff;}
+  .room-chip.done{background:#dcfce7;color:#166534;}
+  .room-chip.boss{border:1.5px solid #c4b5fd;}
+  .map .arrow{color:#94a3b8;}
+  .hpbox{font-size:14px;font-weight:700;color:var(--sub);}
+  #hp{color:#DC2626;font-size:20px;letter-spacing:.12em;vertical-align:-2px;}
+  .room-tag{font-size:13px;color:var(--sub);margin:0;}
+  .room-tag b{color:var(--orange-900);}
+  .room-name{font-size:21px;margin:2px 0 8px;}
+  .story{font-size:15px;line-height:1.8;margin:0 0 10px;background:#f6f3ea;border-radius:var(--radius-md);padding:10px 12px;}
+  .q{font-size:16px;font-weight:700;line-height:1.8;margin:0 0 12px;}
+  .choices{display:flex;flex-direction:column;gap:8px;}
+  .choice{display:block;width:100%;text-align:left;border:1.5px solid var(--line-strong);background:var(--card);border-radius:var(--radius-md);padding:12px 14px;font-size:15px;line-height:1.6;font-family:inherit;color:var(--ink);cursor:pointer;}
+  .choice:hover:not(:disabled){border-color:var(--orange-800);background:var(--orange-50);}
+  .choice.wrong{background:#fef2f2;border-color:#fca5a5;color:#991b1b;text-decoration:line-through;cursor:default;}
+  .choice.right{background:#ecfdf3;border-color:#16a34a;font-weight:700;}
+  .choice:disabled:not(.wrong):not(.right){opacity:.55;cursor:default;}
+  .fb{margin-top:12px;padding:12px 14px;border-radius:var(--radius-md);font-size:15px;line-height:1.8;}
+  .fb.good{background:#ecfdf3;border:1.5px solid #16a34a;}
+  .fb.bad{background:#fef2f2;border:1.5px solid #f87171;}
+  .fb .dmg{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:#fff;background:#DC2626;border-radius:var(--radius-pill);padding:0 8px;}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .built{margin:0 0 12px;padding-left:1.6em;font-size:14px;line-height:1.7;background:#ecfdf3;border-radius:var(--radius-md);padding:8px 8px 8px 2em;}
+  .stars{font-size:34px;color:#F59E0B;letter-spacing:.1em;margin:4px 0 0;}
+  .small{font-size:13px;color:var(--sub);margin:0 0 12px;}
+  .learned{margin:0 0 8px;padding-left:1.3em;font-size:15px;line-height:1.8;}
 </style>
 </head>
 <body>
@@ -128,7 +145,7 @@
 
   <div class="phases" role="tablist">
     <button class="phase" id="phaseBuild" role="tab" aria-selected="true">教科書どおりに作図する</button>
-    <button class="phase" id="phaseStory" role="tab" aria-selected="false">農場ミッション<span class="tag">おまけ</span></button>
+    <button class="phase" id="phaseStory" role="tab" aria-selected="false">農場クエスト<span class="tag">おまけ</span></button>
   </div>
 
   <div id="buildPhase">
@@ -173,27 +190,19 @@
 
   <div id="storyPhase" hidden>
     <div class="card">
-      <p class="section-title">作図で覚えたことを、農場の問題に使ってみよう</p>
-      <div class="missions" id="missions"></div>
+      <p class="section-title">作図で覚えたことを使って、農場のなやみを解決しよう。部屋ごとに正しい考え方を選んで進み、最後にボスの部屋で作図の手順をならべます。</p>
+      <div class="missions" id="quests"></div>
+      <div class="qstatus">
+        <div class="map" id="map"></div>
+        <div class="hpbox">体力 <span id="hp"></span></div>
+      </div>
     </div>
     <div class="main-grid">
       <div class="card figure">
         <svg id="storyFig" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" aria-label="農場の図"></svg>
         <p class="fig-note" id="storyNote"></p>
       </div>
-      <div class="card">
-        <p class="section-title" id="mTitle"></p>
-        <p class="story" id="mStory"></p>
-        <div class="goal" id="mGoal"></div>
-        <table class="readout" id="readout"></table>
-        <div class="btn-row">
-          <button class="btn" id="hintBtn">ヒント</button>
-          <button class="btn" id="checkBtn">作図で確かめる</button>
-          <button class="btn primary" id="nextMission">次のミッション ▶</button>
-        </div>
-        <div class="hint-text" id="hintText"></div>
-        <div id="mResult"></div>
-      </div>
+      <div class="card room" id="room"></div>
     </div>
   </div>
 </div>
@@ -337,7 +346,8 @@
   }
 
   // ---- 描画 ----
-  function draw(animate){
+  // 作図の図を組み立てる（引数名で外側の P・mode・level を上書きして、クエストのボス戦でも使う）
+  function figureHTML(P, mode, level, animate, handles){
     const [A, B, C] = P;
     const G = mul(add(add(A, B), C), 1 / 3);
     const area = Math.abs(cross(sub(B, A), sub(C, A))) / 2;
@@ -430,14 +440,18 @@
       }
     }
 
-    // 頂点（ドラッグできる）
+    // 頂点（作図ページではドラッグできる）
     P.forEach((p, i) => {
       const lp = outward(p, G, 22);
-      s.push(`<g class="vtx" data-v="${i}"><circle cx="${p.x}" cy="${p.y}" r="22" fill="transparent"/>${dotAt(p, 7, '#fff', '#334155')}${label(lp, 'ABC'[i], '#334155')}</g>`);
+      const body = `${dotAt(p, 7, '#fff', '#334155')}${label(lp, 'ABC'[i], '#334155')}`;
+      s.push(handles ? `<g class="vtx" data-v="${i}"><circle cx="${p.x}" cy="${p.y}" r="22" fill="transparent"/>${body}</g>` : body);
     });
-
-    svg.innerHTML = s.join('');
-    $('figNote').innerHTML = note || '<p class="fig-note">方眼1マス＝1m。頂点 A・B・C をドラッグすると、作図もいっしょに動きます。</p>';
+    return { html: s.join(''), note };
+  }
+  function draw(animate){
+    const r = figureHTML(P, mode, level, animate, true);
+    svg.innerHTML = r.html;
+    $('figNote').innerHTML = r.note || '<p class="fig-note">方眼1マス＝1m。頂点 A・B・C をドラッグすると、作図もいっしょに動きます。</p>';
   }
 
   // ---- 手順の文 ----
@@ -557,193 +571,443 @@
   svg.addEventListener('pointercancel', end);
 
   // =====================================================================
-  //  おまけ：農場ミッション（作図で覚えた外心・内心を、農場の問題に使う）
+  //  おまけ：農場クエスト（選択式で部屋を進み、作図の手順と「なぜ」を学ぶ）
   // =====================================================================
   const sfig = $('storyFig');
-  const MISSIONS = [
-    { kind: 'circum', short: '① 梨の木に水やり',
-      tri: [{x:130,y:380},{x:510,y:360},{x:330,y:100}], start: {x:560,y:440},
-      story: '三角形の果樹園の角に、梨の木A・B・Cが1本ずつ植わっています。1台のスプリンクラーで、3本に<b>同じ量</b>の水をやりたい。3本の木から<b>等しい距離</b>になる場所をさがして、スプリンクラーを置こう。',
-      goal: 'ねらい：3本の木までの距離をそろえる' },
-    { kind: 'in', short: '② 円形の花壇',
-      tri: [{x:110,y:400},{x:540,y:400},{x:200,y:90}], start: {x:190,y:350},
-      story: '三角形の畑の中に、まるい花壇を作ります。畑から<b>はみ出さずに</b>、<b>できるだけ大きな</b>花壇にしたい。花壇の中心をどこにすればよいでしょう。中心を動かすと、そこではみ出さない一番大きな円がかかれます。',
-      goal: 'ねらい：花壇の半径をいちばん大きくする' },
-    { kind: 'circum', short: '③ 細長い果樹園',
-      tri: [{x:150,y:200},{x:490,y:200},{x:260,y:130}], start: {x:330,y:180},
-      story: '今度の果樹園は、細長い三角形です。①と同じように、3本の木から<b>等しい距離</b>になる場所にスプリンクラーを置こう。畑の中だけをさがしていると、見つからないかも…？',
-      goal: 'ねらい：3本の木までの距離をそろえる' }
-  ];
-  const TOL = 12;                 // 正解とみなす距離（約0.6m）
-  let mi = 0, item = null, hint = 0, checked = false, best = 0, sDrag = false;
-  const cleared = [false, false, false];
-
-  const target = ms => ms.kind === 'circum' ? circumcenter(...ms.tri) : incenter(...ms.tri);
-  const lineDist = (p, a, b) => Math.abs(cross(sub(b, a), sub(p, a))) / dist(a, b);
-  function insideTri(p, [A, B, C]){
-    const s1 = cross(sub(B, A), sub(p, A)), s2 = cross(sub(C, B), sub(p, B)), s3 = cross(sub(A, C), sub(p, C));
-    return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
+  const RED = '#B91C1C', GREEN = '#15803D', BLUE = '#1D4ED8', ORG = 'var(--orange-800)', TEAL = 'var(--teal)';
+  const centroid = T => mul(add(add(T[0], T[1]), T[2]), 1 / 3);
+  const val = (x, T) => typeof x === 'function' ? x(T) : x;
+  function circleInt(c1, r1, c2, r2){
+    const d = dist(c1, c2);
+    if(d > r1 + r2 || d < Math.abs(r1 - r2)) return null;
+    const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+    const u = unit(sub(c2, c1)), p = add(c1, mul(u, a)), n = perp(u);
+    return [add(p, mul(n, h)), add(p, mul(n, -h))];
   }
-  // 花壇：中心pで、はみ出さない最大の半径（と、ぶつかる辺）
-  function bedRadius(p, tri){
-    if(!insideTri(p, tri)) return { r: 0, side: -1 };
-    const ds = [0, 1, 2].map(i => lineDist(p, tri[i], tri[(i + 1) % 3]));
-    const r = Math.min(...ds);
-    return { r, side: ds.indexOf(r) };
-  }
-
-  function bisectorLine(ms, k){         // ヒント・確かめ用の線（k = 0,1,2）
-    const T = ms.tri;
-    if(ms.kind === 'circum'){
-      const b = perpBisector(T[k], T[(k + 1) % 3]);
-      return b.line;
+  // ---- クエストの図の部品 ----
+  const Q = {
+    ground(T){
+      return `<defs><pattern id="qg" width="${UNIT}" height="${UNIT}" patternUnits="userSpaceOnUse"><path d="M${UNIT},0 L0,0 0,${UNIT}" fill="none" stroke="#E4E0D3" stroke-width="1"/></pattern>
+        <pattern id="qr" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="14" height="14" fill="#DCEFC0"/><path d="M0,7 H14" stroke="#C3E19A" stroke-width="3"/></pattern></defs>
+        <rect width="${W}" height="${H}" fill="#F6F3EA"/><rect width="${W}" height="${H}" fill="url(#qg)"/>
+        <polygon points="${T.map(p => `${p.x},${p.y}`).join(' ')}" fill="url(#qr)" stroke="#4D7C0F" stroke-width="3" stroke-linejoin="round"/>`;
+    },
+    tops(T, trees){
+      const G = centroid(T);
+      return T.map((p, i) => (trees
+        ? `<circle cx="${p.x}" cy="${p.y}" r="15" fill="#65A30D" stroke="#365314" stroke-width="2"/><circle cx="${p.x - 4}" cy="${p.y - 4}" r="5" fill="#FDE68A"/>${label(outward(p, G, 28), '梨' + 'ABC'[i], '#365314', '', 15)}`
+        : `${dotAt(p, 5, '#365314')}${label(outward(p, G, 20), 'ABC'[i], '#365314', '', 17)}`)).join('');
+    },
+    hl: (p, q) => seg(p, q, 'var(--orange-400)', 9, 'opacity=".5"'),
+    pt: (p, name, color) => dotAt(p, 6.5, color, '#fff') + label(add(p, { x: 15, y: -15 }), name, color, '', 16),
+    dists(p, T, color){
+      return T.map(v => seg(p, v, color, 2, 'stroke-dasharray="3 4"') +
+        label(add(mid(p, v), mul(unit(perp(sub(v, p))), 13)), m(dist(p, v)) + 'm', color, '', 13)).join('');
+    },
+    pbLine(T, i, color = ORG, dash = false){
+      const b = perpBisector(T[i], T[(i + 1) % 3]);
+      return seg(b.line[0], b.line[1], color, 2.4, dash ? 'stroke-dasharray="7 6"' : '');
+    },
+    pbArcs(T, i){
+      const b = perpBisector(T[i], T[(i + 1) % 3]);
+      return arc(...b.arcP) + arc(...b.arcQ) + dotAt(b.X1, 4.5, '#7C8BA1') + dotAt(b.X2, 4.5, '#7C8BA1');
+    },
+    ab: (T, k) => angleBisector(T[k], T[(k + 1) % 3], T[(k + 2) % 3]),
+    abLine(T, k, color = TEAL, dash = false){
+      const V = T[k], w = Q.ab(T, k).w, end = rayHit(V, w, T[(k + 1) % 3], T[(k + 2) % 3]) || add(V, mul(w, 400));
+      return seg(V, end, color, 2.4, dash ? 'stroke-dasharray="7 6"' : '');
+    },
+    abArcs1(T, k){ const b = Q.ab(T, k); return arc(...b.arcV) + dotAt(b.D, 4.5, '#7C8BA1') + dotAt(b.E, 4.5, '#7C8BA1'); },
+    abArcs2(T, k){ const b = Q.ab(T, k); return arc(...b.arcD) + arc(...b.arcE) + dotAt(b.X, 4.5, '#7C8BA1'); },
+    circ: (c, r, color, fill = 'none', dash = false) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${color}" stroke-width="2.5" ${dash ? 'stroke-dasharray="6 5"' : ''}/>`,
+    foot(p, a, b, color){
+      const f = footOn(p, a, b);
+      return seg(p, f, color, 2.4) + dotAt(f, 4, color) + label(add(mid(p, f), mul(unit(perp(sub(f, p))), 14)), m(dist(p, f)) + 'm', color, '', 13);
     }
-    const V = T[k], Pp = T[(k + 1) % 3], Qq = T[(k + 2) % 3];
-    const w = angleBisector(V, Pp, Qq).w;
-    return [V, rayHit(V, w, Pp, Qq) || add(V, mul(w, 400))];
-  }
-
-  function drawStory(){
-    const ms = MISSIONS[mi], T = ms.tri, [A, B, C] = T;
-    const G = mul(add(add(A, B), C), 1 / 3);
-    const tg = target(ms);
-    const s = [];
-    s.push(`<defs><pattern id="sgrid" width="${UNIT}" height="${UNIT}" patternUnits="userSpaceOnUse"><path d="M${UNIT},0 L0,0 0,${UNIT}" fill="none" stroke="#E4E0D3" stroke-width="1"/></pattern>
-      <pattern id="rows" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="14" height="14" fill="#DCEFC0"/><path d="M0,7 H14" stroke="#C3E19A" stroke-width="3"/></pattern></defs>`);
-    s.push(`<rect width="${W}" height="${H}" fill="#F6F3EA"/><rect width="${W}" height="${H}" fill="url(#sgrid)"/>`);
-    s.push(`<polygon points="${T.map(p => `${p.x},${p.y}`).join(' ')}" fill="url(#rows)" stroke="#4D7C0F" stroke-width="3" stroke-linejoin="round"/>`);
-
-    // ヒントの線
-    const names = ms.kind === 'circum' ? ['AとBの木から等距離', 'BとCの木から等距離', 'CとAの木から等距離'] : ['辺AB・ACから等距離', '辺BA・BCから等距離', '辺CA・CBから等距離'];
-    const nLines = checked ? 3 : hint;
-    for(let k = 0; k < nLines; k++){
-      const [p, q] = bisectorLine(ms, k);
-      s.push(seg(p, q, ms.kind === 'circum' ? 'var(--orange-800)' : 'var(--teal)', 2.2, checked ? '' : 'stroke-dasharray="7 6"', 'pop'));
-    }
-    if(checked){
-      if(ms.kind === 'circum') s.push(`<circle cx="${tg.x}" cy="${tg.y}" r="${tg.r}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="1" pathLength="1" class="draw"/>`);
-      s.push(dotAt(tg, 6.5, 'var(--ink)', '#fff', 'pop'));
-      s.push(label(add(tg, { x: -18, y: -16 }), ms.kind === 'circum' ? '外心O' : '内心I', 'var(--ink)', 'pop', 15));
-    }
-
-    if(ms.kind === 'circum'){
-      // 水の届く範囲（クリア後）
-      if(cleared[mi]) s.push(`<circle cx="${item.x}" cy="${item.y}" r="${dist(item, A)}" fill="rgba(37,99,235,.10)" stroke="rgba(37,99,235,.5)" stroke-width="2"/>`);
-      const ds = T.map(p => dist(item, p));
-      const mx = Math.max(...ds), mn = Math.min(...ds);
-      T.forEach((p, i) => {
-        const col = cleared[mi] ? 'var(--blue)' : (ds[i] === mx ? '#B91C1C' : ds[i] === mn ? '#15803D' : '#475569');
-        s.push(seg(item, p, col, 2, 'stroke-dasharray="2 4"'));
-        s.push(label(add(mid(item, p), mul(unit(perp(sub(p, item))), 13)), m(ds[i]) + 'm', col, '', 14));
-      });
-      // 梨の木
-      T.forEach((p, i) => {
-        s.push(`<circle cx="${p.x}" cy="${p.y}" r="15" fill="#65A30D" stroke="#365314" stroke-width="2"/><circle cx="${p.x - 4}" cy="${p.y - 4}" r="5" fill="#FDE68A"/>`);
-        s.push(label(outward(p, G, 28), '梨' + 'ABC'[i], '#365314', '', 15));
-      });
-      // スプリンクラー
-      s.push(`<circle cx="${item.x}" cy="${item.y}" r="16" fill="rgba(37,99,235,.18)"/><circle cx="${item.x}" cy="${item.y}" r="9" fill="#2563EB" stroke="#fff" stroke-width="2.5"/>`);
-    } else {
-      T.forEach((p, i) => s.push(label(outward(p, G, 22), 'ABC'[i], '#365314')));
-      const bd = bedRadius(item, T);
-      if(bd.r > 0){
-        s.push(`<circle cx="${item.x}" cy="${item.y}" r="${bd.r}" fill="rgba(236,72,153,.22)" stroke="#DB2777" stroke-width="2.5"/>`);
-        if(!cleared[mi]){
-          const f = footOn(item, T[bd.side], T[(bd.side + 1) % 3]);
-          s.push(seg(item, f, '#9D174D', 1.8, 'stroke-dasharray="3 4"'));
-          s.push(dotAt(f, 4.5, '#9D174D'));
-          s.push(label(outward(f, item, 16), 'ここで辺に当たる', '#9D174D', '', 12));
-        }
-      }
-      s.push(`<circle cx="${item.x}" cy="${item.y}" r="8" fill="#DB2777" stroke="#fff" stroke-width="2.5"/>`);
-    }
-    sfig.innerHTML = s.join('');
-  }
-
-  function renderStoryPanel(){
-    const ms = MISSIONS[mi], T = ms.tri;
-    $('missions').innerHTML = MISSIONS.map((x, i) =>
-      `<button data-m="${i}" aria-pressed="${i === mi}">${x.short}${cleared[i] ? '<span class="ok">✓</span>' : ''}</button>`).join('');
-    $('mTitle').textContent = 'ミッション ' + ms.short;
-    $('mStory').innerHTML = ms.story;
-    $('mGoal').textContent = ms.goal;
-    if(ms.kind === 'circum'){
-      const ds = T.map(p => dist(item, p));
-      $('readout').innerHTML = T.map((p, i) => `<tr${cleared[mi] ? ' class="hl"' : ''}><td>梨${'ABC'[i]} までの距離</td><td class="v">${m(ds[i])} m</td></tr>`).join('') +
-        `<tr><td>いちばん遠い木と近い木の差</td><td class="v">${m(Math.max(...ds) - Math.min(...ds))} m</td></tr>`;
-    } else {
-      const bd = bedRadius(item, T);
-      $('readout').innerHTML = `<tr${cleared[mi] ? ' class="hl"' : ''}><td>花壇の半径</td><td class="v">${bd.r > 0 ? m(bd.r) + ' m' : '畑の外です'}</td></tr>
-        <tr><td>これまでの最高記録</td><td class="v">${m(best)} m</td></tr>`;
-    }
-    const hintsC = ['', 'ヒント1：点線の上なら、AとBの木から等しい距離。（作図の「垂直二等分線」です）', 'ヒント2：BとCの木から等しい距離の線も引きました。2本の線の交わるところは…？'];
-    const hintsI = ['', 'ヒント1：点線の上なら、辺ABと辺ACから等しい距離。（作図の「角の二等分線」です）', 'ヒント2：∠Bの二等分線も引きました。3つの辺から等しい距離になるのは…？'];
-    $('hintText').textContent = (ms.kind === 'circum' ? hintsC : hintsI)[hint];
-    $('hintBtn').disabled = hint >= 2 || cleared[mi];
-    $('checkBtn').disabled = !cleared[mi] || checked;
-    $('nextMission').hidden = !cleared[mi] || mi >= MISSIONS.length - 1;
-    $('storyNote').textContent = cleared[mi] ? '方眼1マス＝1m。' : '方眼1マス＝1m。図の中をタップ・ドラッグして' + (ms.kind === 'circum' ? 'スプリンクラー（青）' : '花壇の中心（ピンク）') + 'を動かそう。';
-
-    let res = '';
-    if(cleared[mi]){
-      const tg = target(ms);
-      if(mi === 0) res = `<b>ミッション成功！</b> ここが<b>外心O</b>です。3本の木から等しく ${m(tg.r)}m。水が届く範囲の円は、三角形の<b>外接円</b>そのものです。`;
-      if(mi === 1) res = `<b>ミッション成功！</b> ここが<b>内心I</b>です。花壇は3つの辺すべてに接する<b>内接円</b>になり、半径は ${m(tg.r)}m。これより大きな円は、どこに置いても畑からはみ出します。`;
-      if(mi === 2) res = `<b>ミッション成功！</b> スプリンクラーは<b>畑の外</b>になりました。∠Cが鈍角の<b>鈍角三角形</b>では、外心は三角形の外に出ます。<br><small>※実際の水やりでは、いちばん長い辺ABの中点に置くと、もっと短い距離で3本すべてに水が届きます（ただし距離は等しくなりません）。「等しい距離」と「全部に届く」は別の条件です。</small>`;
-      if(checked) res += `<br>作図の線（${MISSIONS[mi].kind === 'circum' ? '3本の垂直二等分線' : '3本の角の二等分線'}）が1点で交わり、あなたが見つけた場所とぴったり重なりました。`;
-      res = `<div class="result good">${res}</div>`;
-    } else {
-      res = `<div class="result info">場所が決まったら、指（マウス）をはなしてください。正しい場所の近くではなすと、ミッション成功です。</div>`;
-    }
-    if(cleared.every(Boolean)) res += `<div class="result good">🎉 3つのミッションをすべてクリア！ 外心は「3つの<b>点</b>から等距離」、内心は「3つの<b>辺</b>から等距離」。何から等しいのかで、使う作図が変わります。</div>`;
-    $('mResult').innerHTML = res;
-  }
-  const refreshStory = () => { drawStory(); renderStoryPanel(); };
-
-  function loadMission(i){
-    mi = i; hint = 0; checked = false;
-    const ms = MISSIONS[mi];
-    item = cleared[mi] ? (({ x, y }) => ({ x, y }))(target(ms)) : { ...ms.start };
-    best = ms.kind === 'in' ? bedRadius(item, ms.tri).r : 0;
-    refreshStory();
-  }
-
-  function moveItem(e){
-    const p = (() => { const pt = sfig.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(sfig.getScreenCTM().inverse()); })();
-    item = { x: Math.min(W - 10, Math.max(10, p.x)), y: Math.min(H - 10, Math.max(10, p.y)) };
-    const ms = MISSIONS[mi];
-    if(ms.kind === 'in') best = Math.max(best, bedRadius(item, ms.tri).r);
-    refreshStory();
-  }
-  sfig.addEventListener('pointerdown', e => {
-    if(cleared[mi]) return;                 // 成功したら位置は固定
-    sDrag = true; sfig.setPointerCapture(e.pointerId); e.preventDefault(); moveItem(e);
-  });
-  sfig.addEventListener('pointermove', e => { if(sDrag) moveItem(e); });
-  const sEnd = () => {
-    if(!sDrag) return;
-    sDrag = false;
-    const ms = MISSIONS[mi], tg = target(ms);
-    if(dist(item, tg) < TOL){
-      cleared[mi] = true; item = { x: tg.x, y: tg.y };
-      if(ms.kind === 'in') best = tg.r;
-    }
-    refreshStory();
   };
-  sfig.addEventListener('pointerup', sEnd);
-  sfig.addEventListener('pointercancel', sEnd);
+  const O_ = T => circumcenter(...T), I_ = T => incenter(...T);
+  const mAB = T => mid(T[0], T[1]);
 
-  $('missions').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if(b) loadMission(+b.dataset.m); });
-  $('hintBtn').addEventListener('click', () => { hint = Math.min(2, hint + 1); refreshStory(); });
-  $('checkBtn').addEventListener('click', () => { checked = true; refreshStory(); });
-  $('nextMission').addEventListener('click', () => loadMission(mi + 1));
+  // ---- クエストの中身 ----
+  const QUESTS = [
+  { name: '① 梨の木に水やり', kind: 'circum', trees: true,
+    tri: [{x:130,y:380},{x:510,y:360},{x:330,y:100}],
+    story: '三角形の果樹園の角に、梨の木A・B・Cが1本ずつ植わっている。1台のスプリンクラーで、3本に<b>同じ量</b>の水をやりたい。どこに置けばよいだろう？',
+    rooms: [
+    { tag: '部屋1', name: '条件を読みとれ',
+      q: '「3本の木に同じ量の水をやる」を、数学の言葉にすると？',
+      fig: T => '', after: T => '',
+      why: '「同じ量の水」＝「スプリンクラーから3本の木までの距離が等しい」。つまり<b>3つの点A・B・Cから等しい距離にある点</b>をさがす問題になる。',
+      learn: '問題の条件を「<b>何から</b>等しい距離か」という数学の言葉に直す。',
+      choices: [
+        { t: '3つの点A・B・Cから等しい距離にある点をさがす', ok: true },
+        { t: '三角形の3つの辺から等しい距離にある点をさがす', fig: T => Q.dists(I_(T), T, RED) + Q.pt(I_(T), '？', RED),
+          fb: 'それは「辺」からの距離。木は「点」なので、点からの距離を考える。図の点から木までの距離はバラバラ。' },
+        { t: '三角形のまん中（重心）をさがす', fig: T => Q.dists(centroid(T), T, RED) + Q.pt(centroid(T), '重心', RED),
+          fb: '重心から3本の木までの距離はそろわない（図）。条件は「まん中」ではなく「等しい距離」。' }
+      ] },
+    { tag: '部屋2', name: '道具を選べ',
+      q: 'まず、木Aと木Bの2本だけ考える。AとBから等しい距離にある点は、どこに集まっている？',
+      fig: T => Q.hl(T[0], T[1]),
+      after: T => {
+        const b = perpBisector(T[0], T[1]);
+        const ps = [add(b.M, mul(b.n, -90)), add(b.M, mul(b.n, -190))];
+        return Q.pbLine(T, 0) + ps.map(p => dotAt(p, 5, BLUE) + seg(p, T[0], BLUE, 1.6, 'stroke-dasharray="3 4"') + seg(p, T[1], BLUE, 1.6, 'stroke-dasharray="3 4"') +
+          label(add(mid(p, T[0]), { x: -10, y: -10 }), m(dist(p, T[0])) + 'm', BLUE, '', 13) + label(add(mid(p, T[1]), { x: 10, y: -10 }), m(dist(p, T[1])) + 'm', BLUE, '', 13)).join('');
+      },
+      why: '辺ABの<b>垂直二等分線</b>の上に点Pをとり、ABの中点をMとすると、AM＝BM、PMは共通、∠PMA＝∠PMB＝90°。<br>→ △PAM≡△PBM（2辺とその間の角）だから <b>PA＝PB</b>。<br>どの点をとっても同じことがいえる（図の点もAとBから等距離）。',
+      learn: '2つの<b>点</b>から等しい距離にある点の集まり → <b>垂直二等分線</b>（三角形の合同で説明できる）。',
+      choices: [
+        { t: '辺ABの垂直二等分線の上', ok: true },
+        { t: '辺ABの中点の1か所だけ',
+          fig: T => { const b = perpBisector(T[0], T[1]); const p = add(b.M, mul(b.n, -150));
+            return Q.pt(b.M, '中点', RED) + dotAt(p, 5, GREEN) + seg(p, T[0], GREEN, 1.6, 'stroke-dasharray="3 4"') + seg(p, T[1], GREEN, 1.6, 'stroke-dasharray="3 4"') +
+              label(add(mid(p, T[0]), { x: -10, y: -10 }), m(dist(p, T[0])) + 'm', GREEN, '', 13) + label(add(mid(p, T[1]), { x: 10, y: -10 }), m(dist(p, T[1])) + 'm', GREEN, '', 13); },
+          fb: '中点もそうだけど、それだけではない。図の緑の点も、AとBから等しい距離になっている。等しい距離の点は1か所ではなく、並んで線になる。' },
+        { t: '∠Cの二等分線の上',
+          fig: T => { const w = Q.ab(T, 2).w, p = add(T[2], mul(w, 150));
+            return Q.abLine(T, 2, RED, true) + dotAt(p, 5, RED) + seg(p, T[0], RED, 1.6, 'stroke-dasharray="3 4"') + seg(p, T[1], RED, 1.6, 'stroke-dasharray="3 4"') +
+              label(add(mid(p, T[0]), { x: -10, y: -10 }), m(dist(p, T[0])) + 'm', RED, '', 13) + label(add(mid(p, T[1]), { x: 10, y: -10 }), m(dist(p, T[1])) + 'm', RED, '', 13); },
+          fb: '角の二等分線の上の点は、2つの「辺」から等しい距離。図の点からAとBまでの距離は等しくない。' }
+      ] },
+    { tag: '部屋3', name: 'コンパスを開け',
+      q: '辺ABの垂直二等分線を作図する。AとBを中心にかく弧の半径はどうする？',
+      fig: T => Q.hl(T[0], T[1]),
+      after: T => Q.pbArcs(T, 0),
+      why: 'AとBから<b>同じ半径</b>でかいた2つの弧の交点は、どちらもAとBから等しい距離になる。半径がABの<b>半分より長く</b>ないと、弧が交わらない。',
+      learn: 'コンパスは<b>同じ半径</b>で、<b>ABの半分より長く</b>。交点がA・Bから等距離になるように。',
+      choices: [
+        { t: 'AとBで同じ半径にして、ABの半分より長くする', ok: true },
+        { t: 'AとBで同じ半径にして、ABの半分より短くする',
+          fig: T => { const r = dist(T[0], T[1]) * 0.38; return Q.circ(T[0], r, RED, 'none', true) + Q.circ(T[1], r, RED, 'none', true); },
+          fb: '2つの円が交わらないので、交点ができない（図）。' },
+        { t: 'AとBで別々の半径にする',
+          fig: T => { const L = dist(T[0], T[1]), r1 = L * 0.78, r2 = L * 0.5, X = circleInt(T[0], r1, T[1], r2);
+            let s = Q.circ(T[0], r1, RED, 'none', true) + Q.circ(T[1], r2, RED, 'none', true);
+            if(X){ const u = unit(sub(X[1], X[0])); s += seg(add(X[0], mul(u, -300)), add(X[1], mul(u, 300)), RED, 2.4) + dotAt(X[0], 4.5, RED) + dotAt(X[1], 4.5, RED); }
+            return s + Q.pbLine(T, 0, ORG, true); },
+          fb: '交点がAとBから等しい距離にならないので、引いた赤い線は、本当の垂直二等分線（オレンジの点線）からずれてしまう。' }
+      ] },
+    { tag: '部屋4', name: '交点をどう使う？',
+      q: '2つの弧が2点で交わった。次にすることは？',
+      fig: T => Q.pbArcs(T, 0),
+      after: T => Q.pbLine(T, 0),
+      why: '2つの交点は、どちらもAとBから等しい距離。この2点を通る直線を引けば、それが<b>辺ABの垂直二等分線</b>になる。',
+      learn: '2つの交点を<b>直線で結ぶ</b>と垂直二等分線になる。',
+      choices: [
+        { t: '2つの交点を通る直線を引く', ok: true },
+        { t: '交点の1つにスプリンクラーを置く',
+          fig: T => { const b = perpBisector(T[0], T[1]); const X = dist(b.X1, T[2]) < dist(b.X2, T[2]) ? b.X1 : b.X2; return Q.dists(X, T, RED) + Q.pt(X, '？', RED); },
+          fb: 'その点はAとBからは等しい距離だけど、Cまでの距離がちがう（図）。条件が1つ足りない。' },
+        { t: '点Aと点Bを直線で結ぶ', fig: T => seg(T[0], T[1], RED, 4),
+          fb: 'それは辺ABそのもの。新しいことは何もわからない。' }
+      ] },
+    { tag: '部屋5', name: 'なぜ3本に等しい？',
+      q: '辺BCの垂直二等分線も同じように引き、2本の交点をOとした。Oが3本の木から等しい距離だといえる理由は？',
+      fig: T => Q.pbArcs(T, 0) + Q.pbLine(T, 0) + Q.pbArcs(T, 1) + Q.pbLine(T, 1) + Q.pt(O_(T), 'O', 'var(--ink)'),
+      after: T => Q.pbLine(T, 2, ORG, true) + Q.dists(O_(T), T, BLUE),
+      why: 'その通り。OA＝OB と OB＝OC がわかれば、<b>OA＝OC</b> も自動的にいえる。だから辺CAの垂直二等分線（点線）も必ずOを通る。<b>3本の垂直二等分線は1点で交わる</b>。この点Oが<b>外心</b>。',
+      learn: '2本の交点Oで OA＝OB、OB＝OC → <b>OA＝OB＝OC</b>。3本目は自動的にOを通る。',
+      choices: [
+        { t: 'OはABの垂直二等分線上だからOA＝OB、BCの垂直二等分線上だからOB＝OC。よってOA＝OB＝OC', ok: true },
+        { t: '辺CAの垂直二等分線も引いて、3本が1点で交わるのを見ないとわからない', fig: T => Q.pbLine(T, 2, GREEN, true),
+          fb: '2本で十分。OA＝OB、OB＝OC から OA＝OC は自動的にいえる。3本目（緑の点線）は「確かめ」に使える。' },
+        { t: 'Oが三角形のまん中あたりにあるから',
+          fb: '見た目は理由にならない。三角形の形によっては、Oが三角形の外に出ることもある（クエスト③）。' }
+      ] },
+    { tag: 'ボス', name: '外接円をかけ！', type: 'order', md: 'circum',
+      T: [{x:120,y:360},{x:470,y:400},{x:400,y:110}],
+      q: '別の果樹園でも作図できるかな？ 外接円をかく手順のカードを、<b>正しい順に</b>選ぼう。',
+      steps: [
+        { t: 'Aを中心に、ABの半分より長い半径で弧をかく', lv: 1 },
+        { t: '同じ半径で、Bを中心に弧をかく', lv: 2 },
+        { t: '2つの弧の交点を結び、辺ABの垂直二等分線を引く', lv: 3 },
+        { t: '辺BCでも同じように垂直二等分線を引き、2本の交点をOとする', lv: 5 },
+        { t: 'Oを中心に、半径OAで円をかく', lv: 7 }
+      ],
+      decoys: [
+        { t: '∠Aの二等分線を引く', fb: '角の二等分線は、「辺」から等しい距離（内心）のときの作図。' },
+        { t: '辺ABの中点とCを結ぶ', fb: 'それは「中線」。外心とは関係ない。' },
+        { t: 'Oを中心に、Oから辺ABまでの距離を半径にして円をかく', fb: '外接円は頂点を通る円。半径は頂点までの距離OA。' }
+      ],
+      why: '完成！ 外心Oを中心とする<b>外接円</b>は、3つの頂点（梨の木）をすべて通る。水の届く範囲がこの円になる。',
+      learn: '外接円の作図：<b>垂直二等分線を2本</b> → 交点が外心O → <b>半径OA</b>で円。' }
+    ] },
+
+  { name: '② 円形の花壇', kind: 'in', trees: false,
+    tri: [{x:110,y:400},{x:540,y:400},{x:200,y:90}],
+    story: '三角形の畑の中に、まるい花壇を作りたい。畑から<b>はみ出さずに</b>、<b>できるだけ大きく</b>したい。中心と半径はどう決めればよいだろう？',
+    rooms: [
+    { tag: '部屋1', name: '条件を読みとれ',
+      q: '「畑からはみ出さない、いちばん大きな円」の中心は、どんな点？',
+      fig: T => '', after: T => Q.circ(I_(T), I_(T).r, '#DB2777', 'rgba(236,72,153,.18)'),
+      why: 'いちばん大きくすると、円は3つの辺すべてにぎりぎり触れる（<b>接する</b>）。だから中心から3つの辺までの距離は、どれも半径と同じ。<b>3つの辺から等しい距離にある点</b>をさがせばよい。',
+      learn: '「はみ出さない最大の円」→ 3つの<b>辺</b>に接する → <b>辺から等しい距離</b>の点が中心。',
+      choices: [
+        { t: '3つの辺から等しい距離にある点（その距離が半径）', ok: true },
+        { t: '3つの頂点から等しい距離にある点', fig: T => Q.circ(O_(T), O_(T).r, RED, 'rgba(185,28,28,.08)') + Q.pt(O_(T), '？', RED),
+          fb: 'それは外接円。頂点を通るので、畑から大きくはみ出す（図）。' },
+        { t: '三角形のまん中（重心）', fig: T => { const G = centroid(T); const r = Math.min(...[0, 1, 2].map(i => Math.abs(cross(sub(T[(i + 1) % 3], T[i]), sub(G, T[i]))) / dist(T[i], T[(i + 1) % 3])));
+            return Q.circ(G, r, RED, 'rgba(185,28,28,.08)') + Q.pt(G, '重心', RED); },
+          fb: '重心から3つの辺までの距離はそろわない。1つの辺に当たったところで止まり、ほかの辺との間にすき間が残る（図）。' }
+      ] },
+    { tag: '部屋2', name: '道具を選べ',
+      q: 'まず、辺ABと辺ACの2つだけ考える。2つの辺から等しい距離にある点は、どこに集まっている？',
+      fig: T => Q.hl(T[0], T[1]) + Q.hl(T[0], T[2]),
+      after: T => { const p = add(T[0], mul(Q.ab(T, 0).w, 210)); return Q.abLine(T, 0) + dotAt(p, 5, BLUE) + Q.foot(p, T[0], T[1], BLUE) + Q.foot(p, T[0], T[2], BLUE); },
+      why: '∠Aの<b>二等分線</b>の上の点Pから、辺AB・ACに垂線PH・PKを下ろす。△APHと△APKは、斜辺APが共通で∠PAH＝∠PAKの直角三角形。<br>→ △APH≡△APK（直角三角形の斜辺と1つの鋭角）だから <b>PH＝PK</b>（図）。',
+      learn: '2つの<b>辺</b>から等しい距離にある点の集まり → <b>角の二等分線</b>。',
+      choices: [
+        { t: '∠Aの二等分線の上', ok: true },
+        { t: '辺BCの垂直二等分線の上', fig: T => Q.pbLine(T, 1, RED, true),
+          fb: 'それは点Bと点Cから等しい距離の点の集まり。「点」からか「辺」からかを区別しよう。' },
+        { t: '頂点Aから辺BCに下ろした垂線の上',
+          fig: T => { const f = footOn(T[0], T[1], T[2]); const p = add(T[0], mul(unit(sub(f, T[0])), 200));
+            return seg(T[0], f, RED, 2.4, 'stroke-dasharray="7 6"') + dotAt(p, 5, RED) + Q.foot(p, T[0], T[1], RED) + Q.foot(p, T[0], T[2], RED); },
+          fb: '垂線の上の点から辺AB・ACまでの距離は、ふつう等しくならない（図）。' }
+      ] },
+    { tag: '部屋3', name: '最初の一手',
+      q: '∠Aの二等分線を作図する。最初にすることは？',
+      fig: T => Q.hl(T[0], T[1]) + Q.hl(T[0], T[2]),
+      after: T => Q.abArcs1(T, 0),
+      why: 'Aを中心に円をかくと、<b>AD＝AE</b> となる2点D・Eが辺の上にとれる。この「等しい長さ」が、あとで三角形の合同を使うための準備になる。',
+      learn: 'まず頂点を中心に弧をかき、<b>AD＝AE</b> となる2点をとる。',
+      choices: [
+        { t: 'Aを中心に円をかき、辺AB・ACとの交点D・Eをとる', ok: true },
+        { t: '分度器で∠Aの大きさをはかり、半分の角度で線を引く',
+          fb: '作図で使える道具は、コンパスと定規（目盛りは使わない）だけ。はかると誤差も出る。' },
+        { t: 'Aと辺BCの中点を結ぶ', fig: T => seg(T[0], mid(T[1], T[2]), RED, 2.4) + Q.abLine(T, 0, TEAL, true),
+          fb: 'それは「中線」（赤）。角を二等分する線（緑の点線）とはずれる。一致するのはAB＝ACのときだけ。' }
+      ] },
+    { tag: '部屋4', name: 'コンパスを開け',
+      q: '次に、DとEを中心に弧をかいて、交点をつくる。半径はどうする？',
+      fig: T => Q.abArcs1(T, 0),
+      after: T => Q.abArcs2(T, 0) + Q.abLine(T, 0),
+      why: 'D・Eから同じ半径でかいた弧の交点をXとすると、AD＝AE、DX＝EX、AXは共通。<br>→ △ADX≡△AEX（3辺）だから <b>∠DAX＝∠EAX</b>。AXは∠Aの二等分線になる。',
+      learn: 'D・Eから<b>同じ半径</b>で弧 → 3辺が等しい合同で、角が二等分される。',
+      choices: [
+        { t: 'DとEで同じ半径にする', ok: true },
+        { t: 'DとEで別々の半径にする',
+          fig: T => { const b = Q.ab(T, 0), X = circleInt(b.D, b.r * 1.35, b.E, b.r * 0.75);
+            let s = Q.circ(b.D, b.r * 1.35, RED, 'none', true) + Q.circ(b.E, b.r * 0.75, RED, 'none', true);
+            if(X){ const Y = dist(X[0], T[0]) > dist(X[1], T[0]) ? X[0] : X[1]; s += seg(T[0], add(T[0], mul(unit(sub(Y, T[0])), 420)), RED, 2.4) + dotAt(Y, 4.5, RED); }
+            return s + Q.abLine(T, 0, TEAL, true); },
+          fb: 'DX≠EX になると△ADXと△AEXが合同にならず、角が二等分されない。赤い線は、本当の二等分線（緑の点線）からずれる。' },
+        { t: 'DEの長さの半分より短くする',
+          fig: T => { const b = Q.ab(T, 0), r = dist(b.D, b.E) * 0.35; return Q.circ(b.D, r, RED, 'none', true) + Q.circ(b.E, r, RED, 'none', true); },
+          fb: '2つの円が交わらず、交点ができない（図）。' }
+      ] },
+    { tag: '部屋5', name: '半径を決めろ',
+      q: '∠Bの二等分線も引き、2本の交点を<b>I</b>とした（これが内心）。花壇の<b>半径</b>はどうやって決める？',
+      fig: T => Q.abLine(T, 0) + Q.abLine(T, 1) + Q.pt(I_(T), 'I', 'var(--ink)'),
+      after: T => { const I = I_(T), f = footOn(I, T[1], T[2]); return Q.foot(I, T[1], T[2], BLUE) + label(outward(f, I, 16), 'H', BLUE, '', 16); },
+      why: '「点から辺までの距離」とは、<b>垂線の長さ</b>のこと。IからBCに垂線を引き、交点Hまでの長さIHを半径にする。IHより大きいとはみ出し、小さいとすき間が残る。',
+      learn: '内接円の半径は、内心から辺に下ろした<b>垂線の長さ IH</b>。',
+      choices: [
+        { t: 'Iから辺BCに垂線を引き、その長さIHを半径にする', ok: true },
+        { t: 'IとAの距離IAを半径にする', fig: T => { const I = I_(T); return Q.circ(I, dist(I, T[0]), RED, 'rgba(185,28,28,.08)') + seg(I, T[0], RED, 2); },
+          fb: 'IAは頂点までの距離。円が畑から大きくはみ出す（図）。' },
+        { t: 'Iと辺BCの中点Mの距離IMを半径にする', fig: T => { const I = I_(T), M = mid(T[1], T[2]); return Q.circ(I, dist(I, M), RED, 'rgba(185,28,28,.08)') + seg(I, M, RED, 2) + Q.pt(M, 'M', RED); },
+          fb: 'IMは辺BCに垂直ではないので、垂線IHより長い。円が辺からはみ出す（図）。' }
+      ] },
+    { tag: 'ボス', name: '内接円をかけ！', type: 'order', md: 'in',
+      T: [{x:140,y:390},{x:520,y:330},{x:260,y:90}],
+      q: '別の畑でも作図できるかな？ 内接円をかく手順のカードを、<b>正しい順に</b>選ぼう。',
+      steps: [
+        { t: 'Aを中心に弧をかき、辺AB・ACとの交点をとる', lv: 1 },
+        { t: 'その2点を中心に、同じ半径で弧をかき、交点をとる', lv: 2 },
+        { t: 'Aと交点を結び、∠Aの二等分線を引く', lv: 3 },
+        { t: '∠Bでも同じように二等分線を引き、2本の交点をIとする', lv: 5 },
+        { t: 'Iから辺BCに垂線を引き、BCとの交点をHとする', lv: 8 },
+        { t: 'Iを中心に、半径IHで円をかく', lv: 10 }
+      ],
+      decoys: [
+        { t: '辺ABの垂直二等分線を引く', fb: '垂直二等分線は、「点」から等しい距離（外心）のときの作図。' },
+        { t: 'Iを中心に、半径IAで円をかく', fb: 'IAは頂点までの距離。円がはみ出す。半径は垂線の長さIH。' },
+        { t: '分度器で∠Aをはかって半分にする', fb: '作図はコンパスと定規だけ。' }
+      ],
+      why: '完成！ 内心Iを中心とする<b>内接円</b>は、3つの辺すべてに接する。畑からはみ出さない、いちばん大きな花壇になった。',
+      learn: '内接円の作図：<b>角の二等分線を2本</b> → 交点が内心I → <b>垂線IH</b>を半径に円。' }
+    ] },
+
+  { name: '③ 細長い果樹園', kind: 'circum', trees: true,
+    tri: [{x:150,y:200},{x:490,y:200},{x:260,y:130}],
+    story: '今度の果樹園は細長い三角形。クエスト①と同じように、3本の梨の木から<b>等しい距離</b>の場所にスプリンクラーを置きたい。',
+    rooms: [
+    { tag: '部屋1', name: '道具を選べ',
+      q: '「3本の木から等しい距離」。使う作図は？',
+      fig: T => '', after: T => Q.pbLine(T, 0) + Q.pbLine(T, 1) + Q.pt(O_(T), 'O', 'var(--ink)'),
+      why: 'クエスト①と同じ。木（<b>点</b>）から等しい距離 → <b>垂直二等分線</b>を2本引いて、交点Oをさがす。',
+      learn: '「点から等距離」なら垂直二等分線、「辺から等距離」なら角の二等分線。',
+      choices: [
+        { t: '2つの辺の垂直二等分線', ok: true },
+        { t: '2つの角の二等分線', fig: T => Q.abLine(T, 0, RED, true) + Q.abLine(T, 1, RED, true),
+          fb: 'それは「辺」から等しい距離（花壇のとき）。今は木＝「点」から等しい距離。' }
+      ] },
+    { tag: '部屋2', name: 'Oはどこだ？',
+      q: '2本の垂直二等分線の交点Oは、どこにできた？',
+      fig: T => Q.pbLine(T, 0) + Q.pbLine(T, 1) + Q.pt(O_(T), 'O', 'var(--ink)'),
+      after: T => Q.dists(O_(T), T, BLUE) + Q.circ(O_(T), O_(T).r, BLUE, 'rgba(29,78,216,.06)'),
+      why: '∠Cが90°より大きい<b>鈍角三角形</b>では、外心は三角形の<b>外</b>に出る。<br>（鋭角三角形 → 内部、直角三角形 → 斜辺の中点）',
+      learn: '外心の位置は三角形の形で決まる：鋭角→内部、直角→斜辺の中点、<b>鈍角→外部</b>。',
+      choices: [
+        { t: '畑（三角形）の外', ok: true },
+        { t: '畑（三角形）の中', fb: '図をよく見よう。Oは辺ABより下、畑の外にある。' },
+        { t: '辺ABの上', fb: 'Oが辺の上にくるのは直角三角形のとき（斜辺の中点）。この畑は∠Cが鈍角。' }
+      ] },
+    { tag: '部屋3', name: '外でも等しい？',
+      q: 'Oは畑の外にある。それでも OA＝OB＝OC は成り立つ？',
+      fig: T => Q.pbLine(T, 0) + Q.pbLine(T, 1) + Q.pt(O_(T), 'O', 'var(--ink)') + Q.dists(O_(T), T, BLUE),
+      after: T => Q.circ(O_(T), O_(T).r, BLUE, 'rgba(29,78,216,.06)'),
+      why: 'Oは2本の垂直二等分線の上にあるので OA＝OB、OB＝OC。この理由は、Oが三角形の中か外かに関係ない。だから外接円も3本の木を通る。',
+      learn: '外心が外に出ても、<b>OA＝OB＝OC</b> の理由は同じ。',
+      choices: [
+        { t: '成り立つ。理由はクエスト①と同じで、三角形の形に関係ない', ok: true },
+        { t: '成り立たない。外心は三角形の中にないといけない',
+          fb: '外心は「3辺の垂直二等分線の交点」。中にあるかどうかは条件に入っていない。図の距離も等しい。' }
+      ] },
+    { tag: 'ボス', name: '本当にいちばん良い場所は？',
+      q: T => `でも、畑の外の遠くに置くのは大変…。「距離は等しくなくてよい。<b>3本すべてに水が届けばよい</b>」とする。水の届く距離（円の半径）が<b>いちばん短くてすむ</b>置き場所は？`,
+      fig: T => Q.pt(O_(T), 'ア', '#6D28D9') + Q.pt(mAB(T), 'イ', '#6D28D9') + Q.pt(centroid(T), 'ウ', '#6D28D9'),
+      after: T => { const M = mAB(T); return Q.circ(O_(T), O_(T).r, '#94a3b8', 'none', true) + Q.circ(M, dist(M, T[0]), GREEN, 'rgba(21,128,61,.10)') + Q.dists(M, T, GREEN); },
+      why: T => { const M = mAB(T); return `イ（いちばん長い辺ABの中点M）を中心に、半径MA＝${m(dist(M, T[0]))}m の円をかくと、∠Cが鈍角なので<b>Cは円の内側</b>に入る（∠Cがちょうど90°なら円周上）。AとBの両方に届くには、どこに置いても半径はAB÷2以上必要なので、これが最短。外接円の半径 ${m(O_(T).r)}m よりずっと短い。<br>「<b>等しい距離</b>」と「<b>全部に届く</b>」は別の条件。問題が何を求めているかで答えが変わる。`; },
+      learn: '条件が変われば答えも変わる。「全部に届く最小の円」は、鈍角三角形では<b>最長辺を直径とする円</b>。',
+      choices: [
+        { t: 'ア（外心O）', fig: T => Q.circ(O_(T), O_(T).r, RED, 'rgba(185,28,28,.06)'),
+          fb: T => `外心からは3本に等しい距離で届くけれど、半径は ${m(O_(T).r)}m も必要（図）。「届けばよい」なら、もっと短くできる場所がある。` },
+        { t: 'イ（いちばん長い辺ABの中点）', ok: true },
+        { t: 'ウ（重心）', fig: T => { const G = centroid(T), r = Math.max(...T.map(v => dist(G, v))); return Q.circ(G, r, RED, 'rgba(185,28,28,.06)') + Q.dists(G, T, RED); },
+          fb: T => { const G = centroid(T); return `重心からいちばん遠い木までは ${m(Math.max(...T.map(v => dist(G, v))))}m。もっと短くてすむ場所がある（図）。`; } }
+      ] }
+    ] }
+  ];
+
+  // ---- クエストの状態 ----
+  const MAXHP = 3;
+  let qi = 0, ri = 0, hp = MAXHP, misses = 0, solved = false, fainted = false, questDone = false, started = false;
+  let order = [], wrongSet = new Set(), lastWrong = null, fb = null, bossK = 0, animNext = false;
+  const bestStars = [0, 0, 0];
+  const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const curQ = () => QUESTS[qi], curR = () => QUESTS[qi].rooms[ri];
+  const starsOf = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+  function enterRoom(i){
+    ri = i; solved = false; wrongSet = new Set(); lastWrong = null; fb = null; bossK = 0;
+    const r = curR();
+    const n = r.type === 'order' ? r.steps.length + r.decoys.length : r.choices.length;
+    order = shuffle([...Array(n).keys()]);
+    renderQuest();
+  }
+  function startQuest(i){
+    qi = i; hp = MAXHP; misses = 0; fainted = false; questDone = false; started = true;
+    enterRoom(0);
+  }
+  function hurt(html){
+    hp--; misses++;
+    fb = { good: false, html: `<b>ちがう…</b> ${html}<span class="dmg">体力 −1</span>` };
+    if(hp <= 0) fainted = true;
+  }
+
+  function questFigure(){
+    const qq = curQ(), r = curR();
+    if(r.type === 'order'){
+      const lv = bossK === 0 ? 0 : r.steps[bossK - 1].lv;
+      return figureHTML(r.T, r.md, lv, animNext, false).html;
+    }
+    const T = qq.tri;
+    let s = Q.ground(T) + val(r.fig, T);
+    if(solved || questDone) s += `<g class="pop">${val(r.after, T)}</g>`;
+    else if(lastWrong && lastWrong.fig) s += `<g class="pop">${lastWrong.fig(T)}</g>`;
+    return s + Q.tops(T, qq.trees);
+  }
+
+  function renderQuest(){
+    const qq = curQ(), r = curR(), T = r.T || qq.tri;
+    $('quests').innerHTML = QUESTS.map((x, i) =>
+      `<button data-q="${i}" aria-pressed="${i === qi}">${x.name}${bestStars[i] ? `<span class="ok">${'★'.repeat(bestStars[i])}</span>` : ''}</button>`).join('');
+    $('map').innerHTML = qq.rooms.map((x, i) => {
+      const st = questDone || i < ri || (i === ri && solved) ? 'done' : i === ri ? 'now' : '';
+      return `<span class="room-chip ${st}${x.tag === 'ボス' ? ' boss' : ''}">${x.tag === 'ボス' ? '👑 ボス' : x.tag}${st === 'done' ? ' ✓' : ''}</span>`;
+    }).join('<span class="arrow">›</span>');
+    $('hp').textContent = '♥'.repeat(Math.max(0, hp)) + '♡'.repeat(MAXHP - Math.max(0, hp));
+    sfig.innerHTML = questFigure();
+    animNext = false;
+    $('storyNote').textContent = r.type === 'order' ? '正しいカードを選ぶたびに、作図が1段階ずつかかれます。' : qq.kind === 'circum' ? '方眼1マス＝1m。緑の丸が梨の木。' : '方眼1マス＝1m。';
+
+    let h = '';
+    if(questDone){
+      const n = Math.max(1, 3 - misses);
+      const all = bestStars.every(Boolean);
+      h = `<p class="room-tag">クエストクリア</p><h2 class="room-name">${qq.name} 解決！</h2>
+        <p class="stars">${starsOf(n)}</p><p class="small">まちがい ${misses} 回</p>
+        <p class="section-title">このクエストで身につけた考え方</p>
+        <ul class="learned">${qq.rooms.map(x => `<li>${x.learn}</li>`).join('')}</ul>
+        ${all ? '<div class="fb good">🎉 3つのクエストをすべて解決！ 外心は3つの<b>点</b>から等距離、内心は3つの<b>辺</b>から等距離。「何から等しいのか」で使う作図が決まる。</div>' : ''}
+        <div class="btn-row">${qi < QUESTS.length - 1 ? '<button class="btn primary" data-act="nextq">次のクエストへ ▶</button>' : ''}<button class="btn" data-act="retry">もう一度挑戦する</button></div>`;
+      $('room').innerHTML = h;
+      return;
+    }
+    h += `<p class="room-tag">${qq.name}　<b>${r.tag === 'ボス' ? '👑 ボス' : r.tag}</b></p><h2 class="room-name">${r.name}</h2>`;
+    if(ri === 0) h += `<p class="story">${qq.story}</p>`;
+    h += `<p class="q">${val(r.q, T)}</p>`;
+    if(r.type === 'order'){
+      const cards = [...r.steps.map((s, i) => ({ t: s.t, step: i })), ...r.decoys];
+      if(bossK) h += `<ol class="built">${r.steps.slice(0, bossK).map(s => `<li>${s.t}</li>`).join('')}</ol>`;
+      if(!solved && !fainted) h += `<div class="choices">${order.filter(i => !(cards[i].step !== undefined && cards[i].step < bossK))
+        .map(i => `<button class="choice${wrongSet.has(i) ? ' wrong' : ''}" data-c="${i}" ${wrongSet.has(i) ? 'disabled' : ''}>${cards[i].t}</button>`).join('')}</div>`;
+    } else {
+      h += `<div class="choices">${order.map(i => {
+        const c = r.choices[i], st = solved && c.ok ? ' right' : wrongSet.has(i) ? ' wrong' : '';
+        return `<button class="choice${st}" data-c="${i}" ${solved || fainted || wrongSet.has(i) ? 'disabled' : ''}>${val(c.t, T)}</button>`;
+      }).join('')}</div>`;
+    }
+    if(fb) h += `<div class="fb ${fb.good ? 'good' : 'bad'}">${fb.html}</div>`;
+    if(fainted) h += `<div class="fb bad"><b>体力がなくなった…</b> 赤い説明を読みなおしてから、もう一度挑戦しよう。（まちがえた回数は★の数に反映されます）</div><div class="btn-row"><button class="btn primary" data-act="revive">体力を回復して、この部屋からやり直す</button></div>`;
+    else if(solved) h += `<div class="btn-row"><button class="btn primary" data-act="next">${ri === qq.rooms.length - 1 ? 'クエストクリア！ ▶' : '次の部屋へ ▶'}</button></div>`;
+    $('room').innerHTML = h;
+  }
+
+  $('room').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b || b.disabled) return;
+    const r = curR(), T = r.T || curQ().tri;
+    if(b.dataset.act === 'next'){
+      if(ri < curQ().rooms.length - 1){ enterRoom(ri + 1); }
+      else { questDone = true; bestStars[qi] = Math.max(bestStars[qi], Math.max(1, 3 - misses)); renderQuest(); }
+      $('storyPhase').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if(b.dataset.act === 'retry'){ startQuest(qi); return; }
+    if(b.dataset.act === 'revive'){ hp = MAXHP; fainted = false; enterRoom(ri); return; }
+    if(b.dataset.act === 'nextq'){ startQuest(qi + 1); return; }
+    if(b.dataset.c === undefined) return;
+    const i = +b.dataset.c;
+    if(r.type === 'order'){
+      const cards = [...r.steps.map((s, k) => ({ t: s.t, step: k })), ...r.decoys];
+      const c = cards[i];
+      if(c.step === bossK){
+        bossK++; animNext = true;
+        wrongSet = new Set([...wrongSet].filter(k => cards[k].step === undefined));   // 順番ちがいで押した手順カードは、また押せるように戻す
+        fb = { good: true, html: `<b>○</b> 手順${bossK}：${c.t}` };
+        if(bossK === r.steps.length){ solved = true; fb = { good: true, html: `<b>正解！</b> ${val(r.why, T)}` }; }
+      } else {
+        wrongSet.add(i);
+        hurt(c.step !== undefined ? '手順の順番がちがう。その前にすることがあるよ。' : c.fb);
+      }
+    } else {
+      const c = r.choices[i];
+      if(c.ok){ solved = true; lastWrong = null; fb = { good: true, html: `<b>正解！</b> ${val(r.why, T)}` }; }
+      else { wrongSet.add(i); lastWrong = c; hurt(val(c.fb, T)); }
+    }
+    renderQuest();
+  });
+  $('quests').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if(b) startQuest(+b.dataset.q); });
 
   function setPhase(ph){
     $('phaseBuild').setAttribute('aria-selected', ph === 'build');
     $('phaseStory').setAttribute('aria-selected', ph === 'story');
     $('buildPhase').hidden = ph !== 'build';
     $('storyPhase').hidden = ph !== 'story';
-    if(ph === 'story' && item === null) loadMission(0);
+    if(ph === 'story' && !started) startQuest(0);
   }
   $('phaseBuild').addEventListener('click', () => setPhase('build'));
   $('phaseStory').addEventListener('click', () => setPhase('story'));
