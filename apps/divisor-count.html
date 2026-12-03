@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>約数の個数はなぜかけ算？｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+  :root{
+    --orange-50:#FFEEE2; --orange-100:#FFDFCA; --orange-400:#FF8D44;
+    --orange-700:#E25100; --orange-800:#C74700; --orange-900:#AC3E00;
+    --ink:#1E293B; --sub:#475569; --line:#D9DEE6; --line-strong:#B9C2CF;
+    --bg:#FBFBFA; --card:#FFFFFF; --focus:#FFD866;
+    --p0:#C74700; --p0-soft:#FFEEE2;   /* 1つ目の素因数（横） */
+    --p1:#1D4ED8; --p1-soft:#E0EAFF;   /* 2つ目の素因数（縦） */
+    --p2:#15803D; --p2-soft:#DCF5E5;   /* 3つ目の素因数（段） */
+    --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-6:48px;
+    --radius-sm:4px; --radius-md:8px; --radius-pill:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;}
+  a{color:var(--orange-800);}
+  a:focus-visible, button:focus-visible, input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .brand-bar{height:6px;background:var(--orange-700);}
+  .site-header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--sp-2);}
+  .site-header .inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;}
+  .site-title{margin:0;font-size:18px;font-weight:700;}
+  .site-title a{color:var(--ink);text-decoration:none;}
+  .back-link{font-size:14px;font-weight:700;}
+  .wrap{max-width:1100px;margin:0 auto;padding:var(--sp-3) var(--sp-2) var(--sp-6);}
+  h1{margin:0 0 4px;font-size:26px;line-height:1.4;}
+  .lead{margin:0 0 var(--sp-3);color:var(--sub);font-size:15px;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);}
+  @media (max-width:600px){ .card{padding:var(--sp-2) 12px;} }
+  .section-title{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 var(--sp-1);}
+  .controls{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:end;}
+  .field label{display:block;font-size:12px;font-weight:700;color:var(--sub);}
+  .field input{font-size:18px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-md);width:110px;text-align:center;font-family:inherit;}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;}
+  .presets button, .btn{border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:8px 14px;border-radius:var(--radius-pill);font-size:15px;cursor:pointer;font-family:inherit;min-height:40px;}
+  .presets button:hover, .btn:hover{border-color:var(--orange-800);background:var(--orange-50);}
+  .presets button.on{border-color:var(--orange-800);background:var(--orange-50);color:var(--orange-800);font-weight:700;}
+  .btn:disabled{opacity:.35;cursor:default;}
+  .btn.primary{background:var(--orange-800);border-color:var(--orange-800);color:#fff;font-weight:700;}
+  .btn.primary:hover{background:var(--orange-900);}
+  .btn.primary:disabled{background:#94a3b8;border-color:#94a3b8;}
+
+  .main-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:var(--sp-2);align-items:start;margin-top:var(--sp-2);}
+  @media (max-width:900px){ .main-grid{grid-template-columns:1fr;} }
+
+  /* 素因数分解の表示 */
+  .factor-box{font-size:24px;font-weight:700;text-align:center;padding:10px 8px;margin-bottom:12px;border-radius:var(--radius-md);background:#f8fafc;min-height:60px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;}
+  .factor-box .q{color:var(--sub);font-size:18px;font-weight:400;}
+  .pw{font-weight:700;white-space:nowrap;}
+  .pw sup{font-size:.68em;}
+  .c0{color:var(--p0);} .c1{color:var(--p1);} .c2{color:var(--p2);}
+
+  /* 約数カードを並べるボード */
+  .board{position:relative;width:100%;transition:height .6s;}
+  .board .hint{position:absolute;left:0;right:0;top:40px;text-align:center;color:var(--sub);font-size:15px;transition:opacity .3s;}
+  .dcard{position:absolute;border:1.5px solid var(--line-strong);border-radius:var(--radius-md);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;
+         transition:left .7s ease, top .7s ease, width .7s ease, opacity .45s ease, transform .45s ease, box-shadow .2s;cursor:pointer;user-select:none;}
+  .dcard:hover{box-shadow:0 2px 8px rgba(30,41,59,.15);}
+  .dcard .num{font-size:21px;font-weight:700;}
+  .dcard .fx{font-size:13px;opacity:0;transition:opacity .45s;white-space:nowrap;margin-top:2px;}
+  .board.show-fx .dcard .fx{opacity:1;}
+  .board.narrow .dcard .num{font-size:17px;}
+  .board.narrow .dcard .fx{font-size:11px;}
+  .dcard.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--focus);}
+  .dcard.ghost{opacity:0;transform:scale(.8);pointer-events:none;}
+
+  .bx{position:absolute;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;border-radius:var(--radius-sm);transition:opacity .45s, background .3s, left .7s, top .7s;white-space:nowrap;}
+  .bx.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s, visibility 0s .45s, left .7s, top .7s;}
+  .bx.hdr0{color:var(--p0);} .bx.hdr1{color:var(--p1);}
+  .bx.hdr0.hl{background:var(--p0-soft);} .bx.hdr1.hl{background:var(--p1-soft);}
+  .bx.hdr0.on, .bx.hdr1.on{outline:2.5px solid currentColor;}
+  .bx.corner{font-size:14px;color:var(--sub);font-weight:400;}
+  .bx.layer{justify-content:flex-start;font-size:15px;color:var(--p2);background:var(--p2-soft);padding:0 10px;}
+  .bx.layer.on{outline:2.5px solid var(--p2);}
+  .bx.group{font-size:13px;color:var(--p0);font-weight:700;}
+  .bx.summary{font-size:16px;font-weight:700;white-space:normal;text-align:center;line-height:1.6;background:#f8fafc;padding:6px 10px;}
+  .board.narrow .bx{font-size:15px;}
+  .board.narrow .bx.summary{font-size:14px;}
+  .bx.summary span{white-space:nowrap;}
+
+  .info{margin-top:12px;min-height:30px;font-size:15px;color:var(--sub);text-align:center;}
+  .info b{color:var(--ink);}
+
+  /* 思考のステップ */
+  .stepper{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:var(--sp-2);padding-bottom:12px;border-bottom:1px dashed var(--line);}
+  .stepper .progress{font-size:13px;font-weight:700;color:var(--sub);text-align:center;}
+  .steps{display:flex;flex-direction:column;gap:10px;}
+  .step{display:flex;gap:10px;padding:6px 8px;margin:0 -8px;border-radius:var(--radius-md);cursor:pointer;}
+  .step:hover{background:#f8fafc;}
+  .step.dim{opacity:.4;}
+  .step.now{background:var(--orange-50);}
+  .step-num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+  .step.dim .step-num{background:#cbd5e1;}
+  .step-body{font-size:15px;line-height:1.75;}
+  .step-body .note{display:block;font-size:13px;color:var(--sub);margin-top:2px;}
+  .formula{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:var(--radius-sm);background:#f1f5f9;font-weight:700;}
+
+  .answer{margin-top:var(--sp-2);padding:14px 16px;border:1.5px solid var(--orange-800);border-radius:var(--radius-md);background:linear-gradient(135deg,#fff3ea,#fff);}
+  .answer .label{font-size:12px;font-weight:700;color:var(--orange-800);}
+  .answer .value{font-size:22px;font-weight:800;}
+  .answer .value .small{display:block;font-size:15px;font-weight:700;color:var(--sub);margin-top:4px;}
+  .answer.pending{opacity:.6;}
+  .answer.pending .value{font-size:16px;font-weight:400;}
+  .general{margin-top:var(--sp-2);}
+  .general p{margin:0;font-size:15px;}
+  .general .big{font-size:18px;font-weight:700;margin:6px 0;}
+  .warn{margin-top:12px;background:#fff3cd;border:1px solid #ffe08a;color:#7a5b00;padding:10px 14px;border-radius:var(--radius-md);font-size:14px;}
+</style>
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=mathA&u=baai-kakuritsu">← 単元ページに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>約数の個数はなぜかけ算になる？</h1>
+  <p class="lead">約数を全部書き出して、1つずつ素因数分解し、表に並べかえます。「次へ」を押しながら、約数の個数が (指数＋1) のかけ算で求められる理由を確かめましょう。</p>
+
+  <div class="card">
+    <div class="controls">
+      <div class="field"><label for="nInput">調べる数</label><input type="number" id="nInput" value="56" min="2" max="9999" step="1" inputmode="numeric"></div>
+      <div class="presets" id="presets"></div>
+    </div>
+    <div id="inputNote"></div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <p class="section-title">約数のカード</p>
+      <div class="factor-box" id="factorBox"></div>
+      <div class="board" id="board"></div>
+      <div class="info" id="info"></div>
+    </div>
+
+    <div>
+      <div class="card">
+        <p class="section-title">考え方のステップ</p>
+        <div class="stepper">
+          <button class="btn" id="prevBtn">◀ 前へ</button>
+          <span class="progress" id="progress"></span>
+          <button class="btn primary" id="nextBtn">次へ ▶</button>
+        </div>
+        <div class="steps" id="steps"></div>
+      </div>
+      <div class="answer pending" id="answer">
+        <div class="label">答え</div>
+        <div class="value" id="answerValue"></div>
+      </div>
+      <div class="card general" id="general" hidden>
+        <p class="section-title">まとめ（公式）</p>
+        <p>N を素因数分解して</p>
+        <p class="big" id="generalForm"></p>
+        <p id="generalCount"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  // 解答提示型：数を変えたら白紙（level 0）に戻し、生徒が「次へ」で1段階ずつ組み立てる。
+  const MAX_LEVEL = 6;
+  const LEVEL_LABELS = ['はじめ', '① 書き出す', '② 素因数分解', '③ 約数も分解', '④ 表に並べる', '⑤ 数える', '⑥ 公式へ'];
+  const MAX_PRIMES = 3, MAX_DIVS = 48;
+  const PRESETS = [56, 112, 72, 360];
+
+  const $ = id => document.getElementById(id);
+  const board = $('board');
+  let level = 0, prevLevel = 0;
+  let st = null;          // { n, f:[{p,e}], divs:[{v, ex:[]}], count }
+  let els = {};           // 画面の部品（カード・見出し）
+  let selected = null;    // クリックされた約数
+
+  // ---- 数学 ----
+  function factorize(n){
+    const f = []; let m = n;
+    for(let p = 2; p * p <= m; p++){
+      if(m % p === 0){ let e = 0; while(m % p === 0){ m /= p; e++; } f.push({ p, e }); }
+    }
+    if(m > 1) f.push({ p: m, e: 1 });
+    return f;
+  }
+  function makeState(n){
+    const f = factorize(n);
+    let divs = [{ v: 1, ex: [] }];
+    f.forEach(({ p, e }) => {
+      const next = [];
+      divs.forEach(d => { let v = d.v; for(let k = 0; k <= e; k++){ next.push({ v, ex: d.ex.concat(k) }); v *= p; } });
+      divs = next;
+    });
+    divs.sort((a, b) => a.v - b.v);
+    return { n, f, divs, count: divs.length };
+  }
+
+  // ---- 表記 ----
+  const pw = (p, e, i, showOne) => `<span class="pw c${i}">${p}${(e === 1 && !showOne) ? '' : `<sup>${e}</sup>`}</span>`;
+  const factorHTML = (f, showOne) => f.map((x, i) => pw(x.p, x.e, i, showOne)).join(' × ');
+  const cardFx = ex => ex.map((e, i) => pw(st.f[i].p, e, i, true)).join('×');
+  const range = e => e === 1 ? '0 か 1' : `0〜${e}`;
+  const ways = e => e + 1;
+
+  // ---- 部品をつくる（数が決まったとき1回）----
+  function build(){
+    board.innerHTML = '';
+    els = { cards: {}, bx: [] };
+    const hint = document.createElement('div');
+    hint.className = 'hint'; hint.textContent = '「次へ」を押すと、約数を書き出します';
+    board.appendChild(hint); els.hint = hint;
+
+    st.divs.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'dcard ghost';
+      el.innerHTML = `<span class="num">${d.v}</span><span class="fx">${cardFx(d.ex)}</span>`;
+      el.addEventListener('click', () => { selected = (selected === d.v) ? null : d.v; place(); });
+      board.appendChild(el);
+      els.cards[d.v] = el;
+    });
+
+    // 表の見出し（④ から表示）
+    const f = st.f;
+    const layers = f.length > 2 ? f[2].e + 1 : 1;
+    const rows = f.length > 1 ? f[1].e + 1 : 1;
+    const cols = f[0].e + 1;
+    const add = (key, cls, html, meta) => {
+      const el = document.createElement('div');
+      el.className = 'bx off ' + cls; el.innerHTML = html;
+      board.appendChild(el); els.bx.push(Object.assign({ key, el, cls }, meta));
+    };
+    add('group', 'group', `← ${f[0].p} を何個かけるか →`, {});
+    for(let k = 0; k < layers; k++){
+      if(f.length > 2) add('layer', 'layer', `${pw(f[2].p, k, 2, true)} をかけたもの（${f[2].p} を ${k} 個）`, { k });
+      if(f.length > 1) add('corner', 'corner', `<span class="c1">${f[1].p}</span>＼<span class="c0">${f[0].p}</span>`, { k });
+      for(let i = 0; i < cols; i++) add('col', 'hdr0', pw(f[0].p, i, 0, true), { k, i });
+      if(f.length > 1) for(let j = 0; j < rows; j++) add('row', 'hdr1', pw(f[1].p, j, 1, true), { k, j });
+    }
+    add('summary', 'summary', '', {});
+  }
+
+  // ---- 並べ方を計算して配置する ----
+  function place(){
+    if(!st) return;
+    const W = board.clientWidth || 600;
+    const narrow = W < 520;
+    board.classList.toggle('narrow', narrow);
+    board.classList.toggle('show-fx', level >= 3);
+    const f = st.f, gap = narrow ? 6 : 8, ch = narrow ? 58 : 64;
+    const cols = f[0].e + 1, rows = f.length > 1 ? f[1].e + 1 : 1, layers = f.length > 2 ? f[2].e + 1 : 1;
+
+    // 表（グリッド）の寸法
+    const hw = f.length > 1 ? (narrow ? 44 : 56) : 0;   // 左の見出し列
+    const hh = narrow ? 30 : 34;                          // 上の見出し行
+    const lh = f.length > 2 ? 32 : 0;                     // 段の見出し
+    const maxCw = f.length > 2 ? 104 : 92;
+    const cw = Math.max(42, Math.min(maxCw, Math.floor((W - hw - gap * cols) / cols)));
+    const gridW = hw + cols * (cw + gap);
+    const ox = Math.max(0, Math.floor((W - gridW) / 2));
+    const gTop = 26;
+    const layerH = lh + hh + rows * (ch + gap) + 14;
+    const gridPos = (ex) => {
+      const i = ex[0], j = ex[1] || 0, k = ex[2] || 0;
+      return { x: ox + hw + gap + i * (cw + gap), y: gTop + k * layerH + lh + hh + j * (ch + gap) };
+    };
+    const gridBottom = gTop + layers * layerH;
+
+    // 一覧（小さい順）の寸法
+    const lw = Math.min(cw, narrow ? 76 : 92);
+    const perRow = Math.max(1, Math.min(st.count, Math.floor((W + gap) / (lw + gap))));
+    const listRows = Math.ceil(st.count / perRow);
+    const lox = Math.floor((W - (perRow * (lw + gap) - gap)) / 2);
+    const listPos = idx => ({ x: lox + (idx % perRow) * (lw + gap), y: Math.floor(idx / perRow) * (ch + gap) });
+    const listBottom = listRows * (ch + gap);
+
+    const inGrid = level >= 4;
+    const sel = selected != null ? st.divs.find(d => d.v === selected) : null;
+    const appearing = prevLevel === 0 && level >= 1;
+    const moving = (prevLevel < 4) !== (level < 4);
+
+    els.hint.style.opacity = level === 0 ? 1 : 0;
+    st.divs.forEach((d, idx) => {
+      const el = els.cards[d.v];
+      const p = inGrid ? gridPos(d.ex) : listPos(idx);
+      el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+      el.style.width = (inGrid ? cw : lw) + 'px'; el.style.height = ch + 'px';
+      el.style.transitionDelay = appearing ? (idx * 60) + 'ms' : (moving ? (idx * 25) + 'ms' : '0ms');
+      el.classList.toggle('ghost', level === 0);
+      el.classList.toggle('sel', !!sel && sel.v === d.v && level >= 1);
+    });
+
+    els.bx.forEach(b => {
+      const el = b.el; let x = 0, y = 0, w = 0, h = 0;
+      const top = gTop + (b.k || 0) * layerH;
+      if(b.key === 'group'){ x = ox + hw + gap; y = 0; w = cols * (cw + gap) - gap; h = 24; }
+      else if(b.key === 'layer'){ x = ox; y = top; w = gridW; h = lh - 6; }
+      else if(b.key === 'corner'){ x = ox; y = top + lh; w = hw; h = hh - 4; }
+      else if(b.key === 'col'){ x = ox + hw + gap + b.i * (cw + gap); y = top + lh; w = cw; h = hh - 4; }
+      else if(b.key === 'row'){ x = ox; y = top + lh + hh + b.j * (ch + gap); w = hw; h = ch; }
+      else if(b.key === 'summary'){ x = 0; y = gridBottom + 4; w = W; h = narrow ? 58 : 44; }
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+      const show = b.key === 'summary' ? level >= 5 : inGrid;
+      el.classList.toggle('off', !show);
+      el.classList.toggle('hl', level >= 5);
+      let on = false;
+      if(sel && inGrid){
+        if(b.key === 'col') on = sel.ex[0] === b.i && (sel.ex[2] || 0) === b.k;
+        if(b.key === 'row') on = sel.ex[1] === b.j && (sel.ex[2] || 0) === b.k;
+        if(b.key === 'layer') on = sel.ex[2] === b.k;
+      }
+      el.classList.toggle('on', on);
+    });
+    // 数える段階のまとめ
+    const sm = els.bx.find(b => b.key === 'summary');
+    sm.el.innerHTML = f.map((x, i) => `<span class="c${i}">${x.p} の個数 ${ways(x.e)}通り</span>`).join(' × ') + ` <span>＝ ${st.count} 通り</span>`;
+
+    const h = level === 0 ? 120 : (inGrid ? gridBottom + (level >= 5 ? (narrow ? 66 : 52) : 0) : listBottom);
+    board.style.height = h + 'px';
+    prevLevel = level;
+    renderInfo(sel);
+  }
+
+  function renderInfo(sel){
+    const info = $('info');
+    if(level === 0){ info.innerHTML = ''; return; }
+    if(!sel){ info.innerHTML = 'カードを押すと、その約数のしくみを表示します'; return; }
+    const f = st.f;
+    if(level < 3){
+      info.innerHTML = `<b>${sel.v}</b> は ${st.n} の約数（${st.n} ÷ ${sel.v} ＝ ${st.n / sel.v}）`;
+      return;
+    }
+    const prod = sel.ex.map((e, i) => `${pw(f[i].p, e, i, true)}`).join(' × ');
+    const vals = sel.ex.map((e, i) => `<span class="c${i}">${Math.pow(f[i].p, e)}</span>`).join(' × ');
+    const words = sel.ex.map((e, i) => `<span class="c${i}">${f[i].p} を ${e} 個</span>`).join('、');
+    info.innerHTML = `<b>${sel.v}</b> ＝ ${prod} ＝ ${vals}　（${words}）`;
+  }
+
+  // ---- 素因数分解の枠 ----
+  function renderFactorBox(){
+    const box = $('factorBox');
+    if(level < 2){ box.innerHTML = `<span>${st.n}</span><span class="q">＝ ？（素因数分解は ② で）</span>`; return; }
+    box.innerHTML = `<span>${st.n} ＝ ${factorHTML(st.f, level >= 6)}</span>`;
+  }
+
+  // ---- 考え方のステップ ----
+  function divisionText(){
+    let m = st.n; const parts = [];
+    st.f.forEach(({ p, e }) => { for(let k = 0; k < e; k++){ parts.push(`÷${p}→${m / p}`); m /= p; } });
+    parts.pop();   // 最後の「→1」は書かない
+    return parts.length ? `${st.n} ${parts.join(' ')}` : `${st.n} は素数`;
+  }
+  function buildSteps(){
+    const { n, f, divs, count } = st;
+    const names = f.map((x, i) => `<span class="c${i}">${x.p}</span>`);
+    const nameList = names.join(' と ');
+    const ex0 = divs[0], exLast = divs[divs.length - 1];
+    const sample = divs.find(d => d.ex.filter(e => e > 0).length >= Math.min(2, f.length) && d.v !== n) || divs[1];
+    const s = [];
+    s.push({ level: 1, title: '約数を書き出す', body: `${n} を割り切る数（約数）を、小さい順にすべて書き出す。` +
+      `<span class="note">数が大きくなると、書きもれや数えまちがいが心配。もれなく数えるしくみはないだろうか？</span>` });
+    s.push({ level: 2, title: `${n} を素因数分解する`, body: `${n} を素因数分解する。<br>${divisionText()}<br>⇒ <b>${n} ＝ ${factorHTML(f, false)}</b>` });
+    s.push({ level: 3, title: '約数も素因数分解する', body: `約数も1つずつ素因数分解してみる。どの約数も ${nameList} だけでできている。` +
+      `<br>例：${sample.v} ＝ ${cardFx(sample.ex)}` +
+      `<span class="note">${f.map((x, i) => `<span class="c${i}">${x.p} は ${range(x.e)} 個</span>`).join('、')}。` +
+      `1 は「どれも使わない」ので ${cardFx(ex0.ex)}（${f[0].p}<sup>0</sup> ＝ 1 と約束する）。</span>` });
+    const rowWord = f.length > 1 ? `、<span class="c1">${f[1].p}</span> の個数で縦` : '';
+    const layWord = f.length > 2 ? `、<span class="c2">${f[2].p}</span> の個数で段` : '';
+    s.push({ level: 4, title: '表に並べかえる', body: `<span class="c0">${f[0].p}</span> の個数で横${rowWord}${layWord}に並べかえる。` +
+      `<span class="note">約数がちょうど表のマスを1つずつうめる。もれも、重なりもない。${f.length > 1 ? '表は「左の数 × 上の数」のかけ算の表になっている。' : ''}</span>` });
+    const wayParts = f.map((x, i) => `<span class="c${i}">${x.p} の個数の選び方は ${range(x.e)} の ${ways(x.e)} 通り</span>`).join('、');
+    s.push({ level: 5, title: '表のマスを数える', body: `${wayParts}。` + (f.length > 1
+      ? `<br>積の法則で <span class="formula">${f.map((x, i) => `<span class="c${i}">${ways(x.e)}</span>`).join(' × ')} ＝ ${count}</span>`
+      : `<br>なので約数は <span class="formula">${count}</span> 個。`) });
+    s.push({ level: 6, title: '公式の形にする', body: `${f.map((x, i) => `<span class="c${i}">${ways(x.e)} は ${x.e}＋1</span>`).join('、')}。` +
+      `「＋1」は「0 個（使わない）」の分。<br>${n} ＝ ${factorHTML(f, true)} の約数の個数は` +
+      `<br><span class="formula">${f.map((x, i) => `(<span class="c${i}">${x.e}</span>＋1)`).join('')} ＝ ${count}</span>` });
+    return s;
+  }
+
+  function renderSteps(){
+    const steps = buildSteps();
+    $('steps').innerHTML = steps.map((s, i) =>
+      `<div class="step${s.level > level ? ' dim' : ''}${s.level === level ? ' now' : ''}" data-level="${s.level}">
+         <div class="step-num">${i + 1}</div><div class="step-body">${s.level > level ? s.title : s.body}</div>
+       </div>`).join('');
+    $('steps').querySelectorAll('.step').forEach(el => el.addEventListener('click', () => goTo(+el.dataset.level)));
+    $('progress').textContent = LEVEL_LABELS[level];
+    $('prevBtn').disabled = level <= 0;
+    $('nextBtn').disabled = level >= MAX_LEVEL;
+
+    const ans = $('answer');
+    if(level >= MAX_LEVEL){
+      ans.classList.remove('pending');
+      $('answerValue').innerHTML = `${st.n} の正の約数は ${st.count} 個` +
+        `<span class="small">${st.f.map((x, i) => `(<span class="c${i}">${x.e}</span>＋1)`).join('')} ＝ ${st.count}</span>`;
+      $('general').hidden = false;
+      const letters = ['p', 'q', 'r'], expo = ['a', 'b', 'c'];
+      $('generalForm').innerHTML = 'N ＝ ' + letters.map((l, i) => `<span class="pw c${i}">${l}<sup>${expo[i]}</sup></span>`).join(' × ') + ' ･･･';
+      $('generalCount').innerHTML = `と表されるとき、N の正の約数の個数は<br><b class="big">${expo.map((e, i) => `(<span class="c${i}">${e}</span>＋1)`).join('')} ･･･ 個</b>`;
+    } else {
+      ans.classList.add('pending');
+      $('answerValue').textContent = 'ステップを最後まで進めると表示されます';
+      $('general').hidden = true;
+    }
+  }
+
+  function goTo(n){
+    level = Math.max(0, Math.min(MAX_LEVEL, n));
+    renderFactorBox();
+    place();
+    renderSteps();
+  }
+
+  // ---- 入力 → 白紙から ----
+  function setNumber(n){
+    $('nInput').value = n;
+    document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+    const note = $('inputNote');
+    if(!Number.isInteger(n) || n < 2 || n > 9999){
+      note.innerHTML = '<div class="warn">2 から 9999 までの整数を入れてください。</div>'; return;
+    }
+    const f = factorize(n);
+    if(f.length > MAX_PRIMES){
+      note.innerHTML = `<div class="warn">${n} は素因数が ${f.length} 種類あります。このアプリで表に並べられるのは3種類までです（例：360 ＝ 2³×3²×5）。</div>`; return;
+    }
+    const cnt = f.reduce((a, x) => a * (x.e + 1), 1);
+    if(cnt > MAX_DIVS){
+      note.innerHTML = `<div class="warn">${n} は約数が多すぎてカードが並びきりません。約数が ${MAX_DIVS} 個以下の数にしてください。</div>`; return;
+    }
+    note.innerHTML = '';
+    st = makeState(n);
+    selected = null; prevLevel = 0; level = 0;
+    build();
+    goTo(0);
+  }
+
+  $('presets').innerHTML = PRESETS.map((n, i) => `<button data-n="${n}">例${'①②③④'[i]} ${n}</button>`).join('');
+  document.querySelectorAll('#presets button').forEach(b => b.addEventListener('click', () => setNumber(+b.dataset.n)));
+  $('nInput').addEventListener('change', () => setNumber(Math.round(+$('nInput').value)));
+  $('nInput').addEventListener('keydown', e => { if(e.key === 'Enter') setNumber(Math.round(+$('nInput').value)); });
+  $('prevBtn').addEventListener('click', () => goTo(level - 1));
+  $('nextBtn').addEventListener('click', () => goTo(level + 1));
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { prevLevel = level; place(); }, 120); });
+
+  setNumber(56);
+})();
+</script>
+</body>
+</html>
