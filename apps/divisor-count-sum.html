@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>約数の個数と総和｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning explainer for 数学A, calm and clear
+   IDEA a multiplication table: divisors are every row-power times column-power, so the count is rows x columns
+   PICTURE the divisor table drawn large; one table per power of the third prime, cells light up on hover
+   COLOUR white ground, ink, one colour per prime (red, blue, green) carried into headers, formula and ladder
+   TYPE BIZ UDPGothic
+   LAYOUT laptop: input + ladder + steps left column, table right and large; phone: title, input, table, steps */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161d);--ink:light-dark(#18212b,#e7edf3);--sub:light-dark(#5a6774,#9aa8b6);--line:light-dark(#d5dee7,#2a3846);--panel:light-dark(#f3f7fb,#17212b);--c0:light-dark(#d9342b,#ff6a5c);--c1:light-dark(#1f56b8,#7fb0ff);--c2:light-dark(#11804a,#4fd28e);--c3:light-dark(#8a4fc0,#c49bff);--hi:light-dark(#fff1b8,#4a3f12);--ok:light-dark(#11804a,#4fd28e);--ng:light-dark(#d9342b,#ff6a5c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "BIZ UDPGothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 4px}
+h2{font-size:22px;margin:0 0 10px}
+.lead{color:var(--sub);margin:0 0 18px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:28px;align-items:start}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inp label{font-weight:700}
+.inp input{font:inherit;font-size:24px;font-weight:700;width:6em;height:52px;padding:0 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.pre button{min-height:36px;padding:0 10px;font-size:15px}
+.err{color:var(--ng);font-weight:700;min-height:1.6em;margin:6px 0 0}
+.box{background:var(--panel);border-radius:14px;padding:16px 18px;margin-top:16px}
+.ladder{font-size:22px;font-weight:700;line-height:1.5;display:inline-grid;grid-template-columns:auto auto}
+.ladder .d{padding-right:8px;text-align:right}
+.ladder .q{border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:0 10px}
+.ladder .last{grid-column:2;padding:0 12px}
+.fac{font-size:clamp(24px,3vw,30px);font-weight:700;margin-top:8px}
+sup{font-size:.62em}
+.steps{margin:0;padding-left:1.4em}
+.steps li{margin:8px 0}
+.big{font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.3}
+.tabs{display:flex;flex-wrap:wrap;gap:14px}
+.tw{overflow-x:auto}
+.cap{font-weight:700;margin:0 0 6px}
+table{border-collapse:separate;border-spacing:4px}
+th,td{min-width:58px;height:50px;text-align:center;border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-size:15px;padding:0 6px}
+td{background:var(--panel);font-size:19px;font-weight:700;cursor:default;transition:background .15s}
+td.on{background:var(--hi)}
+th.on{text-decoration:underline;text-decoration-thickness:3px}
+.how{min-height:2.2em;font-size:20px;font-weight:700;margin:10px 0 0}
+.note{color:var(--sub);font-size:14px}
+.sum{margin-top:8px}
+.quiz{margin-top:32px;border-top:1px solid var(--line);padding-top:24px}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:22px;font-weight:700}
+.qrow input{font:inherit;width:4.5em;height:50px;text-align:center;border:2px solid var(--c1);border-radius:10px;background:var(--bg);color:var(--ink)}
+.res{font-weight:700;min-height:1.6em;margin-top:10px}
+.res.ok{color:var(--ok)}.res.ng{color:var(--ng)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:28px;align-items:start}
+.top .fbox{margin-top:0}
+.frow{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end}
+.nav{display:flex;gap:0;margin:24px 0 20px;border-bottom:2px solid var(--line)}
+.nav a{font-weight:700;font-size:18px;padding:10px 20px;color:var(--sub);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-2px;min-height:44px}
+.nav a.cur{color:var(--ink);border-color:var(--ink)}
+.nav a:focus-visible{outline:3px solid var(--c1)}
+td.rs{background:transparent;color:var(--sub);font-size:17px}
+tr.on td{background:var(--hi)}
+tr.on td.rs{color:var(--ink);background:transparent}
+.stbl tr:not(:first-child){cursor:pointer}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.right{order:-1}}
+/* サイト共通のヘッダー */
+.brand-bar{height:6px;background:#E25100}
+.site-header{border-bottom:1px solid var(--line);padding:16px}
+.site-header .inner{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.site-title{margin:0;font-size:18px;font-weight:700}
+.site-title a{color:var(--ink);text-decoration:none}
+.back-link{font-size:14px;font-weight:700;color:light-dark(#C74700,#FF8D44)}
+@media(prefers-reduced-motion:reduce){td{transition:none}}
+</style>
+</head>
+<body>
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=mathA&u=baai-kakuritsu">← 単元ページに戻る</a>
+  </div>
+</header>
+<div class="wrap">
+<h1>約数の個数と総和を素因数分解で求める</h1>
+<p class="lead">自然数を入れると、素因数分解から約数を全部ならべた表を作ります。表のマスや行を選ぶ（タップする）と、そのしくみが出ます。</p>
+<div class="top">
+  <div>
+    <div class="inp"><label for="n">N =</label><input id="n" inputmode="numeric" value="72" aria-label="自然数N"><button class="pri" id="go" type="button">表を作る</button></div>
+    <div class="pre" id="pre"></div>
+    <div class="err" id="err" aria-live="polite"></div>
+  </div>
+  <div class="box fbox">
+    <h2>① 素因数分解する</h2>
+    <div class="frow"><div class="ladder" id="ladder"></div><div class="fac" id="fac"></div></div>
+  </div>
+</div>
+<nav class="nav" aria-label="画面の切り替え">
+  <a href="#kosu" id="nk">約数の個数</a><a href="#sowa" id="ns">約数の総和</a>
+</nav>
+
+<div id="vk">
+<div class="main">
+  <div class="left">
+    <div class="box">
+      <h2>② 約数のつくり方を考える</h2>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div class="box">
+      <h2>③ 個数を数える</h2>
+      <div class="big" id="cnt"></div>
+      <div class="note" id="why"></div>
+    </div>
+  </div>
+  <div class="right">
+    <h2>約数の表</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="how" id="how" aria-live="polite">マスを選ぶと、ここにつくり方が出ます。</div>
+    <p class="note" id="tnote"></p>
+  </div>
+</div>
+<div class="quiz">
+  <h2>練習：約数の個数を答えよう</h2>
+  <div class="qrow"><span id="qn"></span><span>の正の約数の個数は</span><input id="qa" inputmode="numeric" aria-label="答え"><span>個</span>
+    <button class="pri" id="qc" type="button">答え合わせ</button><button id="qnext" type="button">次の問題</button><button id="qshow" type="button">表で確かめる</button></div>
+  <div class="res" id="qres" aria-live="polite"></div>
+</div>
+</div>
+
+<div id="vs" hidden>
+<div class="main">
+  <div class="left">
+    <div class="box">
+      <h2>② 表の全部のマスを足す</h2>
+      <ol class="steps" id="ssteps"></ol>
+    </div>
+    <div class="box">
+      <h2>③ 総和を計算する</h2>
+      <div class="big" id="stot"></div>
+      <div class="note" id="sval"></div>
+    </div>
+  </div>
+  <div class="right">
+    <h2>約数の表と行の和</h2>
+    <div class="tabs" id="stabs"></div>
+    <div class="how" id="show" aria-live="polite">行を選ぶと、その行の和の求め方が出ます。</div>
+    <p class="note" id="snote"></p>
+  </div>
+</div>
+<div class="quiz">
+  <h2>練習：約数の総和を答えよう</h2>
+  <div class="qrow"><span id="sqn"></span><span>の正の約数の総和は</span><input id="sqa" inputmode="numeric" aria-label="答え" style="width:6em">
+    <button class="pri" id="sqc" type="button">答え合わせ</button><button id="sqnext" type="button">次の問題</button><button id="sqshow" type="button">表で確かめる</button></div>
+  <div class="res" id="sqres" aria-live="polite"></div>
+</div>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const COL=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'];
+const SUP=e=>e===1?'':'<sup>'+e+'</sup>';
+function factor(n){const f=[];let m=n;for(let p=2;p*p<=m;p++){let e=0;while(m%p===0){m/=p;e++}if(e)f.push([p,e])}if(m>1)f.push([m,1]);return f}
+const pw=(p,e,c)=>e===0?'1':`<span style="color:${c}">${p}${SUP(e)}</span>`;
+let F=[],N=72;
+function render(n){
+  N=n;F=factor(n);
+  // ladder
+  let h='',m=n;
+  if(n===1){h='<span class="last">1</span>'}else{
+    while(true){const p=factor(m)[0][0];if(m===p){h+=`<span class="last">${m}</span>`;break}
+      const i=F.findIndex(x=>x[0]===p);h+=`<span class="d" style="color:${COL[i%4]}">${p}</span><span class="q">${m}</span>`;m/=p}
+  }
+  $('ladder').innerHTML=h;
+  $('fac').innerHTML=n===1?'1 は素因数をもちません':`${n} = `+F.map(([p,e],i)=>pw(p,e,COL[i%4])).join(' × ');
+  // steps
+  if(n===1){$('steps').innerHTML='<li>1 の約数は 1 だけです。</li>';}else{
+  let st=`<li>${n} の約数は、${F.map(([p],i)=>`<b style="color:${COL[i%4]}">${p}</b>`).join('、')} をいくつかずつ掛けた数です。ほかの素数は入りません。</li>`;
+  st+=F.map(([p,e],i)=>`<li><b style="color:${COL[i%4]}">${p}</b> を何個使うか：${[...Array(e+1)].map((_,k)=>k===0?'1（0個）':p+SUP(k)).join('、')} の <b>${e+1}通り</b></li>`).join('');
+  st+=`<li>${F.length>1?'それぞれの選び方を組み合わせるので、<b>積の法則</b>で掛け算します。':'選び方の数がそのまま約数の個数です。'}</li>`;
+  $('steps').innerHTML=st;}
+  const cnt=F.reduce((a,[,e])=>a*(e+1),1);
+  $('cnt').innerHTML=n===1?'1 個':F.map(([p,e],i)=>`<span style="color:${COL[i%4]}">(${e}+1)</span>`).join(' × ')+` = <span>${cnt}</span> 個`;
+  $('why').innerHTML=n===1?'':'指数に 1 を足すのは「0個使う（=1）」の場合があるからです。';
+  table();renderS();
+}
+function table(){
+  const T=$('tabs');
+  if(F.length===0){T.innerHTML='<div class="tw"><table><tr><td>1</td></tr></table></div>';$('tnote').textContent='';return}
+  if(F.length>3){T.innerHTML='';$('tnote').textContent='素因数が4種類以上あるので表は省略します。③の掛け算で求められます。';return}
+  const [P,Q,R]=[F[0],F[1]||[1,0],F[2]||[1,0]];
+  let out='';
+  for(let k=0;k<=R[1];k++){
+    let t='<table><tr><th>×</th>'+[...Array(Q[1]+1)].map((_,j)=>`<th data-j="${j}" data-k="${k}">${F[1]?pw(Q[0],j,COL[1]):''}</th>`).join('')+'</tr>';
+    for(let i=0;i<=P[1];i++){
+      t+=`<tr><th data-i="${i}" data-k="${k}">${pw(P[0],i,COL[0])}</th>`;
+      for(let j=0;j<=Q[1];j++){const v=P[0]**i*Q[0]**j*R[0]**k;t+=`<td tabindex="0" data-i="${i}" data-j="${j}" data-k="${k}">${v}</td>`}
+      t+='</tr>';
+    }
+    t+='</table>';
+    const cap=F[2]?`<p class="cap">${R[0]} を ${k} 個使う（× ${k===0?'1':R[0]+SUP(k)}）</p>`:'';
+    out+=`<div class="tw">${cap}${t}</div>`;
+  }
+  T.innerHTML=out;
+  const per=(P[1]+1)*(Q[1]+1);
+  $('tnote').innerHTML=F.length===1?`横一列に ${P[1]+1} 個。`:F.length===2?`たて ${P[1]+1} 行 × よこ ${Q[1]+1} 列 = ${per} マス。表のマスがちょうど約数全部です。`:`1枚の表が ${per} マス、表が ${R[1]+1} 枚で ${per}×${R[1]+1} = ${per*(R[1]+1)} 個。`;
+}
+function pick(td){
+  document.querySelectorAll('#tabs .on').forEach(x=>x.classList.remove('on'));
+  if(!td)return;
+  const i=+td.dataset.i,j=+td.dataset.j,k=+td.dataset.k,tb=td.closest('table');
+  td.classList.add('on');
+  tb.querySelector(`th[data-i="${i}"]`)?.classList.add('on');tb.querySelector(`th[data-j="${j}"]`)?.classList.add('on');
+  const parts=[[F[0],i],[F[1],j],[F[2],k]].filter(([f])=>f).map(([f,e],x)=>pw(f[0],e,COL[x]));
+  $('how').innerHTML=parts.join(' × ')+' = '+td.textContent;
+}
+$('tabs').addEventListener('mouseover',e=>{const td=e.target.closest('td');if(td)pick(td)});
+$('tabs').addEventListener('click',e=>pick(e.target.closest('td')));
+$('tabs').addEventListener('focusin',e=>{const td=e.target.closest('td');if(td)pick(td)});
+function go(){
+  const v=$('n').value.trim().replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248));
+  if(!/^\d+$/.test(v)||+v<1||+v>1000000){$('err').textContent='1 から 1000000 までの自然数を入れてください。';return}
+  $('err').textContent='';render(+v);$('how').textContent='マスを選ぶと、ここにつくり方が出ます。';$('show').textContent='行を選ぶと、その行の和の求め方が出ます。';
+}
+$('go').addEventListener('click',go);
+$('n').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+$('pre').innerHTML=[12,32,72,108,360,540,1000].map(x=>`<button type="button" data-v="${x}">${x}</button>`).join('');
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('n').value=b.dataset.v;go()});
+// quiz
+let QN=0;
+function newQ(){
+  const ps=[[2,3],[2,5],[3,5],[2,3,5],[2,3,7],[2,7],[3,7]][Math.floor(Math.random()*7)];
+  let n;do{n=ps.reduce((a,p)=>a*p**(1+Math.floor(Math.random()*(ps.length===3?2:4))),1)}while(n>5000||n===QN);
+  QN=n;$('qn').textContent=n;$('qa').value='';$('qres').textContent='';$('qres').className='res';
+}
+$('qc').addEventListener('click',()=>{
+  const a=+$('qa').value.trim(),f=factor(QN),c=f.reduce((x,[,e])=>x*(e+1),1);
+  const fs=f.map(([p,e])=>p+SUP(e)).join(' × '),fm=f.map(([,e])=>`(${e}+1)`).join(' × ');
+  if(a===c){$('qres').className='res ok';$('qres').innerHTML=`正解！ ${QN} = ${fs} なので ${fm} = ${c} 個`}
+  else{$('qres').className='res ng';$('qres').innerHTML='ちがいます。まず素因数分解して、指数を確かめよう。'+(f.length?`（ヒント：素因数は ${f.map(x=>x[0]).join('、')}）`:'')}
+});
+$('qa').addEventListener('keydown',e=>{if(e.key==='Enter')$('qc').click()});
+$('qnext').addEventListener('click',newQ);
+$('qshow').addEventListener('click',()=>{$('n').value=QN;go();$('n').scrollIntoView({behavior:'smooth',block:'start'})});
+
+const geo=(p,e)=>{let s=0;for(let k=0;k<=e;k++)s+=p**k;return s};
+const geoT=(p,e,c)=>'<span style="color:'+c+'">('+[...Array(e+1)].map((_,k)=>k===0?'1':p+SUP(k)).join(' + ')+')</span>';
+function renderS(){
+  const n=N;
+  if(n===1){$('ssteps').innerHTML='<li>1 の約数は 1 だけなので、総和は 1 です。</li>';$('stot').textContent='1';$('sval').textContent='';$('stabs').innerHTML='';$('snote').textContent='';return}
+  const G=F.map(([p,e],i)=>geoT(p,e,COL[i%4]));
+  let st='<li>約数の総和は、約数の表の<b>すべてのマスを足したもの</b>です。</li>';
+  if(F.length===1){
+    st+=`<li>表は横一列なので、${G[0]} を計算するだけです。</li>`;
+  }else{
+    const [p,a]=F[0],[q,b]=F[1];
+    st+=`<li>各行は「行の見出し × 列の見出し」が並んでいるので、行の和は <b>行の見出し × ${G[1]}</b> になります。</li>`;
+    st+=`<li>行の和を全部足すと、行の見出しの和 ${G[0]} が出てきて、${G[0]} × ${G[1]} になります。</li>`;
+    if(F.length>=3)st+=`<li>${F.length===3?F[2][0]+' を何個使うかで表が分かれているので、さらに '+G[2]+' を掛けます。':'素因数がさらにあれば、その分のかっこも同じように掛けます。'}</li>`;
+    st+='<li>つまり、<b>「素因数ごとに 1 から最大の累乗までを足して、全部掛ける」</b>と総和になります。</li>';
+  }
+  $('ssteps').innerHTML=st;
+  const vals=F.map(([p,e])=>geo(p,e)),tot=vals.reduce((a,b)=>a*b,1);
+  $('stot').innerHTML=G.join(' × ');
+  $('sval').innerHTML=`= ${vals.join(' × ')} = <b style="font-size:24px;color:var(--ink)">${tot}</b>`;
+  stable();
+}
+function stable(){
+  const T=$('stabs');
+  if(F.length>3){T.innerHTML='';$('snote').textContent='素因数が4種類以上あるので表は省略します。③の式で求められます。';return}
+  const [P,Q,R]=[F[0],F[1]||[1,0],F[2]||[1,0]],qs=geo(Q[0],Q[1]);
+  let out='';
+  for(let k=0;k<=R[1];k++){
+    const rk=R[0]**k;
+    let t='<table class="stbl"><tr><th>×</th>'+[...Array(Q[1]+1)].map((_,j)=>`<th>${F[1]?pw(Q[0],j,COL[1]):''}</th>`).join('')+'<th>行の和</th></tr>';
+    let ts=0;
+    for(let i=0;i<=P[1];i++){
+      const rs=P[0]**i*qs*rk;ts+=rs;
+      t+=`<tr data-i="${i}" data-k="${k}" tabindex="0"><th>${pw(P[0],i,COL[0])}</th>`;
+      for(let j=0;j<=Q[1];j++)t+=`<td>${P[0]**i*Q[0]**j*rk}</td>`;
+      t+=`<td class="rs">${rs}</td></tr>`;
+    }
+    t+=`<tr class="tt"><th></th><td colspan="${Q[1]+1}" class="rs" style="text-align:right">この表の合計</td><td class="rs"><b>${ts}</b></td></tr></table>`;
+    const cap=F[2]?`<p class="cap">${R[0]} を ${k} 個使う（× ${k===0?'1':R[0]+SUP(k)}）</p>`:'';
+    out+=`<div class="tw">${cap}${t}</div>`;
+  }
+  T.innerHTML=out;
+  $('snote').innerHTML=F.length===1?'横一列の和がそのまま総和です。':F.length===2?'行の和を全部足すと総和になります。':'表ごとの合計を全部足すと総和になります。';
+}
+function spick(tr){
+  document.querySelectorAll('#stabs tr.on').forEach(x=>x.classList.remove('on'));
+  if(!tr||tr.dataset.i===undefined)return;
+  tr.classList.add('on');
+  const i=+tr.dataset.i,k=+tr.dataset.k,P=F[0],qs=F[1]?geo(F[1][0],F[1][1]):1;
+  const head=pw(P[0],i,COL[0])+(F[2]&&k?' × '+pw(F[2][0],k,COL[2]):'');
+  const hv=P[0]**i*(F[2]?F[2][0]**k:1);
+  $('show').innerHTML=F[1]?`${head} の行：${head} × ${geoT(F[1][0],F[1][1],COL[1])} = ${hv} × ${qs} = ${hv*qs}`:`${head} = ${hv}`;
+}
+$('stabs').addEventListener('mouseover',e=>{const tr=e.target.closest('tr');if(tr)spick(tr)});
+$('stabs').addEventListener('click',e=>spick(e.target.closest('tr')));
+$('stabs').addEventListener('focusin',e=>spick(e.target.closest('tr')));
+// views
+function view(){
+  const s=location.hash==='#sowa';
+  $('vk').hidden=s;$('vs').hidden=!s;$('nk').classList.toggle('cur',!s);$('ns').classList.toggle('cur',s);
+}
+window.addEventListener('hashchange',view);
+// sum quiz
+let SQ=0;
+function newSQ(){
+  const ps=[[2,3],[2,5],[3,5],[2,3,5],[2,7],[3,7]][Math.floor(Math.random()*6)];
+  let n;do{n=ps.reduce((a,p)=>a*p**(1+Math.floor(Math.random()*(ps.length===3?2:3))),1)}while(n>2000||n===SQ);
+  SQ=n;$('sqn').textContent=n;$('sqa').value='';$('sqres').textContent='';$('sqres').className='res';
+}
+$('sqc').addEventListener('click',()=>{
+  const a=+$('sqa').value.trim(),f=factor(SQ),vs=f.map(([p,e])=>geo(p,e)),c=vs.reduce((x,y)=>x*y,1);
+  const fs=f.map(([p,e])=>p+SUP(e)).join(' × '),fm=f.map(([p,e])=>geoT(p,e,'inherit')).join(' × ');
+  if(a===c){$('sqres').className='res ok';$('sqres').innerHTML=`正解！ ${SQ} = ${fs} なので ${fm} = ${vs.join(' × ')} = ${c}`}
+  else{$('sqres').className='res ng';$('sqres').innerHTML=`ちがいます。素因数分解すると ${fs}。それぞれのかっこの和を確かめよう。`}
+});
+$('sqa').addEventListener('keydown',e=>{if(e.key==='Enter')$('sqc').click()});
+$('sqnext').addEventListener('click',newSQ);
+$('sqshow').addEventListener('click',()=>{$('n').value=SQ;go();$('n').scrollIntoView({behavior:'smooth',block:'start'})});
+render(72);newQ();newSQ();view();
+}
+</script>
+</body>
+</html>
