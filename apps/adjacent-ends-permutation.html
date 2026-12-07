@@ -130,11 +130,6 @@
   .answer.pending{opacity:.6;}
   .answer.pending .value{font-size:15px;font-weight:400;}
 
-  .area{margin-top:var(--sp-2);}
-  .area svg{width:100%;height:auto;display:block;}
-  .area .cap{font-size:14px;color:var(--sub);margin:6px 0 0;}
-  .legend{display:inline-flex;align-items:center;gap:4px;margin-right:12px;}
-  .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;}
 </style>
 </head>
 <body>
@@ -193,7 +188,6 @@
       <div class="actions" id="actions"></div>
       <div class="hint" id="hint"></div>
       <div class="formula" id="formula"></div>
-      <div class="area" id="area"></div>
     </div>
 
     <div class="card" id="practiceSide">
@@ -502,47 +496,6 @@
       line(4, `全体：<span class="hl">${num.endExpr}×${num.m}!</span> ＝ ${num.ew}×${num.mw} ＝ <b>${num.total}</b>`);
     }
     $('formula').innerHTML = F.join('');
-    $('area').innerHTML = level >= 4 ? areaSVG(num) : '';
-  }
-
-  // ---- 積の法則のイメージ（マス目）----
-  function areaSVG(num){
-    const s = [];
-    if(pr.kind === 'adj'){
-      const cells = num.a, cols = cells <= 12 ? cells : cells <= 24 ? 12 : cells <= 120 ? 20 : 40, rows = Math.ceil(cells / cols);
-      const c = cols <= 12 ? 40 : cols === 20 ? 26 : 13, g = cols === 40 ? 2 : 3, W = cols * (c + g), H = rows * (c + g);
-      const COLS = ['#FF8D44', '#1D4ED8', '#15803D', '#9333EA', '#E11D48', '#0891B2'];
-      const sl = num.b, sw = c / sl;
-      for(let i = 0; i < cells; i++){
-        const x = (i % cols) * (c + g), y = Math.floor(i / cols) * (c + g);
-        for(let j = 0; j < sl; j++) s.push(`<rect x="${x + j * sw}" y="${y}" width="${sw}" height="${c}" fill="${sl <= 6 ? COLS[j] : (j % 2 ? '#1D4ED8' : '#FF8D44')}" opacity="${j % 2 ? .75 : 1}"/>`);
-      }
-      // 中身の並べ方の凡例（6通りまで）
-      let legend = '';
-      if(sl <= 6){
-        const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map(r => [x].concat(r)));
-        legend = perms(pr.special.map(i => pr.items[i].txt)).map((p, j) =>
-          `<span class="legend"><i style="background:${COLS[j]};opacity:${j % 2 ? .75 : 1}"></i>${p.join('')}</span>`).join('');
-      }
-      return `<p class="section-title">積の法則のイメージ</p><svg viewBox="0 0 ${W} ${H}" style="max-width:${W * 1.3}px" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>
-        <p class="cap">1マス＝外の並べ方1通り（全部で ${num.a} マス）。どのマスも、中身の並べ方 ${legend ? legend : ''}
-        の ${num.b} 通りに分かれる → ${num.a}×${num.b} ＝ ${num.total} 通り</p>`;
-    }
-    // 両端：1行＝両端の決め方1通り、その行に真ん中の並べ方のマス
-    const pairs = [];
-    pr.special.forEach(l => pr.special.forEach(r => { if(l !== r) pairs.push([l, r]); }));
-    const labW = 150, barW = 480, rh = pairs.length > 20 ? 13 : pairs.length > 4 ? 18 : 30, g = pairs.length > 4 ? 4 : 8;
-    const W = labW + barW, H = pairs.length * (rh + g);
-    const cw = barW / num.mw;
-    const short = i => pairs.length > 4 ? pr.items[i].txt.replace(/^[12]年/, '') : pr.items[i].txt;   // 行が多いときは番号だけ
-    pairs.forEach((pq, r) => {
-      const y = r * (rh + g);
-      s.push(`<text x="${labW - 10}" y="${y + rh * 0.72}" text-anchor="end" font-size="${rh > 20 ? 16 : rh > 14 ? 15 : 12}" font-weight="700" fill="#AC3E00">${short(pq[0])} … ${short(pq[1])}</text>`);
-      s.push(`<rect x="${labW}" y="${y}" width="${barW}" height="${rh}" fill="#E0EAFF" stroke="#1D4ED8" stroke-width="1"/>`);
-      for(let j = 1; j < num.mw; j++) s.push(`<line x1="${labW + j * cw}" y1="${y}" x2="${labW + j * cw}" y2="${y + rh}" stroke="#1D4ED8" stroke-width="${cw < 6 ? 0.4 : 1}"/>`);
-    });
-    return `<p class="section-title">積の法則のイメージ</p><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>
-      <p class="cap">1行＝両端の決め方1通り（${num.ew} 行${pairs.length > 4 ? (pr.people ? `。①…② は「左端に${pr.items[pr.special[0]].txt.slice(0, 2)}①、右端に${pr.items[pr.special[0]].txt.slice(0, 2)}②」` : '') : ''}）。どの行にも、真ん中の並べ方が ${num.mw} マスずつある → ${num.ew}×${num.mw} ＝ ${num.total} 通り</p>`;
   }
 
   // ---- ステップ ----
@@ -732,7 +685,7 @@
         $('pm' + j).textContent = ok ? '○ 正解' : (v === '' ? '' : '× ' + q.hint);
       });
       pDone = all;
-      $('pResult').innerHTML = all ? '🎉 全部正解！ 下の式と図、「解説を見る」でも確かめよう。' : '';
+      $('pResult').innerHTML = all ? '🎉 全部正解！ 下の式や「解説を見る」でも確かめよう。' : '';
       pRenderSide();
     });
   }
@@ -770,8 +723,7 @@
       $('formula').innerHTML = pr.kind === 'adj'
         ? `<div>外の並べ方：${prodStr(num.u)} ＝ <span class="hl">${num.u}!</span> ＝ ${num.a}</div><div>中身の並べ方：<span class="hl">${k()}!</span> ＝ ${num.b}</div><div>全体：<span class="hl">${num.u}!×${k()}!</span> ＝ <b>${num.total}</b></div>`
         : `<div>両端：<span class="hl">${num.endExpr}</span> ＝ ${num.ew}</div><div>真ん中：<span class="hl">${num.m}!</span> ＝ ${num.mw}</div><div>全体：<span class="hl">${num.endExpr}×${num.m}!</span> ＝ <b>${num.total}</b></div>`;
-      $('area').innerHTML = areaSVG(num);
-    } else { $('formula').innerHTML = ''; $('area').innerHTML = ''; }
+    } else $('formula').innerHTML = '';
   }
 
   function refresh(){
