@@ -214,6 +214,15 @@ const APP_DATA = [
     added: "2026-12-03"
   },
   {
+    subject: "数学A",
+    unit: "場合の数と確率",
+    order: 40,
+    title: "隣り合う順列・両端にくる順列",
+    description: "「隣り合う」はひとまとめにして並べ、「両端にくる」は両端から先に置きます。カードや人を実際に動かしながら、5!×2! や ₅P₂×5! のかけ算の意味を確かめます（教科書 p.21 例題5 の類題）。",
+    file: "apps/adjacent-ends-permutation.html",
+    added: "2026-12-07"
+  },
+  {
     subject: "数学Ⅱ",
     unit: "三角関数",
     order: 20,

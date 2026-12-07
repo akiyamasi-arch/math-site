@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>隣り合う順列・両端にくる順列｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+  :root{
+    --orange-50:#FFEEE2; --orange-100:#FFDFCA; --orange-400:#FF8D44;
+    --orange-700:#E25100; --orange-800:#C74700; --orange-900:#AC3E00;
+    --ink:#1E293B; --sub:#475569; --line:#D9DEE6; --line-strong:#B9C2CF;
+    --bg:#FBFBFA; --card:#FFFFFF; --focus:#FFD866;
+    --blue:#1D4ED8; --blue-soft:#E0EAFF;
+    --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-6:48px;
+    --radius-sm:4px; --radius-md:8px; --radius-pill:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;}
+  a{color:var(--orange-800);}
+  a:focus-visible, button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .brand-bar{height:6px;background:var(--orange-700);}
+  .site-header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--sp-2);}
+  .site-header .inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;}
+  .site-title{margin:0;font-size:18px;font-weight:700;}
+  .site-title a{color:var(--ink);text-decoration:none;}
+  .back-link{font-size:14px;font-weight:700;}
+  .wrap{max-width:1100px;margin:0 auto;padding:var(--sp-3) var(--sp-2) var(--sp-6);}
+  h1{margin:0 0 4px;font-size:26px;line-height:1.4;}
+  .lead{margin:0 0 var(--sp-3);color:var(--sub);font-size:15px;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);}
+  @media (max-width:600px){ .card{padding:var(--sp-2) 12px;} h1{font-size:22px;} }
+  .section-title{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 var(--sp-1);}
+  .btn{border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:8px 14px;border-radius:var(--radius-pill);font-size:15px;cursor:pointer;font-family:inherit;min-height:40px;}
+  .btn:hover{border-color:var(--orange-800);background:var(--orange-50);}
+  .btn:disabled{opacity:.35;cursor:default;}
+  .btn.primary{background:var(--orange-800);color:#fff;border-color:var(--orange-800);font-weight:700;}
+  .btn.primary:hover{background:var(--orange-900);}
+
+  /* 問題えらび */
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);}
+  @media (max-width:700px){ .pick{grid-template-columns:1fr;} }
+  .pick-group h2{font-size:15px;margin:0 0 6px;}
+  .pick-group h2 .tag{display:inline-block;font-size:12px;background:var(--orange-50);color:var(--orange-900);border-radius:var(--radius-pill);padding:0 10px;margin-left:6px;font-weight:700;}
+  .pick-group .btns{display:flex;flex-wrap:wrap;gap:8px;}
+  .pbtn{border:1.5px solid var(--line);background:#fff;padding:6px 14px;border-radius:var(--radius-md);font-size:15px;cursor:pointer;font-family:inherit;text-align:left;line-height:1.5;}
+  .pbtn:hover{border-color:var(--orange-800);}
+  .pbtn.on{border-color:var(--orange-800);background:var(--orange-50);font-weight:700;}
+  .question{margin-top:var(--sp-2);padding:10px 14px;background:#f8fafc;border-left:4px solid var(--orange-700);border-radius:var(--radius-sm);font-size:16px;}
+  .question b{color:var(--orange-800);}
+
+  .main-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:var(--sp-2);align-items:start;margin-top:var(--sp-2);}
+  @media (max-width:900px){ .main-grid{grid-template-columns:1fr;} }
+
+  /* 並べる舞台 */
+  .stage{position:relative;width:100%;margin:4px 0 8px;overflow:hidden;}
+  .tok{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font-weight:700;user-select:none;
+       transition:left .5s ease, top .5s ease, box-shadow .2s, opacity .3s; box-shadow:0 2px 4px rgba(15,23,42,.12);line-height:1.05;}
+  .tok small{font-size:.55em;font-weight:700;opacity:.85;}
+  .tok.sp{background:var(--orange-50);border:2px solid var(--orange-800);color:var(--orange-900);}
+  .tok.nm{background:#fff;border:2px solid #64748b;color:var(--ink);}
+  .tok.can{cursor:pointer;box-shadow:0 0 0 4px var(--focus),0 2px 6px rgba(15,23,42,.25);animation:bob 1.2s ease-in-out infinite;}
+  .tok.off{opacity:.35;}
+  .tok.shake{animation:shake .35s;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+  .slot{position:absolute;border:2px dashed var(--line-strong);border-radius:10px;transition:left .5s ease, width .5s ease, background .3s, border-color .3s;}
+  .slot.end{border-color:var(--orange-700);background:var(--orange-50);}
+  .slot.next{border-style:solid;border-color:var(--orange-800);box-shadow:0 0 0 3px var(--focus);}
+  .frame{position:absolute;border:3px solid var(--orange-700);border-radius:12px;background:rgba(255,223,202,.45);transition:left .5s ease, top .5s ease, width .5s ease, opacity .4s;pointer-events:none;}
+  .frame .lbl{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--orange-700);color:#fff;font-size:11px;font-weight:700;padding:0 8px;border-radius:99px;white-space:nowrap;line-height:20px;}
+  .cnt{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--orange-800);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:left .5s ease;}
+  .cnt.in{background:var(--ink);width:22px;height:22px;font-size:12px;}
+  .unitno{position:absolute;font-size:12px;color:var(--sub);font-weight:700;text-align:center;transition:left .5s ease;}
+  .zone-label{position:absolute;left:0;font-size:12px;font-weight:700;color:var(--sub);}
+
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px;min-height:40px;}
+  .hint{font-size:14px;color:var(--sub);background:#f8fafc;border-radius:var(--radius-md);padding:8px 12px;}
+  .hint.warn{background:#fff3cd;color:#7a5b00;}
+  .formula{margin-top:var(--sp-2);border-top:1px dashed var(--line);padding-top:12px;font-size:17px;}
+  .formula div{padding:2px 0;}
+  .formula .muted{color:#b6bfcb;}
+  .formula .hl{font-weight:700;color:var(--orange-800);}
+
+  .stepper{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:var(--sp-2);padding-bottom:12px;border-bottom:1px dashed var(--line);}
+  .stepper .progress{font-size:13px;font-weight:700;color:var(--sub);text-align:center;}
+  .steps{display:flex;flex-direction:column;gap:10px;}
+  .step{display:flex;gap:10px;padding:6px 8px;margin:0 -8px;border-radius:var(--radius-md);cursor:pointer;}
+  .step:hover{background:#f8fafc;}
+  .step.dim{opacity:.4;}
+  .step.cur{background:var(--orange-50);}
+  .step-num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+  .step.dim .step-num{background:#cbd5e1;}
+  .step-body{font-size:15px;line-height:1.75;}
+  .mono{font-family:Consolas,"Noto Sans JP",monospace;background:#f1f5f9;padding:1px 6px;border-radius:5px;white-space:nowrap;}
+
+  .answer{margin-top:var(--sp-2);padding:14px 16px;border:1.5px solid var(--orange-800);border-radius:var(--radius-md);background:linear-gradient(135deg,#fff3ea,#fff);}
+  .answer .label{font-size:12px;font-weight:700;color:var(--orange-800);}
+  .answer .value{font-size:22px;font-weight:800;}
+  .answer.pending{opacity:.6;}
+  .answer.pending .value{font-size:15px;font-weight:400;}
+
+  .area{margin-top:var(--sp-2);}
+  .area svg{width:100%;height:auto;display:block;}
+  .area .cap{font-size:14px;color:var(--sub);margin:6px 0 0;}
+  .legend{display:inline-flex;align-items:center;gap:4px;margin-right:12px;}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=mathA&u=baai-kakuritsu">← 単元ページに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>隣り合う順列・両端にくる順列</h1>
+  <p class="lead">「隣り合う」は <b>ひとまとめにする</b>、「両端にくる」は <b>条件のある場所から先に置く</b>。カードや人を実際に動かしながら、式の意味を確かめよう。</p>
+
+  <div class="card">
+    <div class="pick">
+      <div class="pick-group">
+        <h2>隣り合う<span class="tag">まとめる</span></h2>
+        <div class="btns">
+          <button class="pbtn" data-p="a1">19a ⑴ A、Bが隣り合う</button>
+          <button class="pbtn" data-p="b1">19b ⑴ 1年生が隣り合う</button>
+        </div>
+      </div>
+      <div class="pick-group">
+        <h2>両端にくる<span class="tag">先に置く</span></h2>
+        <div class="btns">
+          <button class="pbtn" data-p="a2">19a ⑵ A、Bが両端</button>
+          <button class="pbtn" data-p="b2">19b ⑵ 2年生が両端</button>
+        </div>
+      </div>
+    </div>
+    <div class="question" id="question"></div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <p class="section-title" id="stageTitle">並べてみよう</p>
+      <div class="stage" id="stage"></div>
+      <div class="actions" id="actions"></div>
+      <div class="hint" id="hint"></div>
+      <div class="formula" id="formula"></div>
+      <div class="area" id="area"></div>
+    </div>
+
+    <div>
+      <div class="card">
+        <p class="section-title">考え方のステップ</p>
+        <div class="stepper">
+          <button class="btn" id="prevBtn">◀ 前へ</button>
+          <span class="progress" id="progress"></span>
+          <button class="btn primary" id="nextBtn">次へ ▶</button>
+        </div>
+        <div class="steps" id="steps"></div>
+      </div>
+      <div class="answer pending" id="answer">
+        <div class="label">答え</div>
+        <div class="value" id="answerValue">ステップを最後まで進めると表示されます</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const fact = m => { let r = 1; for(let i = 2; i <= m; i++) r *= i; return r; };
+  const perm = (a, b) => { let r = 1; for(let i = 0; i < b; i++) r *= a - i; return r; };
+  const prodStr = m => { const a = []; for(let i = m; i >= 1; i--) a.push(i); return a.join('×'); };
+  const shuffle = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const P_HTML = (n, r) => `<sub>${n}</sub>P<sub>${r}</sub>`;
+
+  // ---- 問題 ----
+  const cards = ['A','B','C','D','E','F'].map(l => ({ html: l, txt: l }));
+  const circ = ['①','②','③','④','⑤'];
+  const people = [0,1].map(i => ({ html: `<small>1年</small>${circ[i]}`, txt: '1年' + circ[i] }))
+          .concat([0,1,2,3,4].map(i => ({ html: `<small>2年</small>${circ[i]}`, txt: '2年' + circ[i] })));
+
+  const PROBS = {
+    a1: { kind: 'adj', items: cards, special: [0,1], start: [2,0,4,1,5,3], thing: '枚',
+          q: 'A、B、C、D、E、F の6枚のカードを1列に並べるとき、<b>A、Bが隣り合う</b>並べ方は何通りあるか。',
+          sName: 'AとB', oName: 'C、D、E、F', inEx: 'AB と BA' },
+    b1: { kind: 'adj', items: people, special: [0,1], start: [2,0,3,4,1,5,6], thing: '人',
+          q: '1年生2人と2年生5人が1列に並ぶとき、<b>1年生が隣り合う</b>並び方は何通りあるか。',
+          sName: '1年生2人', oName: '2年生5人', inEx: '1年①1年② と 1年②1年①' },
+    a2: { kind: 'ends', items: cards, special: [0,1], thing: '枚',
+          q: 'A、B、C、D、E、F の6枚のカードを1列に並べるとき、<b>A、Bが両端にくる</b>並べ方は何通りあるか。',
+          sName: 'AとB', restName: 'C、D、E、F の4枚' },
+    b2: { kind: 'ends', items: people, special: [2,3,4,5,6], thing: '人',
+          q: '1年生2人と2年生5人が1列に並ぶとき、<b>2年生が両端にくる</b>並び方は何通りあるか。',
+          sName: '2年生（5人）', restName: '1年生2人と、両端に立たなかった2年生3人の5人' }
+  };
+
+  let key = 'a1', pr = PROBS.a1, level = 0;
+  // 隣り合う：かたまり（'B'）と1つずつのものの並び順、かたまりの中の順番
+  let unitOrder = [], inner = [];
+  // 両端：各場所に置いたもの（items の番号）と、置いたときの候補の数
+  let placed = [], placedCnt = [];
+  let toks = [], frameEl = null, hintWarn = '';
+
+  const MAX = 4;
+  const LABELS = {
+    adj:  ['① 問題を見る', '② ひとまとめにする', '③ かたまりごと並べる', '④ 中身を並べる', '⑤ 積の法則で答え'],
+    ends: ['① 問題を見る', '② 両端から置く', '③ 真ん中に置く', '④ 全部置けた', '⑤ 積の法則で答え']
+  };
+
+  const n = () => pr.items.length;
+  const k = () => pr.special.length;
+  const isSp = i => pr.special.indexOf(i) >= 0;
+  const fillOrder = () => { const N = n(), o = [0, N - 1]; for(let i = 1; i < N - 1; i++) o.push(i); return o; };
+  const isEnd = s => s === 0 || s === n() - 1;
+
+  function numbers(){
+    if(pr.kind === 'adj'){
+      const u = n() - k() + 1;
+      return { u, a: fact(u), b: fact(k()), total: fact(u) * fact(k()) };
+    }
+    const m = n() - 2, ew = perm(k(), 2);
+    return { m, ew, mw: fact(m), total: ew * fact(m), endExpr: k() === 2 ? '2!' : P_HTML(k(), 2) };
+  }
+
+  // ---- 問題を読み込む ----
+  function load(p){
+    key = p; pr = PROBS[p]; level = 0; hintWarn = '';
+    document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+    $('question').innerHTML = `<span style="font-weight:700;color:var(--sub);font-size:13px">${p[0] === 'a' ? '19a' : '19b'} ${p[1] === '1' ? '⑴' : '⑵'}</span>　` + pr.q;
+    $('stageTitle').textContent = pr.kind === 'adj' ? 'まとめるイメージ' : '置くイメージ';
+    resetArrangement();
+    const st = $('stage'); st.innerHTML = '';
+    toks = pr.items.map((it, i) => {
+      const d = document.createElement('div');
+      d.className = 'tok ' + (isSp(i) ? 'sp' : 'nm');
+      d.innerHTML = it.html;
+      d.addEventListener('click', () => onTap(i));
+      return d;
+    });
+    frameEl = null;
+    if(pr.kind === 'adj'){
+      frameEl = document.createElement('div'); frameEl.className = 'frame';
+      frameEl.innerHTML = '<span class="lbl">ひとまとめ</span>';
+      st.appendChild(frameEl);
+    }
+    toks.forEach(t => st.appendChild(t));
+    goTo(0);
+  }
+
+  function resetArrangement(){
+    if(pr.kind === 'adj'){
+      const firstSp = pr.start.findIndex(isSp);
+      unitOrder = pr.start.filter(i => !isSp(i));
+      unitOrder.splice(firstSp, 0, 'B');
+      inner = pr.special.slice();
+    } else {
+      placed = new Array(n()).fill(null); placedCnt = new Array(n()).fill(null);
+    }
+  }
+
+  // ---- 両端：次に置く場所と候補 ----
+  function nextSlot(){ return fillOrder().find(s => placed[s] === null); }
+  function candidates(s){
+    const free = pr.items.map((_, i) => i).filter(i => placed.indexOf(i) < 0);
+    return isEnd(s) ? free.filter(isSp) : free;
+  }
+  function slotOpen(s){ return s !== undefined && (isEnd(s) ? level >= 1 : level >= 2) && level < 3; }
+  function place(s, i){ placedCnt[s] = candidates(s).length; placed[s] = i; }
+  function autoFill(onlyEnds){
+    fillOrder().forEach(s => {
+      if(placed[s] !== null) return;
+      if(onlyEnds && !isEnd(s)) return;
+      const c = candidates(s); place(s, c[Math.floor(Math.random() * c.length)]);
+    });
+  }
+  function clearFrom(lv){
+    // lv=1：全部やり直し、lv=2：真ん中だけやり直し
+    for(let s = 0; s < n(); s++) if(lv <= 1 || !isEnd(s)){ placed[s] = null; placedCnt[s] = null; }
+  }
+
+  function onTap(i){
+    if(pr.kind !== 'ends') return;
+    const s = nextSlot();
+    if(level === 0){ hintWarn = 'まず「次へ」を押して、どこから決めるか考えよう。'; return refresh(); }
+    if(placed.indexOf(i) >= 0 || !slotOpen(s)) return;
+    if(candidates(s).indexOf(i) < 0){
+      hintWarn = `${pr.items[i].txt} は両端に置けません。両端に置けるのは ${pr.sName} だけ。`;
+      toks[i].classList.remove('shake'); void toks[i].offsetWidth; toks[i].classList.add('shake');
+      return refresh();
+    }
+    hintWarn = '';
+    place(s, i);
+    // 置き終わったら自動で次の段階へ
+    if(level === 1 && placed[0] !== null && placed[n() - 1] !== null) level = 2;
+    else if(level === 2 && placed.every(x => x !== null)) level = 3;
+    refresh();
+  }
+
+  // ---- 配置（ここで全部の位置を決める）----
+  function layout(){
+    const st = $('stage'); const W = st.clientWidth || 600; const N = n();
+    st.querySelectorAll('.slot,.cnt,.unitno,.zone-label').forEach(e => e.remove());
+    const gap = W < 420 ? 6 : 10, pad = 5;
+    const cw = Math.max(34, Math.min(66, Math.floor((W - 8 - gap * N - pad * 2 * 2) / N)));
+    const ch = Math.round(cw * 1.2);
+    const fs = Math.round(cw * (pr.items === people ? 0.42 : 0.5));
+    toks.forEach(t => { t.style.width = cw + 'px'; t.style.height = ch + 'px'; t.style.fontSize = fs + 'px'; t.classList.remove('can','off'); });
+    const topY = pr.kind === 'adj' ? 56 : 40;                     // 上に数字の丸を置く余白
+    const add = (cls, css, html) => { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, css); if(html != null) d.innerHTML = html; st.insertBefore(d, st.firstChild); return d; };
+    const at = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
+
+    if(pr.kind === 'adj'){
+      st.style.height = (topY + ch + 46) + 'px';
+      if(level === 0){
+        const total = N * cw + (N - 1) * gap, x0 = (W - total) / 2;
+        pr.start.forEach((it, p) => at(toks[it], x0 + p * (cw + gap), topY));
+        frameEl.style.opacity = 0;
+        at(frameEl, x0, topY - pad); frameEl.style.width = (cw * 2) + 'px'; frameEl.style.height = (ch + pad * 2) + 'px';
+        return;
+      }
+      const ig = 4, bw = k() * cw + (k() - 1) * ig + pad * 2;
+      const widths = unitOrder.map(u => u === 'B' ? bw : cw);
+      const total = widths.reduce((a, b) => a + b, 0) + (unitOrder.length - 1) * gap;
+      let x = (W - total) / 2;
+      unitOrder.forEach((u, p) => {
+        const w = widths[p];
+        if(level >= 2) add('slot', { left: (x - 3) + 'px', top: (topY - 8) + 'px', width: (w + 6) + 'px', height: (ch + 16) + 'px' });
+        if(level >= 2) add('cnt', { left: (x + w / 2 - 13) + 'px', top: '2px' }, unitOrder.length - p);
+        if(level === 1) add('unitno', { left: x + 'px', top: (topY + ch + 14) + 'px', width: w + 'px' }, (p + 1) + '個目');
+        if(u === 'B'){
+          at(frameEl, x, topY - pad); frameEl.style.width = w + 'px'; frameEl.style.height = (ch + pad * 2) + 'px'; frameEl.style.opacity = 1;
+          inner.forEach((it, q) => {
+            const tx = x + pad + q * (cw + ig);
+            at(toks[it], tx, topY);
+            if(level >= 3) add('cnt in', { left: (tx + cw / 2 - 11) + 'px', top: (topY + ch + 12) + 'px' }, k() - q);
+          });
+        } else at(toks[u], x, topY);
+        x += w + gap;
+      });
+      return;
+    }
+
+    // 両端にくる
+    const total = N * cw + (N - 1) * gap, x0 = (W - total) / 2;
+    const poolY = topY + ch + 58;
+    st.style.height = (poolY + ch + 12) + 'px';
+    add('zone-label', { top: (poolY - 24) + 'px', left: x0 + 'px' }, pr.thing === '枚' ? 'まだ並べていないカード' : 'まだ並んでいない人');
+    const s = nextSlot(), open = slotOpen(s);
+    const cand = open ? candidates(s) : [];
+    for(let p = 0; p < N; p++){
+      const sx = x0 + p * (cw + gap);
+      const cls = 'slot' + (isEnd(p) && level >= 1 ? ' end' : '') + (open && p === s ? ' next' : '');
+      add(cls, { left: (sx - 4) + 'px', top: (topY - 4) + 'px', width: (cw + 8) + 'px', height: (ch + 8) + 'px' });
+      if(placedCnt[p] !== null) add('cnt', { left: (sx + cw / 2 - 13) + 'px', top: '2px' }, placedCnt[p]);
+      if(placed[p] !== null) at(toks[placed[p]], sx, topY);
+    }
+    pr.items.forEach((_, i) => {
+      if(placed.indexOf(i) >= 0) return;
+      at(toks[i], x0 + i * (cw + gap), poolY);
+      if(open) toks[i].classList.add(cand.indexOf(i) >= 0 ? 'can' : 'off');
+    });
+  }
+
+  // ---- ボタン・ヒント・式 ----
+  function renderSide(){
+    const A = $('actions'); A.innerHTML = '';
+    const btn = (label, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.addEventListener('click', fn); A.appendChild(b); };
+    const num = numbers();
+    let hint = '';
+    if(pr.kind === 'adj'){
+      if(level >= 2) btn('🔀 かたまりごと並べかえる', () => {
+        let o; do { o = shuffle(unitOrder); } while(o.join() === unitOrder.join());
+        unitOrder = o; refresh();
+      });
+      if(level >= 3) btn('↔ 中を入れかえる', () => { inner = inner.slice().reverse(); refresh(); });
+      hint = [
+        `「次へ」を押そう。${pr.sName}は今ははなれているけれど、隣り合わせにしたい。`,
+        `${pr.sName}を<b>ひもでしばって1つのかたまり</b>にした。動くときはいつもいっしょ。並べるものは <b>${num.u}個</b> になった。`,
+        `「並べかえる」を押してみよう。かたまりは1個として動く。丸の数字は、左から順にその場所に置ける候補の数（${prodStr(num.u)}）。`,
+        `「中を入れかえる」を押すと、外の並びはそのままで中身だけ変わる。黒い丸は中身の候補の数（${prodStr(k())}）。`,
+        `外の並べ方 ${num.a} 通りの<b>どれにも</b>、中身の並べ方が ${num.b} 通りずつある。`
+      ][level];
+    } else {
+      if(level >= 1 && level <= 2) btn('↺ 置き直す', () => { clearFrom(level); hintWarn = ''; refresh(); });
+      if(level >= 3) btn('🎲 別の並べ方を作る', () => { clearFrom(1); autoFill(false); refresh(); });
+      hint = [
+        `「次へ」を押そう。どこから決めると考えやすいかな？`,
+        `両端は<b>条件のある場所</b>なので先に決める。光っている${pr.thing === '枚' ? 'カード' : '人'}をタップして、左端→右端の順に置こう（「次へ」でおまかせ）。`,
+        `両端が決まった。次は真ん中。残りは<b>だれでも置ける</b>。タップして左から置こう（「次へ」でおまかせ）。`,
+        `丸の数字は、置いたときの候補の数。<b>かけ算すると全体の数</b>になる。`,
+        `「別の並べ方を作る」を何回押しても、丸の数字はいつも同じ。だから かけ算で数えられる。`
+      ][level];
+    }
+    $('hint').innerHTML = hintWarn || hint;
+    $('hint').classList.toggle('warn', !!hintWarn);
+
+    // 式（段階に合わせて1行ずつ）
+    const F = [];
+    const line = (lv, html) => F.push(`<div class="${level >= lv ? '' : 'muted'}">${level >= lv ? html : '　'}</div>`);
+    if(pr.kind === 'adj'){
+      line(2, `外の並べ方：${prodStr(num.u)} ＝ <span class="hl">${num.u}!</span> ＝ ${num.a}`);
+      line(3, `中身の並べ方：${prodStr(k())} ＝ <span class="hl">${k()}!</span> ＝ ${num.b}`);
+      line(4, `全体：<span class="hl">${num.u}!×${k()}!</span> ＝ ${num.a}×${num.b} ＝ <b>${num.total}</b>`);
+    } else {
+      line(2, `両端：${k()}×${k() - 1} ＝ <span class="hl">${num.endExpr}</span> ＝ ${num.ew}`);
+      line(3, `真ん中：${prodStr(num.m)} ＝ <span class="hl">${num.m}!</span> ＝ ${num.mw}`);
+      line(4, `全体：<span class="hl">${num.endExpr}×${num.m}!</span> ＝ ${num.ew}×${num.mw} ＝ <b>${num.total}</b>`);
+    }
+    $('formula').innerHTML = F.join('');
+    $('area').innerHTML = level >= 4 ? areaSVG(num) : '';
+  }
+
+  // ---- 積の法則のイメージ（マス目）----
+  function areaSVG(num){
+    const s = [];
+    if(pr.kind === 'adj'){
+      const cells = num.a, cols = cells <= 120 ? 20 : 40, rows = Math.ceil(cells / cols);
+      const c = cols === 20 ? 26 : 13, g = cols === 20 ? 3 : 2, W = cols * (c + g), H = rows * (c + g);
+      for(let i = 0; i < cells; i++){
+        const x = (i % cols) * (c + g), y = Math.floor(i / cols) * (c + g);
+        s.push(`<rect x="${x}" y="${y}" width="${c / 2}" height="${c}" fill="#FF8D44"/><rect x="${x + c / 2}" y="${y}" width="${c / 2}" height="${c}" fill="#1D4ED8" opacity=".75"/>`);
+      }
+      const a = pr.items[pr.special[0]].txt, b = pr.items[pr.special[1]].txt;
+      return `<p class="section-title">積の法則のイメージ</p><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>
+        <p class="cap">1マス＝外の並べ方1通り（全部で ${num.a} マス）。どのマスも
+        <span class="legend"><i style="background:#FF8D44"></i>${a}${b}</span><span class="legend"><i style="background:#1D4ED8;opacity:.75"></i>${b}${a}</span>
+        の2つに分かれる → ${num.a}×${num.b} ＝ ${num.total} 通り</p>`;
+    }
+    // 両端：1行＝両端の決め方1通り、その行に真ん中の並べ方のマス
+    const pairs = [];
+    pr.special.forEach(l => pr.special.forEach(r => { if(l !== r) pairs.push([l, r]); }));
+    const labW = 150, barW = 480, rh = pairs.length > 4 ? 18 : 30, g = pairs.length > 4 ? 4 : 8;
+    const W = labW + barW, H = pairs.length * (rh + g);
+    const cw = barW / num.mw;
+    const short = i => pairs.length > 4 ? pr.items[i].txt.replace('2年', '') : pr.items[i].txt;   // 行が多いときは番号だけ
+    pairs.forEach((pq, r) => {
+      const y = r * (rh + g);
+      s.push(`<text x="${labW - 10}" y="${y + rh * 0.72}" text-anchor="end" font-size="${rh > 20 ? 16 : 15}" font-weight="700" fill="#AC3E00">${short(pq[0])} … ${short(pq[1])}</text>`);
+      s.push(`<rect x="${labW}" y="${y}" width="${barW}" height="${rh}" fill="#E0EAFF" stroke="#1D4ED8" stroke-width="1"/>`);
+      for(let j = 1; j < num.mw; j++) s.push(`<line x1="${labW + j * cw}" y1="${y}" x2="${labW + j * cw}" y2="${y + rh}" stroke="#1D4ED8" stroke-width="${cw < 6 ? 0.4 : 1}"/>`);
+    });
+    return `<p class="section-title">積の法則のイメージ</p><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>
+      <p class="cap">1行＝両端の決め方1通り（${num.ew} 行${pairs.length > 4 ? '。①…② は「左端に2年①、右端に2年②」' : ''}）。どの行にも、真ん中の並べ方が ${num.mw} マスずつある → ${num.ew}×${num.mw} ＝ ${num.total} 通り</p>`;
+  }
+
+  // ---- ステップ ----
+  function buildSteps(){
+    const num = numbers();
+    if(pr.kind === 'adj') return [
+      { level: 1, t: 'ひとまとめにして数える', body: `「隣り合う」${pr.sName}を<b>ひとまとめ</b>にして1つと考える。並べるものは、かたまり1つと ${pr.oName} で <b>${num.u}個</b>。` },
+      { level: 2, t: 'かたまりごと並べる', body: `${num.u}個を1列に並べる：<span class="mono">${prodStr(num.u)} ＝ ${num.u}! ＝ ${num.a}</span> 通り` },
+      { level: 3, t: 'かたまりの中身を並べる', body: `かたまりの中の並べ方（${pr.inEx}）：<span class="mono">${k()}! ＝ ${num.b}</span> 通り` },
+      { level: 4, t: '積の法則で全体を求める', body: `積の法則より <span class="mono">${num.u}!×${k()}! ＝ ${num.a}×${num.b} ＝ ${num.total}</span>` }
+    ];
+    return [
+      { level: 1, t: 'どこから決めるか', body: `<b>条件のある場所（両端）から先に</b>決める。両端に置けるのは ${pr.sName} だけ。` },
+      { level: 2, t: '両端の決め方', body: `両端の決め方：左端 ${k()}通り × 右端 ${k() - 1}通り　<span class="mono">${num.endExpr} ＝ ${num.ew}</span> 通り` },
+      { level: 3, t: '真ん中の並べ方', body: `残りの ${pr.restName}を真ん中の ${num.m}か所に並べる：<span class="mono">${num.m}! ＝ ${num.mw}</span> 通り` },
+      { level: 4, t: '積の法則で全体を求める', body: `積の法則より <span class="mono">${num.endExpr}×${num.m}! ＝ ${num.ew}×${num.mw} ＝ ${num.total}</span>` }
+    ];
+  }
+  function renderSteps(){
+    $('steps').innerHTML = buildSteps().map((s, i) =>
+      `<div class="step${s.level > level ? ' dim' : ''}${s.level === level ? ' cur' : ''}" data-level="${s.level}">
+         <div class="step-num">${i + 1}</div><div class="step-body">${s.level > level ? s.t + '（「次へ」で表示）' : s.body}</div></div>`).join('');
+    $('steps').querySelectorAll('.step').forEach(el => el.addEventListener('click', () => goTo(+el.dataset.level)));
+    $('progress').textContent = LABELS[pr.kind][level];
+    $('prevBtn').disabled = level <= 0;
+    $('nextBtn').disabled = level >= MAX;
+    const ans = $('answer');
+    if(level >= MAX){ ans.classList.remove('pending'); $('answerValue').textContent = numbers().total + ' 通り'; }
+    else { ans.classList.add('pending'); $('answerValue').textContent = 'ステップを最後まで進めると表示されます'; }
+  }
+
+  function refresh(){ layout(); renderSide(); renderSteps(); }
+
+  function goTo(lv){
+    lv = Math.max(0, Math.min(MAX, lv));
+    hintWarn = '';
+    if(pr.kind === 'ends'){
+      if(lv <= 1) clearFrom(1);
+      else if(lv === 2){ clearFrom(2); autoFill(true); }
+      else autoFill(false);
+    } else if(lv === 0) resetArrangement();
+    level = lv;
+    refresh();
+  }
+
+  document.querySelectorAll('.pbtn').forEach(b => b.addEventListener('click', () => load(b.dataset.p)));
+  $('prevBtn').addEventListener('click', () => goTo(level - 1));
+  $('nextBtn').addEventListener('click', () => goTo(level + 1));
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 120); });
+
+  load('a1');
+})();
+</script>
+</body>
+</html>
