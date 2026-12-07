@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>代入・関数の値 ステップ道場｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+  :root{
+    --orange-50:#FFEEE2; --orange-100:#FFDFCA; --orange-400:#FF8D44;
+    --orange-700:#E25100; --orange-800:#C74700; --orange-900:#AC3E00;
+    --ink:#1E293B; --sub:#475569; --line:#D9DEE6; --line-strong:#B9C2CF;
+    --bg:#FBFBFA; --card:#FFFFFF; --focus:#FFD866;
+    --ok:#047857; --ok-bg:#ECFDF5; --ok-line:#A7F3D0;
+    --ng:#B42318; --ng-bg:#FEF3F2; --ng-line:#FECDCA;
+    --warn:#7a5b00; --warn-bg:#fff8e1; --warn-line:#ffe08a;
+    --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-6:48px;
+    --radius-sm:4px; --radius-md:8px; --radius-pill:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;}
+  a{color:var(--orange-800);}
+  a:focus-visible, button:focus-visible, input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .hidden{display:none !important;}
+  .brand-bar{height:6px;background:var(--orange-700);}
+  .site-header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--sp-2);}
+  .site-header .inner{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;}
+  .site-title{margin:0;font-size:18px;font-weight:700;}
+  .site-title a{color:var(--ink);text-decoration:none;}
+  .back-link{font-size:14px;font-weight:700;}
+  .wrap{max-width:900px;margin:0 auto;padding:var(--sp-3) var(--sp-2) var(--sp-6);}
+  h1{margin:0 0 4px;font-size:26px;line-height:1.4;}
+  h2{margin:0;font-size:20px;line-height:1.5;}
+  h3{margin:0;font-size:17px;line-height:1.5;}
+  .lead{margin:0 0 var(--sp-2);color:var(--sub);font-size:15px;}
+  .math{font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);}
+  @media (max-width:600px){ .card{padding:var(--sp-2);} }
+  .stack > * + *{margin-top:var(--sp-2);}
+
+  /* ボタン */
+  .btn{border:1px solid var(--line-strong);background:#f8fafc;color:var(--ink);padding:10px 16px;border-radius:var(--radius-md);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.4;}
+  .btn:hover{border-color:var(--orange-800);background:var(--orange-50);}
+  .btn:disabled{opacity:.4;cursor:default;}
+  .btn-primary{background:var(--orange-800);border-color:var(--orange-800);color:#fff;}
+  .btn-primary:hover{background:var(--orange-900);border-color:var(--orange-900);color:#fff;}
+  .btn-ok{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .btn-ok:hover{background:#065f46;border-color:#065f46;color:#fff;}
+  .btn-dark{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .btn-dark:hover{background:#0f172a;border-color:#0f172a;color:#fff;}
+  .btn-hint{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn);}
+  .btn-hint:hover{background:#fff1c2;border-color:#e0b84a;}
+  .btn-link{border:none;background:none;color:var(--sub);text-decoration:underline;font-size:13px;font-weight:400;padding:4px;cursor:pointer;font-family:inherit;}
+  .btn-link:hover{color:var(--ng);}
+  .btn-link.armed{color:var(--ng);font-weight:700;}
+
+  /* アプリ内ナビ・進捗 */
+  .toolbar{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center;justify-content:space-between;margin-bottom:var(--sp-1);}
+  .toolbar .tabs{display:flex;gap:var(--sp-1);flex-wrap:wrap;}
+  .count-badge{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:var(--radius-pill);background:var(--ng);color:#fff;font-size:12px;line-height:20px;text-align:center;}
+  .progress-row{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--sub);margin-bottom:var(--sp-3);}
+  .bar{flex:1;height:8px;background:#e2e8f0;border-radius:var(--radius-pill);overflow:hidden;}
+  .bar > span{display:block;height:100%;background:var(--ok);border-radius:var(--radius-pill);transition:width .3s;}
+  .progress-row b{color:var(--ink);white-space:nowrap;}
+
+  /* ステージ一覧 */
+  .intro{background:var(--orange-50);border:1px solid var(--orange-100);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;justify-content:space-between;}
+  .intro p{margin:4px 0 0;font-size:14px;color:var(--sub);}
+  .intro .total{text-align:right;}
+  .intro .total small{display:block;font-size:12px;color:var(--sub);}
+  .intro .total strong{font-size:24px;}
+  .stage-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);}
+  @media (max-width:700px){ .stage-grid{grid-template-columns:1fr;} }
+  .stage-card{display:flex;flex-direction:column;justify-content:space-between;gap:var(--sp-2);}
+  .stage-card.done{border-color:var(--ok-line);background:#f6fdf9;}
+  .stage-card p{margin:0;font-size:14px;color:var(--sub);}
+  .stage-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub);}
+  .tag{display:inline-block;padding:1px 10px;border-radius:var(--radius-sm);font-size:13px;font-weight:700;background:var(--orange-50);color:var(--orange-800);}
+  .stage-card.done .tag{background:var(--ok-bg);color:var(--ok);}
+  .pill-done{display:inline-block;padding:1px 10px;border-radius:var(--radius-pill);font-size:13px;font-weight:700;background:var(--ok);color:#fff;}
+  .summary{background:#f8fafc;border:1px solid var(--line);border-radius:var(--radius-md);padding:6px 12px;font-size:13px;}
+  .summary b{color:var(--sub);}
+  .stage-card .btn{width:100%;}
+
+  /* 問題画面 */
+  .play-head{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center;justify-content:space-between;}
+  .play-head .title{font-weight:700;}
+  .dots{display:inline-flex;gap:6px;align-items:center;vertical-align:middle;margin-left:8px;}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:var(--radius-pill);background:#cbd5e1;transition:width .2s;}
+  .dot.cur{width:24px;background:var(--orange-800);}
+  .dot.ok{background:var(--ok);}
+  .counter{font-size:13px;font-weight:700;color:var(--sub);}
+  .hint-box{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn);border-radius:var(--radius-md);padding:12px 16px;font-size:15px;}
+  .hint-box b{display:block;}
+  .q-top{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;justify-content:space-between;padding-bottom:var(--sp-2);border-bottom:1px solid var(--line);}
+  .q-tag{font-size:13px;font-weight:700;color:var(--orange-800);}
+  .retry-tag{display:inline-block;margin-left:6px;padding:0 8px;border-radius:var(--radius-sm);background:var(--ng-bg);color:var(--ng);font-size:12px;}
+  .expr{font-size:30px;font-weight:700;line-height:1.3;}
+  @media (max-width:600px){ .expr{font-size:26px;} }
+  .xbox{background:var(--orange-50);border:1px solid var(--orange-100);border-radius:var(--radius-md);padding:8px 18px;text-align:center;}
+  .xbox small{display:block;font-size:12px;font-weight:700;color:var(--orange-800);}
+  .xbox span{font-size:24px;font-weight:700;color:var(--orange-900);}
+  .prompt{font-weight:700;margin:0;}
+  .choices{display:grid;gap:10px;}
+  .choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:14px 16px;border:2px solid var(--line);border-radius:var(--radius-md);background:#fff;font-family:inherit;font-size:19px;font-weight:700;color:var(--ink);cursor:pointer;}
+  .choice:hover{border-color:var(--orange-400);background:#fffaf6;}
+  .choice .mark{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line-strong);}
+  .choice.selected{border-color:var(--orange-800);background:var(--orange-50);}
+  .choice.selected .mark{border-color:var(--orange-800);background:var(--orange-800);}
+  .choice.wrong{border-color:var(--ng-line);background:var(--ng-bg);color:#94a3b8;cursor:default;text-decoration:line-through;}
+  .choice.wrong .mark{border:none;background:none;width:auto;height:auto;color:var(--ng);text-decoration:none;}
+  .choice.correct{border-color:var(--ok);background:var(--ok-bg);}
+  .num-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
+  .num-row .eq{font-size:22px;font-weight:700;}
+  .num-input{width:180px;padding:10px 14px;border:2px solid var(--line-strong);border-radius:var(--radius-md);font-size:22px;font-weight:700;font-family:inherit;color:var(--ink);}
+  .num-input:focus{border-color:var(--orange-800);outline:none;}
+  .quick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);}
+  .feedback{border:1px solid;border-radius:var(--radius-md);padding:12px 16px;font-size:15px;}
+  .feedback p{margin:4px 0 0;}
+  .feedback.success{background:var(--ok-bg);border-color:var(--ok-line);color:#065f46;}
+  .feedback.error{background:var(--ng-bg);border-color:var(--ng-line);color:#912018;}
+  .feedback.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn);}
+  .feedback .answer-note{margin-top:8px;padding-top:8px;border-top:1px dashed var(--ng-line);}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:4px;}
+  .actions .right{margin-left:auto;display:flex;gap:10px;}
+  .actions .right .btn{padding:12px 24px;font-size:16px;}
+
+  /* 完了 */
+  .complete{text-align:center;}
+  .complete .icon{font-size:40px;}
+  .complete p{color:var(--sub);margin:4px auto 0;max-width:480px;}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:420px;margin:var(--sp-2) auto 0;}
+  .stat{background:#f8fafc;border:1px solid var(--line);border-radius:var(--radius-md);padding:10px;}
+  .stat small{display:block;font-size:12px;color:var(--sub);}
+  .stat strong{font-size:20px;}
+  .center-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:var(--sp-3);}
+
+  /* レポート */
+  .report-head{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:flex-start;justify-content:space-between;padding-bottom:var(--sp-2);border-bottom:1px solid var(--line);}
+  .report-head p{margin:2px 0 0;font-size:14px;color:var(--sub);}
+  .name-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .name-row label{font-weight:700;font-size:14px;}
+  .name-row input{font-size:16px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-md);width:220px;font-family:inherit;}
+  .name-row small{display:block;width:100%;font-size:12px;color:var(--sub);}
+  .banner{border-radius:var(--radius-md);padding:10px 14px;font-size:14px;font-weight:700;}
+  .banner.ok{background:var(--ok-bg);border:1px solid var(--ok-line);color:#065f46;}
+  .banner.ng{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn);}
+  .copy-fallback{width:100%;min-height:160px;font-size:13px;font-family:inherit;padding:8px;border:1px solid var(--line-strong);border-radius:var(--radius-md);}
+  .section-title{font-size:15px;font-weight:700;color:var(--sub);margin:0 0 var(--sp-1);}
+  .cause-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:700px){ .cause-grid{grid-template-columns:1fr;} }
+  .cause{background:#f8fafc;border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 14px;}
+  .cause .top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700;font-size:15px;}
+  .cause .n{flex:none;padding:0 10px;border-radius:var(--radius-pill);font-size:13px;background:#e2e8f0;color:var(--sub);}
+  .cause .n.has{background:var(--ng-bg);color:var(--ng);}
+  .cause p{margin:6px 0 8px;font-size:13px;color:var(--sub);}
+  .cause .bar > span{background:#f97066;}
+  .log{border:1px solid var(--line);border-radius:var(--radius-md);background:#fff;padding:10px 14px;font-size:14px;}
+  .log .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .log .time{font-size:12px;color:#94a3b8;}
+  .log .cl{padding:0 8px;border-radius:var(--radius-sm);background:var(--ng-bg);color:var(--ng);font-size:12px;font-weight:700;}
+  .log .tried{color:var(--ng);font-weight:700;}
+  .empty{border:1px dashed var(--line-strong);border-radius:var(--radius-md);padding:var(--sp-3);text-align:center;color:var(--sub);font-size:14px;}
+  .reset-row{text-align:right;}
+</style>
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=math1&u=nijikansu">← 単元ページに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>代入・関数の値 ステップ道場</h1>
+  <p class="lead">式に数を代入して y の値を求める練習です。5つのステージに分かれていて、1ステージ3〜5分で取り組めます。</p>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button type="button" class="btn" id="btnNavStages">ステージ一覧</button>
+      <button type="button" class="btn" id="btnNavReport">つまずきレポート<span id="mistakeBadge" class="count-badge hidden">0</span></button>
+    </div>
+  </div>
+  <div class="progress-row">
+    <span>クリアしたステージ</span>
+    <div class="bar"><span id="overallProgressBar" style="width:0%"></span></div>
+    <b id="overallProgressText">0 / 5</b>
+  </div>
+
+  <!-- 画面1：ステージ一覧 -->
+  <section id="viewStages" class="stack">
+    <div class="intro">
+      <div>
+        <h2>5つのステップで「代入」を攻略しよう</h2>
+        <p>「かけ算の × を戻す」「マイナスの数はカッコをつけて代入する」から始めます。まちがえた問題は、ステージの最後にもう一度出てきます。</p>
+      </div>
+      <div class="total"><small>正解した問題</small><strong class="math" id="totalClearedCount">0 問</strong></div>
+    </div>
+    <div class="stage-grid" id="stageGrid"></div>
+    <div class="reset-row">
+      <button type="button" class="btn-link" id="btnResetData">学習記録・つまずき履歴をリセットする</button>
+    </div>
+  </section>
+
+  <!-- 画面2：問題 -->
+  <section id="viewPlay" class="stack hidden">
+    <div class="card play-head">
+      <div>
+        <span class="tag" id="playStageBadge">STEP 1</span>
+        <span class="title" id="playStageTitle"></span>
+        <div><span class="counter" id="playQuestionCounter"></span><span class="dots" id="playStepDots"></span></div>
+      </div>
+      <button type="button" class="btn btn-hint" id="btnToggleHint">💡 ヒントを見る</button>
+    </div>
+
+    <div class="hint-box hidden" id="hintBox"><b>💡 ヒント</b><span id="hintText"></span></div>
+
+    <div class="card stack">
+      <div class="q-top">
+        <div>
+          <div class="q-tag" id="questionTag"></div>
+          <div class="expr math" id="questionExpression"></div>
+        </div>
+        <div class="xbox" id="questionXBox"><small>代入する値</small><span class="math" id="questionXValue"></span></div>
+      </div>
+      <div class="stack" id="interactionArea"></div>
+      <div class="feedback hidden" id="feedbackArea"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="btnClearInput">やり直す</button>
+        <div class="right">
+          <button type="button" class="btn btn-primary" id="btnCheckAnswer">これでたしかめる</button>
+          <button type="button" class="btn btn-ok hidden" id="btnNextQuestion">次の問題へ →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 画面3：ステージ完了 -->
+  <section id="viewStageComplete" class="hidden">
+    <div class="card complete">
+      <div class="icon">🎉</div>
+      <h2 id="completeTitle">ステージクリア！</h2>
+      <p id="completeSubtitle"></p>
+      <div class="stats" id="completeStats"></div>
+      <div class="center-actions">
+        <button type="button" class="btn" id="btnCompleteToReport">つまずきレポートを見る</button>
+        <button type="button" class="btn btn-primary" id="btnCompleteToStages">ステージ一覧へ戻る</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 画面4：つまずきレポート -->
+  <section id="viewReport" class="hidden">
+    <div class="card stack">
+      <div class="report-head">
+        <div>
+          <h2>つまずきポイント レポート</h2>
+          <p>どの原因・どの問題でまちがえたかをまとめています。名前を入れてコピーし、先生に提出できます。</p>
+        </div>
+        <button type="button" class="btn btn-dark" id="btnCopyReport">📋 レポートをコピー</button>
+      </div>
+      <div class="name-row">
+        <label for="studentName">名前</label>
+        <input type="text" id="studentName" autocomplete="off" placeholder="例：1年1組 倉農太郎">
+        <small>名前はこの端末の中だけに保存され、どこにも送信されません。</small>
+      </div>
+      <div id="copyBanner" class="banner hidden"></div>
+      <textarea id="copyFallback" class="copy-fallback hidden" readonly></textarea>
+      <div>
+        <p class="section-title">つまずき原因の傾向</p>
+        <div class="cause-grid" id="causeBreakdownGrid"></div>
+      </div>
+      <div>
+        <p class="section-title">つまずき履歴（新しい順・15件まで）</p>
+        <div class="stack" id="mistakeLogList"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===================== 1. つまずき原因 ===================== */
+  const CAUSE_TYPES = {
+    MULTIPLICATION: {
+      id: 'MULTIPLICATION', label: '省略されたかけ算の復元', shortLabel: 'かけ算（×）の復元',
+      description: '2x → 2×x や x² → x×x のように、省略されている「×」を見落とすパターン',
+      advice: '文字と数の間、または同じ文字の重なりには「×（かけ算）」が隠れています。'
+    },
+    NEGATIVE_PAREN: {
+      id: 'NEGATIVE_PAREN', label: '負の数の代入とカッコ ( )', shortLabel: '負の数・カッコ ( )',
+      description: 'x = -2 などを代入するときにカッコをつけず、符号や2乗の計算がずれるパターン',
+      advice: 'マイナスの数を代入するときは、まず ( ) で囲んでから代入するとミスが減ります。'
+    },
+    POWER_SIGN: {
+      id: 'POWER_SIGN', label: '累乗・符号の計算順序', shortLabel: '累乗・符号の順序',
+      description: '(-2)² = 4 と -2² = -4 の違いや、2x² で2乗を先に計算する順序のつまずき',
+      advice: '「( )の中 → 累乗（2乗など） → かけ算・わり算 → たし算・ひき算」の順に計算します。'
+    },
+    MULTI_TERM: {
+      id: 'MULTI_TERM', label: '複数項の式の計算・符号ミス', shortLabel: '複数項の計算',
+      description: 'x² - 3x + 2 のように項が3つある式で、途中の符号や足し引きを間違えるパターン',
+      advice: '項ごとに区切って一つずつ値を出し、最後にまとめて足し引きすると整理しやすいです。'
+    }
+  };
+  const C = CAUSE_TYPES;
+
+  /* ===================== 2. ステージと問題 =====================
+     choice：選択肢。まちがいの選択肢ごとに cause（つまずき原因）と reason を持つ。
+     number：数値入力。common に「よくあるまちがいの値 → 原因・声かけ（答えは書かない）」を持つ。
+             reveal は2回まちがえたときに出す説明（答えを含む）。
+     showX:false … x の値を使わない問題では「代入する値」を出さない。 */
+  const STAGES = [
+    {
+      id: 'stage1', number: 1, title: 'かけ算の「×」をとりもどそう', estMinutes: '約3分',
+      targetSummary: '2x, 15x, x², 2x² の省略されたかけ算を見抜く',
+      description: '式に隠れている「×」を明示して、代入しやすい形に整える最初のステップです。',
+      questions: [
+        { id: 's1_q1', type: 'choice', stepLabel: 'かけ算の復元（一次の項）', expr: 'y = 2x + 1', showX: false,
+          cause: C.MULTIPLICATION,
+          prompt: '2x の「省略された ×」を書き表すとどれになる？',
+          hint: '「2x」は 2 と x のかけ算なので、間に × を入れます。',
+          options: [
+            { label: '2 × x + 1', correct: true },
+            { label: '2 + x + 1', cause: C.MULTIPLICATION, reason: '2x は「2たすx」ではなく「2かけるx」です。' },
+            { label: '2 × (x + 1)', cause: C.MULTIPLICATION, reason: '× がかかるのは 2 と x だけです。+ 1 はそのあとに足します。' }
+          ] },
+        { id: 's1_q2', type: 'choice', stepLabel: 'かけ算の復元（2乗の項）', expr: 'y = x²', showX: false,
+          cause: C.MULTIPLICATION,
+          prompt: 'x²（x の2乗）を「×」を使って書き直すとどれ？',
+          hint: 'x² は x を2回かけるという意味です。',
+          options: [
+            { label: 'x × x', correct: true },
+            { label: 'x × 2', cause: C.POWER_SIGN, reason: 'x² は「x を2回かける」ことで、「x の2倍」ではありません。' },
+            { label: 'x + x', cause: C.MULTIPLICATION, reason: 'x + x は 2x のことです。2乗はかけ算です。' }
+          ] },
+        { id: 's1_q3', type: 'choice', stepLabel: 'かけ算の復元（係数＋2乗）', expr: 'y = 2x²', showX: false,
+          cause: C.POWER_SIGN,
+          prompt: '2x² の意味として正しいものはどれ？',
+          hint: '2乗がついているのはすぐ前の x だけです。',
+          options: [
+            { label: '2 × (x × x)', correct: true },
+            { label: '(2 × x)²', cause: C.POWER_SIGN, reason: '2乗がついているのは x だけなので、(2x)² とは異なります。' },
+            { label: '2 + x × x', cause: C.MULTIPLICATION, reason: '2 と x² の間に隠れているのは「×」です。' }
+          ] },
+        { id: 's1_q4', type: 'choice', stepLabel: 'かけ算の復元（x に数を入れる）', expr: 'y = 15x', xVal: 2,
+          cause: C.MULTIPLICATION,
+          prompt: 'y = 15x に x = 2 を代入した式として正しいものはどれ？',
+          hint: '15x は 15 × x のこと。x の場所に 2 を入れます。',
+          options: [
+            { label: 'y = 15 × 2', correct: true },
+            { label: 'y = 152', cause: C.MULTIPLICATION, reason: '数字をそのまま並べると「百五十二」になってしまいます。間に × を入れましょう。' },
+            { label: 'y = 15 + 2', cause: C.MULTIPLICATION, reason: '15x はかけ算（×）です。' }
+          ] }
+      ]
+    },
+    {
+      id: 'stage2', number: 2, title: '負の数をカッコ ( ) 付きで代入しよう', estMinutes: '約4分',
+      targetSummary: 'x = -1, -2 などを ( ) をつけて正しく代入する',
+      description: 'マイナスの数を代入するときはカッコ ( ) をつける習慣をつけると、符号ミスがぐっと減ります。',
+      questions: [
+        { id: 's2_q1', type: 'choice', stepLabel: '負の数の代入（一次式）', expr: 'y = 3x - 5', xVal: -1,
+          cause: C.NEGATIVE_PAREN,
+          prompt: 'y = 3x - 5 に x = -1 を代入した式として正しいものはどれ？',
+          hint: 'x のかわりに (-1) を入れてみましょう。',
+          options: [
+            { label: 'y = 3 × (-1) - 5', correct: true },
+            { label: 'y = 3 - 1 - 5', cause: C.MULTIPLICATION, reason: '3x は 3 × x なので、「×」を入れ、-1 はカッコをつけて (-1) と書きます。' },
+            { label: 'y = 3 × -1 - 5', cause: C.NEGATIVE_PAREN, reason: '「×」と「-」のように記号を2つ続けて書くことはできません。負の数は (-1) とカッコをつけます。' }
+          ] },
+        { id: 's2_q2', type: 'choice', stepLabel: '負の数の2乗（カッコあり）', expr: 'y = x²', xVal: -2,
+          cause: C.NEGATIVE_PAREN,
+          prompt: 'y = x² に x = -2 を代入したときの正しい書き方はどれ？',
+          hint: 'x 全体を -2 に置きかえるので、カッコで囲みます。',
+          options: [
+            { label: 'y = (-2)²', correct: true },
+            { label: 'y = -2²', cause: C.NEGATIVE_PAREN, reason: '-2² は「2² にマイナスをつけたもの」で、(-2)² とは意味が変わります。' },
+            { label: 'y = (-2) × 2', cause: C.POWER_SIGN, reason: '2乗は「2をかける」ではなく、同じ数を2回かけることです。' }
+          ] },
+        { id: 's2_q3', type: 'choice', stepLabel: '負の数の代入とマイナス符号', expr: 'y = -x²', xVal: -2,
+          cause: C.POWER_SIGN,
+          prompt: 'y = -x² に x = -2 を代入したときの正しい式はどれ？',
+          hint: 'もともと式にある「-」を残したまま、x の部分を (-2) に置きかえます。',
+          options: [
+            { label: 'y = -(-2)²', correct: true },
+            { label: 'y = (-2)²', cause: C.POWER_SIGN, reason: '式の先頭に「-」がついているので、それも忘れずに残しましょう。' },
+            { label: 'y = -2²', cause: C.NEGATIVE_PAREN, reason: '-2² の2乗がかかっているのは 2 だけで、x にあたる部分が 2 になってしまっています。x を (-2) にそっくり置きかえて、-(-2)² と書きます。（計算するとどちらも同じ値になりますが、それはたまたまです。x = -2 を代入した式にはなっていません）' }
+          ] },
+        { id: 's2_q4', type: 'number', stepLabel: '負の数の代入 → 値の計算', expr: 'y = -x²', xVal: -2, answer: -4,
+          cause: C.POWER_SIGN,
+          prompt: 'y = -x² について、x = -2 のときの y の値を求めなさい。',
+          hint: 'y = -(-2)² と書いてから、まず (-2)² を計算し、そのあと前の - をつけます。',
+          common: [
+            { values: [4], cause: C.POWER_SIGN, msg: '(-2)² は計算できていそうです。式の先頭にある「-」を忘れていませんか？' }
+          ],
+          reveal: '(-2)² = 4。その前に「-」がついているので -4 になります。' }
+      ]
+    },
+    {
+      id: 'stage3', number: 3, title: '一次式・基本の関数の値を求めよう', estMinutes: '約4分',
+      targetSummary: 'y = 2x+1, y = -3x+1, y = 40x+1000 などの値を求める',
+      description: '代入したあとの「かけ算 → たし算・ひき算」の順番を意識して、y の値を出しましょう。',
+      questions: [
+        { id: 's3_q1', type: 'number', stepLabel: '一次式の値（正の数）', expr: 'y = 2x + 1', xVal: 3, answer: 7,
+          cause: C.MULTIPLICATION,
+          prompt: 'y = 2x + 1 について、x = 3 のときの y の値を求めなさい。',
+          hint: '2 × 3 + 1 を計算します。かけ算が先です。',
+          common: [
+            { values: [24], cause: C.MULTIPLICATION, msg: '2x の x に 3 を入れるとき、「23」と並べていませんか？ 2 × 3 です。' },
+            { values: [8], cause: C.MULTIPLICATION, msg: '2 × (3 + 1) と計算していませんか？ かけ算 2 × 3 が先です。' },
+            { values: [6], cause: C.MULTIPLICATION, msg: '2x は「2 たす x」ではなく「2 × x」です。もう一度式を見てみましょう。' }
+          ],
+          reveal: '2 × 3 = 6 と計算してから + 1 をすると 7 です。' },
+        { id: 's3_q2', type: 'number', stepLabel: '一次式の値（負の係数）', expr: 'y = -3x + 1', xVal: 2, answer: -5,
+          cause: C.MULTI_TERM,
+          prompt: 'y = -3x + 1 について、x = 2 のときの y の値を求めなさい。',
+          hint: '-3 × 2 + 1 を計算します。まず -3 × 2 の符号に注意。',
+          common: [
+            { values: [7], cause: C.MULTI_TERM, msg: '-3 × 2 の符号を確認しましょう。マイナス × プラスはマイナスです。' },
+            { values: [-7], cause: C.MULTI_TERM, msg: '-3 × 2 はできていそうです。そのあとの「+ 1」の計算を見直しましょう。' }
+          ],
+          reveal: '-3 × 2 = -6。-6 + 1 = -5 です。' },
+        { id: 's3_q3', type: 'number', stepLabel: '一次式の値（負の数の代入）', expr: 'y = 3x - 5', xVal: -1, answer: -8,
+          cause: C.NEGATIVE_PAREN,
+          prompt: 'y = 3x - 5 について、x = -1 のときの y の値を求めなさい。',
+          hint: '3 × (-1) - 5 と書いてから計算します。',
+          common: [
+            { values: [-2], cause: C.NEGATIVE_PAREN, msg: 'x に -1 ではなく 1 を入れていませんか？ (-1) とカッコをつけて代入しましょう。' },
+            { values: [2], cause: C.MULTI_TERM, msg: '3 × (-1) はできていそうです。そのあとの「- 5」の計算を見直しましょう。' },
+            { values: [-3], cause: C.MULTIPLICATION, msg: '3x を「3 - 1」のようにしていませんか？ 3x は 3 × x です。' }
+          ],
+          reveal: '3 × (-1) = -3。そこからさらに 5 ひくと -8 になります。' },
+        { id: 's3_q4', type: 'number', stepLabel: '文章題の式', expr: 'y = 40x + 1000', xVal: 5, answer: 1200,
+          cause: C.MULTIPLICATION,
+          prompt: 'y = 40x + 1000 について、x = 5 のときの y の値を求めなさい。',
+          hint: '40 × 5 + 1000 を計算します。',
+          common: [
+            { values: [1045], cause: C.MULTIPLICATION, msg: '40x は「40 たす x」ではなく「40 × x」です。' },
+            { values: [40200], cause: C.MULTIPLICATION, msg: '40 × (5 + 1000) と計算していませんか？ かけ算 40 × 5 が先です。' },
+            { values: [1405], cause: C.MULTIPLICATION, msg: '40x の x に 5 を入れるとき、「405」と並べていませんか？' }
+          ],
+          reveal: '40 × 5 = 200。200 + 1000 = 1200 です。' }
+      ]
+    },
+    {
+      id: 'stage4', number: 4, title: '2乗（累乗）を含む関数の値を求めよう', estMinutes: '約5分',
+      targetSummary: 'y = x², y = 2x², y = -x² などの値を求める',
+      description: '2乗の計算を先に行うルールを守って、y の値を正確に求めましょう。',
+      questions: [
+        { id: 's4_q1', type: 'number', stepLabel: '2乗の関数の値（負の数の代入）', expr: 'y = x²', xVal: -2, answer: 4,
+          cause: C.NEGATIVE_PAREN,
+          prompt: 'y = x² について、x = -2 のときの y の値を求めなさい。',
+          hint: '(-2)² = (-2) × (-2) です。マイナス × マイナスは？',
+          common: [
+            { values: [-4], cause: C.NEGATIVE_PAREN, msg: 'カッコをつけずに -2² と計算していませんか？ (-2)² = (-2) × (-2) です。' }
+          ],
+          reveal: '(-2) × (-2) = +4 になります。' },
+        { id: 's4_q2', type: 'number', stepLabel: '2x² の関数の値', expr: 'y = 2x²', xVal: 3, answer: 18,
+          cause: C.POWER_SIGN,
+          prompt: 'y = 2x² について、x = 3 のときの y の値を求めなさい。',
+          hint: 'まず 3² を求めてから、2 倍します。',
+          common: [
+            { values: [36], cause: C.POWER_SIGN, msg: '2 × 3 を先に計算してから2乗していませんか？ 2乗がついているのは x だけです。' },
+            { values: [12], cause: C.POWER_SIGN, msg: '3² を 3 × 2 としていませんか？ 2乗は 3 × 3 です。' }
+          ],
+          reveal: '3² = 9 を先に計算してから 2 倍して、2 × 9 = 18 です。' },
+        { id: 's4_q3', type: 'number', stepLabel: '2x² の関数の値（負の x）', expr: 'y = 2x²', xVal: -2, answer: 8,
+          cause: C.POWER_SIGN,
+          prompt: 'y = 2x² について、x = -2 のときの y の値を求めなさい。',
+          hint: '2 × (-2)² と書いて、2乗から先に計算します。',
+          common: [
+            { values: [-8], cause: C.NEGATIVE_PAREN, msg: '(-2)² の符号を確認しましょう。マイナス × マイナスはプラスです。' },
+            { values: [16], cause: C.POWER_SIGN, msg: '2 × (-2) を先に計算してから2乗していませんか？ 2乗がついているのは x だけです。' }
+          ],
+          reveal: '(-2)² = 4 なので、2 × 4 = 8 になります。' },
+        { id: 's4_q4', type: 'number', stepLabel: 'マイナスのついた2乗（x = -1）', expr: 'y = -x²', xVal: -1, answer: -1,
+          cause: C.POWER_SIGN,
+          prompt: 'y = -x² について、x = -1 のときの y の値を求めなさい。',
+          hint: 'y = -(-1)² と書いてから、2乗を先に計算します。',
+          common: [
+            { values: [1], cause: C.POWER_SIGN, msg: '(-1)² は計算できていそうです。式の先頭にある「-」を忘れていませんか？' }
+          ],
+          reveal: '(-1)² = 1。式にもともとあるマイナスがつくので -1 になります。' }
+      ]
+    },
+    {
+      id: 'stage5', number: 5, title: '項が3つある式を攻略しよう', estMinutes: '約5分',
+      targetSummary: 'y = x²-3x-1, y = x²+2x-2, y = x²-3x+2 などを解く',
+      description: 'プリントの仕上げ問題レベル！項ごとに分けて落ち着いて計算すれば必ず解けます。',
+      questions: [
+        { id: 's5_q1', type: 'number', stepLabel: '項が3つの式（x = 0）', expr: 'y = x² - 3x - 1', xVal: 0, answer: -1,
+          cause: C.MULTI_TERM,
+          prompt: 'y = x² - 3x - 1 について、x = 0 のときの y の値を求めなさい。',
+          hint: '0² - 3 × 0 - 1 を計算します。0 をかけると 0 になります。',
+          common: [
+            { values: [-4], cause: C.MULTIPLICATION, msg: '3x を「3」として計算していませんか？ 3 × 0 です。' },
+            { values: [-31], cause: C.MULTIPLICATION, msg: '3x の x に 0 を入れるとき、「30」のように並べていませんか？ 3 × 0 です。' }
+          ],
+          reveal: '0 - 0 - 1 となるので、答えは -1 です。' },
+        { id: 's5_q2', type: 'number', stepLabel: '項が3つの式（負の数の代入）', expr: 'y = x² + 2x - 2', xVal: -3, answer: 1,
+          cause: C.MULTI_TERM,
+          prompt: 'y = x² + 2x - 2 について、x = -3 のときの y の値を求めなさい。',
+          hint: '(-3)² + 2 × (-3) - 2 と書いて、項ごとに値を出します。',
+          common: [
+            { values: [-17], cause: C.NEGATIVE_PAREN, msg: '(-3)² の符号を確認しましょう。マイナス × マイナスはプラスです。' },
+            { values: [13], cause: C.NEGATIVE_PAREN, msg: '2 × (-3) の符号を確認しましょう。' }
+          ],
+          reveal: '(-3)² = 9、2 × (-3) = -6 なので、9 - 6 - 2 = 1 になります。' },
+        { id: 's5_q3', type: 'number', stepLabel: '項が3つの式（x = 4）', expr: 'y = x² - 3x + 2', xVal: 4, answer: 6,
+          cause: C.MULTI_TERM,
+          prompt: 'y = x² - 3x + 2 について、x = 4 のときの y の値を求めなさい。',
+          hint: '4² - 3 × 4 + 2 と書いて、項ごとに値を出します。',
+          common: [
+            { values: [30], cause: C.MULTI_TERM, msg: '「- 3x」のマイナスが消えていませんか？ 項の前の符号ごと計算しましょう。' },
+            { values: [2], cause: C.MULTI_TERM, msg: '最後の「+ 2」の符号を確認しましょう。' },
+            { values: [-2], cause: C.POWER_SIGN, msg: '4² を 4 × 2 としていませんか？ 2乗は 4 × 4 です。' }
+          ],
+          reveal: '16 - 12 = 4、それに + 2 をすると 6 になります。' },
+        { id: 's5_q4', type: 'number', stepLabel: '項が3つの式（x = -3）', expr: 'y = x² - 3x + 2', xVal: -3, answer: 20,
+          cause: C.NEGATIVE_PAREN,
+          prompt: 'y = x² - 3x + 2 について、x = -3 のときの y の値を求めなさい。',
+          hint: '(-3)² - 3 × (-3) + 2 と書いて、項ごとに値を出します。',
+          common: [
+            { values: [2], cause: C.NEGATIVE_PAREN, msg: '- 3 × (-3) の符号を確認しましょう。マイナス × マイナスはプラスです。' },
+            { values: [-16], cause: C.NEGATIVE_PAREN, msg: '(-3)² の符号を確認しましょう。マイナス × マイナスはプラスです。' }
+          ],
+          reveal: '(-3)² = 9、-3 × (-3) = +9 なので、9 + 9 + 2 = 20 になります。' }
+      ]
+    }
+  ];
+
+  /* ===================== 3. 保存（この端末のブラウザ内だけ） ===================== */
+  const STORAGE_KEY = 'function_value_dojo_v1';
+
+  function createDefaultState(){
+    const causeCounts = {};
+    Object.keys(CAUSE_TYPES).forEach(k => { causeCounts[k] = 0; });
+    return { completedStages: [], clearedQuestionIds: [], causeCounts, mistakeLogs: [], studentName: '' };
+  }
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return createDefaultState();
+      const p = JSON.parse(raw), base = createDefaultState();
+      return {
+        completedStages: Array.isArray(p.completedStages) ? p.completedStages : [],
+        clearedQuestionIds: Array.isArray(p.clearedQuestionIds) ? p.clearedQuestionIds : [],
+        causeCounts: Object.assign({}, base.causeCounts, p.causeCounts || {}),
+        mistakeLogs: Array.isArray(p.mistakeLogs) ? p.mistakeLogs : [],
+        studentName: typeof p.studentName === 'string' ? p.studentName : ''
+      };
+    }catch(e){ return createDefaultState(); }
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); }catch(e){ /* 保存できなくても動作は続ける */ }
+  }
+  let appState = loadState();
+
+  /* プレイ中の状態
+     queue：出題順（{ qIndex, retry }）。まちがえた問題は最後に1回だけ「もう一度」として足す。 */
+  let session = null;
+
+  /* ===================== 4. 画面要素 ===================== */
+  const $ = id => document.getElementById(id);
+  const views = { stages: $('viewStages'), play: $('viewPlay'), complete: $('viewStageComplete'), report: $('viewReport') };
+  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+  // 画面に出す式は、ハイフン「-」を数学のマイナス「−」に
+  const disp = s => String(s).replace(/-/g, '−');
+
+  function switchView(name){
+    Object.keys(views).forEach(k => views[k].classList.toggle('hidden', k !== name));
+    updateHeaderStats();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateHeaderStats(){
+    const total = STAGES.length, done = appState.completedStages.length;
+    $('overallProgressBar').style.width = Math.round(done / total * 100) + '%';
+    $('overallProgressText').textContent = `${done} / ${total}`;
+    $('totalClearedCount').textContent = `${appState.clearedQuestionIds.length} 問`;
+    const mistakes = Object.values(appState.causeCounts).reduce((a, n) => a + n, 0);
+    $('mistakeBadge').textContent = mistakes;
+    $('mistakeBadge').classList.toggle('hidden', mistakes === 0);
+  }
+
+  /* ===================== 5. ステージ一覧 ===================== */
+  function renderStageGrid(){
+    const grid = $('stageGrid');
+    grid.innerHTML = STAGES.map(stage => {
+      const done = appState.completedStages.includes(stage.id);
+      const cleared = stage.questions.filter(q => appState.clearedQuestionIds.includes(q.id)).length;
+      return `<div class="card stage-card${done ? ' done' : ''}">
+        <div class="stack">
+          <div class="stage-meta">
+            <span><span class="tag">STEP ${stage.number}</span>　⏱ ${esc(stage.estMinutes)}</span>
+            ${done ? '<span class="pill-done">✓ クリア済</span>' : `<span>${cleared} / ${stage.questions.length}問 正解</span>`}
+          </div>
+          <h3>${esc(stage.title)}</h3>
+          <p>${esc(stage.description)}</p>
+          <div class="summary"><b>扱う内容：</b><span class="math">${esc(disp(stage.targetSummary))}</span></div>
+        </div>
+        <button type="button" class="btn ${done ? 'btn-ok' : 'btn-primary'}" data-stage-id="${stage.id}">
+          ${done ? 'もう一度チャレンジする' : 'このステップを始める'}
+        </button>
+      </div>`;
+    }).join('');
+    grid.querySelectorAll('button[data-stage-id]').forEach(btn =>
+      btn.addEventListener('click', () => startStage(btn.dataset.stageId)));
+  }
+
+  /* ===================== 6. 出題 ===================== */
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function startStage(stageId){
+    const stage = STAGES.find(s => s.id === stageId);
+    if(!stage) return;
+    session = {
+      stage,
+      queue: stage.questions.map((_, i) => ({ qIndex: i, retry: false })),
+      pos: 0,
+      firstTry: 0,          // 1回目で正解した数
+      retriesAdded: 0
+    };
+    switchView('play');
+    renderCurrentQuestion();
+  }
+
+  function current(){
+    if(!session) return {};
+    const item = session.queue[session.pos];
+    return { stage: session.stage, item, question: item ? session.stage.questions[item.qIndex] : null };
+  }
+
+  function renderCurrentQuestion(){
+    const { stage, item, question } = current();
+    if(!question) return;
+
+    // この問題1回分の状態
+    session.q = {
+      answered: false,
+      wrongCount: 0,
+      selected: null,
+      tried: [],                                   // まちがえた選択肢・値
+      options: question.type === 'choice' ? shuffle(question.options) : null   // 選択肢は毎回ならびかえる
+    };
+
+    $('playStageBadge').textContent = `STEP ${stage.number}`;
+    $('playStageTitle').textContent = stage.title;
+    $('playQuestionCounter').textContent = `問題 ${session.pos + 1} / ${session.queue.length}`;
+    $('playStepDots').innerHTML = session.queue.map((it, i) =>
+      `<span class="dot${i === session.pos ? ' cur' : (i < session.pos ? ' ok' : '')}"></span>`).join('');
+
+    $('hintBox').classList.add('hidden');
+    $('hintText').textContent = disp(question.hint);
+
+    $('questionTag').innerHTML = esc(question.stepLabel) + (item.retry ? '<span class="retry-tag">もう一度</span>' : '');
+    $('questionExpression').textContent = disp(question.expr);
+    const showX = question.showX !== false && question.xVal !== undefined;
+    $('questionXBox').classList.toggle('hidden', !showX);
+    if(showX) $('questionXValue').textContent = disp(`x = ${question.xVal}`);
+
+    hideFeedback();
+    $('btnCheckAnswer').classList.remove('hidden');
+    $('btnNextQuestion').classList.add('hidden');
+    $('btnClearInput').disabled = false;
+
+    const area = $('interactionArea');
+    area.innerHTML = `<p class="prompt">${esc(disp(question.prompt))}</p>`;
+    if(question.type === 'choice') renderChoices(); else renderNumberInput();
+  }
+
+  function renderChoices(){
+    const q = session.q;
+    const list = document.createElement('div');
+    list.className = 'choices';
+    q.options.forEach((opt, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice math';
+      b.dataset.idx = idx;
+      b.innerHTML = `<span>${esc(disp(opt.label))}</span><span class="mark"></span>`;
+      b.addEventListener('click', () => {
+        if(q.answered || q.tried.includes(idx)) return;
+        q.selected = idx;
+        paintChoices();
+        hideFeedback();
+      });
+      list.appendChild(b);
+    });
+    $('interactionArea').appendChild(list);
+  }
+
+  function paintChoices(){
+    const q = session.q;
+    document.querySelectorAll('.choice').forEach(b => {
+      const idx = +b.dataset.idx;
+      const wrong = q.tried.includes(idx);
+      const correct = q.answered && q.options[idx].correct;
+      b.classList.toggle('wrong', wrong);
+      b.classList.toggle('correct', correct);
+      b.classList.toggle('selected', !wrong && !correct && idx === q.selected);
+      b.querySelector('.mark').textContent = wrong ? '✗' : '';
+      b.disabled = wrong;
+    });
+  }
+
+  function renderNumberInput(){
+    const wrap = document.createElement('div');
+    wrap.className = 'stack';
+    wrap.innerHTML = `
+      <div class="num-row">
+        <label class="eq math" for="numAnswerInput">y =</label>
+        <input id="numAnswerInput" class="num-input math" type="text" inputmode="numeric" autocomplete="off" placeholder="例：-5 や 18">
+      </div>
+      <div class="quick">すばやく入力：<button type="button" class="btn" id="btnInsertMinus">−（マイナス）</button></div>`;
+    $('interactionArea').appendChild(wrap);
+
+    const input = $('numAnswerInput');
+    $('btnInsertMinus').addEventListener('click', () => {
+      if(session.q.answered) return;
+      const v = input.value.replace(/^[\s]+/, '');
+      input.value = /^[-－−ー―]/.test(v) ? v.slice(1) : '-' + v;
+      input.focus();
+    });
+    input.addEventListener('input', () => { if(!session.q.answered) hideFeedback(); });
+    input.addEventListener('keydown', e => {
+      if(e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      if(session.q.answered) goToNextQuestion(); else checkCurrentAnswer();
+    });
+    setTimeout(() => input.focus(), 50);
+  }
+
+  /* 全角数字・いろいろなマイナス記号を半角にそろえて整数にする */
+  function parseNormalizedNumber(raw){
+    if(typeof raw !== 'string') return NaN;
+    const t = raw.trim()
+      .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xfee0))
+      .replace(/[－−ー―‐]/g, '-')
+      .replace(/[＋]/g, '+')
+      .replace(/\s+/g, '');
+    if(!/^[+-]?\d+$/.test(t)) return NaN;
+    return Number(t);
+  }
+
+  /* ===================== 7. 判定 ===================== */
+  function checkCurrentAnswer(){
+    const { stage, item, question } = current();
+    const q = session && session.q;
+    if(!question || q.answered) return;
+
+    if(question.type === 'choice'){
+      if(q.selected === null){ showFeedback('warn', '選択肢を1つ選んでから「これでたしかめる」を押してください。'); return; }
+      const opt = q.options[q.selected];
+      if(opt.correct){ onCorrect(); return; }
+
+      // 選択肢のまちがい：その選択肢は消して、理由だけ見せる（正しい答えは見せない）
+      q.wrongCount++;
+      q.tried.push(q.selected);
+      q.selected = null;
+      // 記録するのは、この問題で最初にまちがえた1回だけ（残りを順に押していく分は数えない）
+      if(q.wrongCount === 1) recordMistake(stage, question, opt.label, opt.cause || question.cause);
+      paintChoices();
+      const cause = opt.cause || question.cause;
+      showFeedback('error',
+        `<b>もういちど考えてみよう！（${esc(cause.shortLabel)}）</b><p>${esc(disp(opt.reason || cause.advice))}</p>`);
+      return;
+    }
+
+    // 数値入力
+    const input = $('numAnswerInput');
+    const val = parseNormalizedNumber(input ? input.value : '');
+    if(Number.isNaN(val)){ showFeedback('warn', '整数（例：7 や -4）を入力してから「これでたしかめる」を押してください。'); return; }
+    if(val === question.answer){ onCorrect(); return; }
+
+    q.wrongCount++;
+    const hit = (question.common || []).find(c => c.values.includes(val));
+    const cause = hit ? hit.cause : question.cause;
+    // 同じ値を何度も入れた分は数えない。答えの説明が出たあと（3回目以降）も数えない
+    if(!q.tried.includes(val) && q.wrongCount <= 2) recordMistake(stage, question, `y = ${val}`, cause);
+    q.tried.push(val);
+
+    // 1回目：どこを見直すかだけ。2回目から：答えまでの説明を出す
+    let html = `<b>もういちど考えてみよう！（${esc(cause.shortLabel)}）</b><p>${esc(disp(hit ? hit.msg : cause.advice))}</p>`;
+    if(q.wrongCount >= 2){
+      html += `<p class="answer-note"><b>考え方：</b>${esc(disp(question.reveal))}<br>説明を読んだら、自分で入力して確かめましょう。</p>`;
+    }
+    showFeedback('error', html);
+    input.select();
+  }
+
+  function onCorrect(){
+    const { item, question } = current();
+    const q = session.q;
+    q.answered = true;
+    if(!appState.clearedQuestionIds.includes(question.id)) appState.clearedQuestionIds.push(question.id);
+    saveState();
+    updateHeaderStats();
+
+    let msg = '<b>せいかい！</b>';
+    if(q.wrongCount === 0){
+      if(!item.retry) session.firstTry++;
+      msg += '<p>よくできました。次の問題に進みましょう！</p>';
+    }else if(!item.retry){
+      // まちがえた問題は、ステージの最後にもう一度出す（選択肢は並びかえる）
+      session.queue.push({ qIndex: item.qIndex, retry: true });
+      session.retriesAdded++;
+      msg += '<p>この問題は、ステージの最後にもう一度出てきます。</p>';
+    }else{
+      msg += '<p>次の問題に進みましょう！</p>';
+    }
+    if(question.type === 'choice') paintChoices();
+    showFeedback('success', msg);
+    $('btnCheckAnswer').classList.add('hidden');
+    $('btnClearInput').disabled = true;
+    const next = $('btnNextQuestion');
+    next.textContent = session.pos + 1 < session.queue.length ? '次の問題へ →' : 'ステージ完了 →';
+    next.classList.remove('hidden');
+    next.focus();
+  }
+
+  function recordMistake(stage, question, attempted, cause){
+    appState.causeCounts[cause.id] = (appState.causeCounts[cause.id] || 0) + 1;
+    const now = new Date();
+    const time = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    appState.mistakeLogs.unshift({
+      time,
+      stageTitle: `STEP ${stage.number}：${stage.title}`,
+      expr: question.expr,
+      xVal: question.showX === false ? null : question.xVal,
+      attemptedText: attempted,
+      causeId: cause.id,
+      causeLabel: cause.label
+    });
+    if(appState.mistakeLogs.length > 50) appState.mistakeLogs = appState.mistakeLogs.slice(0, 50);
+    saveState();
+    updateHeaderStats();
+  }
+
+  function showFeedback(type, html){
+    const f = $('feedbackArea');
+    f.className = 'feedback ' + type;
+    f.innerHTML = html;
+  }
+  function hideFeedback(){
+    const f = $('feedbackArea');
+    f.className = 'feedback hidden';
+    f.innerHTML = '';
+  }
+
+  function clearCurrentInput(){
+    const { question } = current();
+    if(!question || session.q.answered) return;
+    hideFeedback();
+    if(question.type === 'choice'){
+      session.q.selected = null;
+      paintChoices();
+    }else{
+      const input = $('numAnswerInput');
+      if(input){ input.value = ''; input.focus(); }
+    }
+  }
+
+  function goToNextQuestion(){
+    if(!session) return;
+    if(session.pos + 1 < session.queue.length){
+      session.pos++;
+      renderCurrentQuestion();
+    }else{
+      finishStage();
+    }
+  }
+
+  function finishStage(){
+    const stage = session.stage;
+    if(!appState.completedStages.includes(stage.id)) appState.completedStages.push(stage.id);
+    saveState();
+    $('completeTitle').textContent = `STEP ${stage.number} クリア！`;
+    $('completeSubtitle').textContent = `「${stage.title}」を最後までやりきりました。スキマ時間の積み重ねが力になります！`;
+    const n = stage.questions.length;
+    $('completeStats').innerHTML = `
+      <div class="stat"><small>1回目で正解</small><strong class="math">${session.firstTry} / ${n} 問</strong></div>
+      <div class="stat"><small>クリアしたステージ</small><strong class="math" style="color:var(--ok)">${appState.completedStages.length} / ${STAGES.length}</strong></div>`;
+    session = null;
+    switchView('complete');
+  }
+
+  /* ===================== 8. レポート ===================== */
+  function renderReport(){
+    hideCopyMessages();
+    $('studentName').value = appState.studentName;
+    const total = Object.values(appState.causeCounts).reduce((a, n) => a + n, 0);
+    $('causeBreakdownGrid').innerHTML = Object.values(CAUSE_TYPES).map(c => {
+      const n = appState.causeCounts[c.id] || 0;
+      const pct = total > 0 ? Math.round(n / total * 100) : 0;
+      return `<div class="cause">
+        <div class="top"><span>${esc(c.label)}</span><span class="n${n > 0 ? ' has' : ''}">${n} 回</span></div>
+        <p>${esc(disp(c.description))}</p>
+        <div class="bar"><span style="width:${pct}%"></span></div>
+      </div>`;
+    }).join('');
+
+    const list = $('mistakeLogList');
+    if(appState.mistakeLogs.length === 0){
+      list.innerHTML = '<div class="empty">まだつまずき記録はありません。このまま順調に進められています！</div>';
+      return;
+    }
+    list.innerHTML = appState.mistakeLogs.slice(0, 15).map(log => `
+      <div class="log">
+        <div class="meta">
+          <span class="time">${esc(log.time)}</span>
+          <b>${esc(log.stageTitle)}</b>
+          <span class="cl">${esc(log.causeLabel)}</span>
+        </div>
+        <div class="math">式：<b>${esc(disp(log.expr))}</b>${log.xVal == null ? '' : `（x = ${esc(disp(log.xVal))}）`}
+          ／ 選んだ・入力した答え：<span class="tried">${esc(disp(log.attemptedText))}</span></div>
+      </div>`).join('');
+  }
+
+  function buildPlainTextReport(){
+    const lines = [
+      '【代入・関数の値 つまずきレポート】',
+      `名前：${appState.studentName || '（未入力）'}`,
+      `クリアしたステージ：${appState.completedStages.length} / ${STAGES.length}（正解した問題：${appState.clearedQuestionIds.length}問）`,
+      '',
+      '■ つまずき原因の集計'
+    ];
+    Object.values(CAUSE_TYPES).forEach(c => lines.push(`・${c.label}：${appState.causeCounts[c.id] || 0}回`));
+    if(appState.mistakeLogs.length > 0){
+      lines.push('', '■ 最近のつまずき（10件まで）');
+      appState.mistakeLogs.slice(0, 10).forEach(log => {
+        const x = log.xVal == null ? '' : ` (x=${log.xVal})`;
+        lines.push(`・[${log.time}] ${log.stageTitle} | ${log.expr}${x} → ${log.attemptedText} [${log.causeLabel}]`);
+      });
+    }
+    return lines.join('\n');
+  }
+
+  function hideCopyMessages(){
+    $('copyBanner').className = 'banner hidden';
+    $('copyFallback').classList.add('hidden');
+  }
+  function showCopyBanner(ok, text){
+    const b = $('copyBanner');
+    b.className = 'banner ' + (ok ? 'ok' : 'ng');
+    b.textContent = text;
+  }
+
+  function legacyCopy(text){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  async function copyReport(){
+    hideCopyMessages();
+    appState.studentName = $('studentName').value.trim();
+    saveState();
+    if(!appState.studentName){
+      showCopyBanner(false, '先に「名前」を入れてください。');
+      $('studentName').focus();
+      return;
+    }
+    const text = buildPlainTextReport();
+    let ok = false;
+    try{
+      if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); ok = true; }
+    }catch(e){ ok = false; }
+    if(!ok) ok = legacyCopy(text);
+
+    if(ok){
+      showCopyBanner(true, 'レポートをコピーしました。先生に提出するところ（Teams・Classroom など）に貼り付けてください。');
+    }else{
+      // コピーできない端末では、下の欄から手で選んでコピーしてもらう
+      showCopyBanner(false, '自動でコピーできませんでした。下の欄を長押し（または全選択）してコピーしてください。');
+      const fb = $('copyFallback');
+      fb.value = text;
+      fb.classList.remove('hidden');
+      fb.focus();
+      fb.select();
+    }
+  }
+
+  /* ===================== 9. ボタン ===================== */
+  $('btnNavStages').addEventListener('click', () => { renderStageGrid(); switchView('stages'); });
+  $('btnNavReport').addEventListener('click', () => { renderReport(); switchView('report'); });
+  $('btnToggleHint').addEventListener('click', () => $('hintBox').classList.toggle('hidden'));
+  $('btnCheckAnswer').addEventListener('click', checkCurrentAnswer);
+  $('btnClearInput').addEventListener('click', clearCurrentInput);
+  $('btnNextQuestion').addEventListener('click', goToNextQuestion);
+  $('btnCompleteToStages').addEventListener('click', () => { renderStageGrid(); switchView('stages'); });
+  $('btnCompleteToReport').addEventListener('click', () => { renderReport(); switchView('report'); });
+  $('btnCopyReport').addEventListener('click', copyReport);
+  $('studentName').addEventListener('change', () => { appState.studentName = $('studentName').value.trim(); saveState(); });
+
+  // リセットは2回押しで確定（確認ダイアログを使わない）
+  let armed = false, armTimer = null;
+  const resetBtn = $('btnResetData');
+  const RESET_LABEL = '学習記録・つまずき履歴をリセットする';
+  function disarm(){ armed = false; resetBtn.textContent = RESET_LABEL; resetBtn.classList.remove('armed'); }
+  resetBtn.addEventListener('click', () => {
+    clearTimeout(armTimer);
+    if(!armed){
+      armed = true;
+      resetBtn.textContent = '本当にリセットする場合は、もう一度押してください';
+      resetBtn.classList.add('armed');
+      armTimer = setTimeout(disarm, 4000);
+      return;
+    }
+    disarm();
+    const name = appState.studentName;   // 名前は残す
+    appState = createDefaultState();
+    appState.studentName = name;
+    saveState();
+    updateHeaderStats();
+    renderStageGrid();
+  });
+
+  updateHeaderStats();
+  renderStageGrid();
+})();
+</script>
+</body>
+</html>
