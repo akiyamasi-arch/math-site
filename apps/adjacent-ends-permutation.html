@@ -49,6 +49,12 @@
   .pbtn{border:1.5px solid var(--line);background:#fff;padding:6px 14px;border-radius:var(--radius-md);font-size:15px;cursor:pointer;font-family:inherit;text-align:left;line-height:1.5;}
   .pbtn:hover{border-color:var(--orange-800);}
   .pbtn.on{border-color:var(--orange-800);background:var(--orange-50);font-weight:700;}
+  .custom{margin-top:var(--sp-2);padding-top:12px;border-top:1px dashed var(--line);}
+  .custom h2{font-size:15px;margin:0 0 6px;}
+  .custom .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;}
+  .custom label{display:block;font-size:12px;font-weight:700;color:var(--sub);}
+  .custom select{font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:var(--radius-md);font-family:inherit;background:#fff;min-height:40px;}
+  .custom .pbtn{min-height:40px;}
   .question{margin-top:var(--sp-2);padding:10px 14px;background:#f8fafc;border-left:4px solid var(--orange-700);border-radius:var(--radius-sm);font-size:16px;}
   .question b{color:var(--orange-800);}
 
@@ -97,6 +103,27 @@
   .step-body{font-size:15px;line-height:1.75;}
   .mono{font-family:Consolas,"Noto Sans JP",monospace;background:#f1f5f9;padding:1px 6px;border-radius:5px;white-space:nowrap;}
 
+  .modes{display:flex;gap:8px;margin-top:var(--sp-2);}
+  .mbtn{flex:1;border:2px solid var(--orange-800);background:#fff;color:var(--orange-800);padding:10px;border-radius:var(--radius-md);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .mbtn.on{background:var(--orange-800);color:#fff;}
+  .tok.sel{box-shadow:0 0 0 4px var(--focus),0 4px 10px rgba(15,23,42,.3);}
+  .slot.click{cursor:pointer;}
+  .slot.click:hover{background:#FFF8E6;}
+  .tasks{list-style:none;margin:0 0 12px;padding:0;}
+  .tasks li{padding:4px 0 4px 28px;position:relative;font-size:15px;color:var(--sub);}
+  .tasks li::before{content:'○';position:absolute;left:4px;color:#cbd5e1;font-weight:700;}
+  .tasks li.cur{color:var(--ink);font-weight:700;}
+  .tasks li.cur::before{content:'▶';color:var(--orange-800);}
+  .tasks li.done::before{content:'✔';color:#15803D;}
+  .quiz{border-top:1px dashed var(--line);padding-top:12px;}
+  .quiz .q{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;font-size:15px;}
+  .quiz .q .lab{flex:1 1 100%;font-weight:700;}
+  .quiz input{width:96px;font-size:17px;padding:6px 8px;border:1px solid var(--line-strong);border-radius:var(--radius-md);text-align:center;font-family:inherit;}
+  .quiz input:disabled{background:#f1f5f9;}
+  .quiz .mark{font-weight:700;font-size:14px;}
+  .quiz .mark.ok{color:#15803D;}
+  .quiz .mark.ng{color:#B91C1C;}
+  .quiz .result{margin-top:8px;font-weight:700;}
   .answer{margin-top:var(--sp-2);padding:14px 16px;border:1.5px solid var(--orange-800);border-radius:var(--radius-md);background:linear-gradient(135deg,#fff3ea,#fff);}
   .answer .label{font-size:12px;font-weight:700;color:var(--orange-800);}
   .answer .value{font-size:22px;font-weight:800;}
@@ -141,7 +168,22 @@
         </div>
       </div>
     </div>
+    <div class="custom">
+      <h2>自分で問題を作る<span class="tag" style="display:inline-block;font-size:12px;background:var(--orange-50);color:var(--orange-900);border-radius:999px;padding:0 10px;margin-left:6px;">数を変えて試す</span></h2>
+      <div class="row">
+        <div><label for="cKind">条件</label><select id="cKind"><option value="adj">隣り合う</option><option value="ends">両端にくる</option></select></div>
+        <div><label for="cThing">並べるもの</label><select id="cThing"><option value="card">カード</option><option value="person">人</option></select></div>
+        <div><label for="cN">全部の数</label><select id="cN"></select></div>
+        <div><label for="cK" id="cKLabel">条件のあるもの</label><select id="cK"></select></div>
+        <button class="pbtn" data-p="custom" id="cGo">この問題で考える</button>
+      </div>
+    </div>
     <div class="question" id="question"></div>
+  </div>
+
+  <div class="modes">
+    <button class="mbtn" data-m="practice">✋ 自分で並べる</button>
+    <button class="mbtn" data-m="explain">📖 解説を見る</button>
   </div>
 
   <div class="main-grid">
@@ -154,7 +196,12 @@
       <div class="area" id="area"></div>
     </div>
 
-    <div>
+    <div class="card" id="practiceSide">
+      <p class="section-title">やること</p>
+      <ul class="tasks" id="pTasks"></ul>
+      <div class="quiz" id="pQuiz"></div>
+    </div>
+    <div id="explainSide">
       <div class="card">
         <p class="section-title">考え方のステップ</p>
         <div class="stepper">
@@ -183,25 +230,57 @@
   const P_HTML = (n, r) => `<sub>${n}</sub>P<sub>${r}</sub>`;
 
   // ---- 問題 ----
-  const cards = ['A','B','C','D','E','F'].map(l => ({ html: l, txt: l }));
-  const circ = ['①','②','③','④','⑤'];
-  const people = [0,1].map(i => ({ html: `<small>1年</small>${circ[i]}`, txt: '1年' + circ[i] }))
-          .concat([0,1,2,3,4].map(i => ({ html: `<small>2年</small>${circ[i]}`, txt: '2年' + circ[i] })));
+  const LETTERS = ['A','B','C','D','E','F','G'];
+  const circ = ['①','②','③','④','⑤','⑥','⑦'];
+  const cardList = N => LETTERS.slice(0, N).map(l => ({ html: l, txt: l }));
+  const peopleList = (n1, n2) => Array.from({ length: n1 }, (_, i) => ({ html: `<small>1年</small>${circ[i]}`, txt: '1年' + circ[i] }))
+          .concat(Array.from({ length: n2 }, (_, i) => ({ html: `<small>2年</small>${circ[i]}`, txt: '2年' + circ[i] })));
+  const cards = cardList(6), people = peopleList(2, 5);
+  const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+  const jp = arr => arr.join('、');
+  // はなれた並びから始める（条件のあるものを1つおきに入れる）
+  const scatter = (others, sp) => { const r = []; const o = others.slice(), q = sp.slice(); while(o.length || q.length){ if(o.length) r.push(o.shift()); if(q.length) r.push(q.shift()); } return r; };
 
   const PROBS = {
     a1: { no: '問題1', kind: 'adj', items: cards, special: [0,1], start: [2,0,4,1,5,3], thing: '枚',
           q: 'A、B、C、D、E、F の6枚のカードを1列に並べるとき、<b>A、Bが隣り合う</b>並べ方は何通りあるか。',
           sName: 'AとB', oName: 'C、D、E、F', inEx: 'AB と BA' },
-    b1: { no: '問題2', kind: 'adj', items: people, special: [0,1], start: [2,0,3,4,1,5,6], thing: '人',
+    b1: { no: '問題2', kind: 'adj', people: true, items: people, special: [0,1], start: [2,0,3,4,1,5,6], thing: '人',
           q: '1年生2人と2年生5人が1列に並ぶとき、<b>1年生が隣り合う</b>並び方は何通りあるか。',
           sName: '1年生2人', oName: '2年生5人', inEx: '1年①1年② と 1年②1年①' },
     a2: { no: '問題3', kind: 'ends', items: cards, special: [0,1], thing: '枚',
           q: 'A、B、C、D、E、F の6枚のカードを1列に並べるとき、<b>A、Bが両端にくる</b>並べ方は何通りあるか。',
           sName: 'AとB', restName: 'C、D、E、F の4枚' },
-    b2: { no: '問題4', kind: 'ends', items: people, special: [2,3,4,5,6], thing: '人',
+    b2: { no: '問題4', kind: 'ends', people: true, items: people, special: [2,3,4,5,6], thing: '人',
           q: '1年生2人と2年生5人が1列に並ぶとき、<b>2年生が両端にくる</b>並び方は何通りあるか。',
           sName: '2年生（5人）', restName: '1年生2人と、両端に立たなかった2年生3人の5人' }
   };
+
+  // ---- 自分で作る問題 ----
+  function makeCustom(kind, thing, N, K){
+    const sp = range(0, K), ot = range(K, N);
+    const all = K === 2 ? '' : 'すべて';
+    let items, q, sName, oName, restName, unit, verb;
+    if(thing === 'card'){
+      items = cardList(N); unit = '枚'; verb = '並べ方';
+      const spL = sp.map(i => LETTERS[i]), otL = ot.map(i => LETTERS[i]);
+      sName = spL.join(K === 2 ? 'と' : '、'); oName = jp(otL);
+      const head = `${jp(LETTERS.slice(0, N))} の${N}枚のカードを1列に並べるとき、`;
+      q = kind === 'adj' ? head + `<b>${jp(spL)}が${all}隣り合う</b>並べ方は何通りあるか。`
+        : head + (K === 2 ? `<b>${jp(spL)}が両端にくる</b>` : `<b>両端が ${jp(spL)} のどれかになる</b>`) + '並べ方は何通りあるか。';
+      restName = `残りの${N - 2}枚`;
+    } else {
+      items = peopleList(K, N - K); unit = '人'; verb = '並び方';
+      sName = `1年生${K}人`; oName = `2年生${N - K}人`;
+      const head = `1年生${K}人と2年生${N - K}人が1列に並ぶとき、`;
+      q = kind === 'adj' ? head + `<b>1年生${K === 2 ? '' : '全員'}が隣り合う</b>並び方は何通りあるか。`
+        : head + `<b>両端が1年生になる</b>並び方は何通りあるか。`;
+      restName = `残りの${N - 2}人`;
+    }
+    const inEx = K === 2 ? `${items[0].txt}${items[1].txt} と ${items[1].txt}${items[0].txt}` : `${items.slice(0, K).map(t => t.txt).join('')} など`;
+    return { no: '自分で作った問題', kind, people: thing !== 'card', items, special: sp, start: scatter(ot, sp), thing: unit,
+             q, sName, oName, inEx, restName };
+  }
 
   let key = 'a1', pr = PROBS.a1, level = 0;
   // 隣り合う：かたまり（'B'）と1つずつのものの並び順、かたまりの中の順番
@@ -209,6 +288,8 @@
   // 両端：各場所に置いたもの（items の番号）と、置いたときの候補の数
   let placed = [], placedCnt = [];
   let toks = [], frameEl = null, hintWarn = '';
+  // 自分で並べるモード
+  let mode = 'practice', pb = [], pRow = [], pSel = null, pDone = false;
 
   const MAX = 4;
   const LABELS = {
@@ -233,7 +314,7 @@
 
   // ---- 問題を読み込む ----
   function load(p){
-    key = p; pr = PROBS[p]; level = 0; hintWarn = '';
+    key = p; pr = p === 'custom' ? customProb() : PROBS[p]; level = 0; hintWarn = '';
     document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('on', b.dataset.p === p));
     $('question').innerHTML = `<span style="font-weight:700;color:var(--sub);font-size:13px">${pr.no}</span>　` + pr.q;
     $('stageTitle').textContent = pr.kind === 'adj' ? 'まとめるイメージ' : '置くイメージ';
@@ -253,7 +334,11 @@
       st.appendChild(frameEl);
     }
     toks.forEach(t => st.appendChild(t));
-    goTo(0);
+    $('stageTitle').textContent = mode === 'practice' ? '自分で並べてみよう' : (pr.kind === 'adj' ? 'まとめるイメージ' : '置くイメージ');
+    $('practiceSide').style.display = mode === 'practice' ? '' : 'none';
+    $('explainSide').style.display = mode === 'practice' ? 'none' : '';
+    if(mode === 'practice'){ resetPractice(); refresh(); }
+    else goTo(0);
   }
 
   function resetArrangement(){
@@ -288,6 +373,7 @@
   }
 
   function onTap(i){
+    if(mode === 'practice') return pTap(i);
     if(pr.kind !== 'ends') return;
     const s = nextSlot();
     if(level === 0){ hintWarn = 'まず「次へ」を押して、どこから決めるか考えよう。'; return refresh(); }
@@ -310,9 +396,9 @@
     const st = $('stage'); const W = st.clientWidth || 600; const N = n();
     st.querySelectorAll('.slot,.cnt,.unitno,.zone-label').forEach(e => e.remove());
     const gap = W < 420 ? 6 : 10, pad = 5;
-    const cw = Math.max(34, Math.min(66, Math.floor((W - 8 - gap * N - pad * 2 * 2) / N)));
+    const cw = Math.max(30, Math.min(66, Math.floor((W - 8 - gap * N - pad * 2 * 2) / N)));
     const ch = Math.round(cw * 1.2);
-    const fs = Math.round(cw * (pr.items === people ? 0.42 : 0.5));
+    const fs = Math.round(cw * (pr.people ? 0.42 : 0.5));
     toks.forEach(t => { t.style.width = cw + 'px'; t.style.height = ch + 'px'; t.style.fontSize = fs + 'px'; t.classList.remove('can','off'); });
     const topY = pr.kind === 'adj' ? 56 : 40;                     // 上に数字の丸を置く余白
     const add = (cls, css, html) => { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, css); if(html != null) d.innerHTML = html; st.insertBefore(d, st.firstChild); return d; };
@@ -423,33 +509,40 @@
   function areaSVG(num){
     const s = [];
     if(pr.kind === 'adj'){
-      const cells = num.a, cols = cells <= 120 ? 20 : 40, rows = Math.ceil(cells / cols);
-      const c = cols === 20 ? 26 : 13, g = cols === 20 ? 3 : 2, W = cols * (c + g), H = rows * (c + g);
+      const cells = num.a, cols = cells <= 12 ? cells : cells <= 24 ? 12 : cells <= 120 ? 20 : 40, rows = Math.ceil(cells / cols);
+      const c = cols <= 12 ? 40 : cols === 20 ? 26 : 13, g = cols === 40 ? 2 : 3, W = cols * (c + g), H = rows * (c + g);
+      const COLS = ['#FF8D44', '#1D4ED8', '#15803D', '#9333EA', '#E11D48', '#0891B2'];
+      const sl = num.b, sw = c / sl;
       for(let i = 0; i < cells; i++){
         const x = (i % cols) * (c + g), y = Math.floor(i / cols) * (c + g);
-        s.push(`<rect x="${x}" y="${y}" width="${c / 2}" height="${c}" fill="#FF8D44"/><rect x="${x + c / 2}" y="${y}" width="${c / 2}" height="${c}" fill="#1D4ED8" opacity=".75"/>`);
+        for(let j = 0; j < sl; j++) s.push(`<rect x="${x + j * sw}" y="${y}" width="${sw}" height="${c}" fill="${sl <= 6 ? COLS[j] : (j % 2 ? '#1D4ED8' : '#FF8D44')}" opacity="${j % 2 ? .75 : 1}"/>`);
       }
-      const a = pr.items[pr.special[0]].txt, b = pr.items[pr.special[1]].txt;
-      return `<p class="section-title">積の法則のイメージ</p><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>
-        <p class="cap">1マス＝外の並べ方1通り（全部で ${num.a} マス）。どのマスも
-        <span class="legend"><i style="background:#FF8D44"></i>${a}${b}</span><span class="legend"><i style="background:#1D4ED8;opacity:.75"></i>${b}${a}</span>
-        の2つに分かれる → ${num.a}×${num.b} ＝ ${num.total} 通り</p>`;
+      // 中身の並べ方の凡例（6通りまで）
+      let legend = '';
+      if(sl <= 6){
+        const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map(r => [x].concat(r)));
+        legend = perms(pr.special.map(i => pr.items[i].txt)).map((p, j) =>
+          `<span class="legend"><i style="background:${COLS[j]};opacity:${j % 2 ? .75 : 1}"></i>${p.join('')}</span>`).join('');
+      }
+      return `<p class="section-title">積の法則のイメージ</p><svg viewBox="0 0 ${W} ${H}" style="max-width:${W * 1.3}px" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>
+        <p class="cap">1マス＝外の並べ方1通り（全部で ${num.a} マス）。どのマスも、中身の並べ方 ${legend ? legend : ''}
+        の ${num.b} 通りに分かれる → ${num.a}×${num.b} ＝ ${num.total} 通り</p>`;
     }
     // 両端：1行＝両端の決め方1通り、その行に真ん中の並べ方のマス
     const pairs = [];
     pr.special.forEach(l => pr.special.forEach(r => { if(l !== r) pairs.push([l, r]); }));
-    const labW = 150, barW = 480, rh = pairs.length > 4 ? 18 : 30, g = pairs.length > 4 ? 4 : 8;
+    const labW = 150, barW = 480, rh = pairs.length > 20 ? 13 : pairs.length > 4 ? 18 : 30, g = pairs.length > 4 ? 4 : 8;
     const W = labW + barW, H = pairs.length * (rh + g);
     const cw = barW / num.mw;
-    const short = i => pairs.length > 4 ? pr.items[i].txt.replace('2年', '') : pr.items[i].txt;   // 行が多いときは番号だけ
+    const short = i => pairs.length > 4 ? pr.items[i].txt.replace(/^[12]年/, '') : pr.items[i].txt;   // 行が多いときは番号だけ
     pairs.forEach((pq, r) => {
       const y = r * (rh + g);
-      s.push(`<text x="${labW - 10}" y="${y + rh * 0.72}" text-anchor="end" font-size="${rh > 20 ? 16 : 15}" font-weight="700" fill="#AC3E00">${short(pq[0])} … ${short(pq[1])}</text>`);
+      s.push(`<text x="${labW - 10}" y="${y + rh * 0.72}" text-anchor="end" font-size="${rh > 20 ? 16 : rh > 14 ? 15 : 12}" font-weight="700" fill="#AC3E00">${short(pq[0])} … ${short(pq[1])}</text>`);
       s.push(`<rect x="${labW}" y="${y}" width="${barW}" height="${rh}" fill="#E0EAFF" stroke="#1D4ED8" stroke-width="1"/>`);
       for(let j = 1; j < num.mw; j++) s.push(`<line x1="${labW + j * cw}" y1="${y}" x2="${labW + j * cw}" y2="${y + rh}" stroke="#1D4ED8" stroke-width="${cw < 6 ? 0.4 : 1}"/>`);
     });
     return `<p class="section-title">積の法則のイメージ</p><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>
-      <p class="cap">1行＝両端の決め方1通り（${num.ew} 行${pairs.length > 4 ? '。①…② は「左端に2年①、右端に2年②」' : ''}）。どの行にも、真ん中の並べ方が ${num.mw} マスずつある → ${num.ew}×${num.mw} ＝ ${num.total} 通り</p>`;
+      <p class="cap">1行＝両端の決め方1通り（${num.ew} 行${pairs.length > 4 ? (pr.people ? `。①…② は「左端に${pr.items[pr.special[0]].txt.slice(0, 2)}①、右端に${pr.items[pr.special[0]].txt.slice(0, 2)}②」` : '') : ''}）。どの行にも、真ん中の並べ方が ${num.mw} マスずつある → ${num.ew}×${num.mw} ＝ ${num.total} 通り</p>`;
   }
 
   // ---- ステップ ----
@@ -481,7 +574,210 @@
     else { ans.classList.add('pending'); $('answerValue').textContent = 'ステップを最後まで進めると表示されます'; }
   }
 
-  function refresh(){ layout(); renderSide(); renderSteps(); }
+  // ======== 自分で並べるモード ========
+  const tw = () => pr.thing === '枚' ? 'カード' : '人';
+  const shake = i => { toks[i].classList.remove('shake'); void toks[i].offsetWidth; toks[i].classList.add('shake'); };
+  const baseUnits = () => { const firstSp = pr.start.findIndex(isSp); const u = pr.start.filter(i => !isSp(i)); u.splice(firstSp, 0, 'B'); return u; };
+  function pPhase(){
+    if(pr.kind === 'adj') return pb.length < k() ? 'bundle' : pRow.length < n() - k() + 1 ? 'arrange' : 'quiz';
+    return placed.some(x => x === null) ? 'place' : 'quiz';
+  }
+  function resetPractice(){
+    pb = []; pRow = []; pSel = null; pDone = false; hintWarn = '';
+    placed = new Array(n()).fill(null); placedCnt = new Array(n()).fill(null);
+    inner = pr.special.slice();
+    pBuildQuiz();
+  }
+  function pTap(i){
+    hintWarn = '';
+    const ph = pPhase();
+    if(pr.kind === 'adj'){
+      if(ph === 'bundle'){
+        if(pb.indexOf(i) >= 0) return;
+        if(!isSp(i)){ hintWarn = `${pr.items[i].txt} はまとめなくてよい。隣り合わせたいのは ${pr.sName} だけ。`; shake(i); return refresh(); }
+        pb.push(i); if(pb.length === k()) inner = pb.slice();
+        return refresh();
+      }
+      if(ph === 'arrange'){
+        const u = isSp(i) ? 'B' : i;
+        if(pRow.indexOf(u) >= 0) return;
+        pRow.push(u); return refresh();
+      }
+      return;
+    }
+    // 両端
+    if(ph !== 'place' || placed.indexOf(i) >= 0) return;
+    const endsOpen = placed[0] === null || placed[n() - 1] === null;
+    if(endsOpen && !isSp(i)){
+      hintWarn = `まだ両端が決まっていない。<b>条件のある両端から先に</b>決めよう。両端に置けるのは ${pr.sName} だけ（${pr.items[i].txt} は選べない）。`;
+      shake(i); pSel = null; return refresh();
+    }
+    pSel = pSel === i ? null : i;
+    refresh();
+  }
+  function pSlot(s){
+    hintWarn = '';
+    if(pPhase() !== 'place' || placed[s] !== null) return;
+    if(pSel === null){ hintWarn = `先に、置きたい${tw()}をタップして選ぼう。`; return refresh(); }
+    const endsOpen = placed[0] === null || placed[n() - 1] === null;
+    if(!isEnd(s) && endsOpen){ hintWarn = `真ん中はあと。<b>条件のある両端から先に</b>決めよう。`; shake(pSel); return refresh(); }
+    if(isEnd(s) && !isSp(pSel)){ hintWarn = `${pr.items[pSel].txt} は両端に置けない。`; shake(pSel); return refresh(); }
+    place(s, pSel); pSel = null;
+    refresh();
+  }
+
+  function pLayout(){
+    const st = $('stage'); const W = st.clientWidth || 600; const N = n();
+    st.querySelectorAll('.slot,.cnt,.unitno,.zone-label').forEach(e => e.remove());
+    const gap = W < 420 ? 6 : 10, pad = 5;
+    const cw = Math.max(30, Math.min(66, Math.floor((W - 8 - gap * N - pad * 2 * 2) / N)));
+    const ch = Math.round(cw * 1.2);
+    const fs = Math.round(cw * (pr.people ? 0.42 : 0.5));
+    toks.forEach((t, i) => { t.style.width = cw + 'px'; t.style.height = ch + 'px'; t.style.fontSize = fs + 'px'; t.classList.remove('can','off','sel'); t.style.cursor = 'pointer'; });
+    const add = (cls, css, html) => { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, css); if(html != null) d.innerHTML = html; st.insertBefore(d, st.firstChild); return d; };
+    const at = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
+    const topY = 56, poolY = topY + ch + 66;
+    st.style.height = (poolY + ch + 12) + 'px';
+    const ph = pPhase();
+
+    if(pr.kind === 'adj'){
+      const ig = 4, bw = k() * cw + (k() - 1) * ig + pad * 2;
+      const wOf = u => u === 'B' ? bw : cw;
+      const units = baseUnits();
+      const totalW = units.reduce((a, u) => a + wOf(u), 0) + (units.length - 1) * gap;
+      const x0 = (W - totalW) / 2;
+      if(ph === 'bundle'){
+        const rowW = N * cw + (N - 1) * gap, px0 = (W - rowW) / 2;
+        add('zone-label', { top: (poolY - 24) + 'px', left: px0 + 'px' }, `${tw()}をタップ`);
+        const fx = (W - bw) / 2;
+        at(frameEl, fx, topY - pad); frameEl.style.width = bw + 'px'; frameEl.style.height = (ch + pad * 2) + 'px'; frameEl.style.opacity = 1;
+        frameEl.querySelector('.lbl').textContent = 'ここでひとまとめ';
+        for(let q = 0; q < k(); q++){
+          const tx = fx + pad + q * (cw + ig);
+          if(q < pb.length) at(toks[pb[q]], tx, topY);
+          else add('slot', { left: tx + 'px', top: topY + 'px', width: cw + 'px', height: ch + 'px' });
+        }
+        pr.start.forEach((it, p) => { if(pb.indexOf(it) < 0) at(toks[it], px0 + p * (cw + gap), poolY); });
+        return;
+      }
+      frameEl.querySelector('.lbl').textContent = 'ひとまとめ';
+      const putUnit = (u, x, y) => {
+        if(u === 'B'){
+          at(frameEl, x, y - pad); frameEl.style.width = bw + 'px'; frameEl.style.height = (ch + pad * 2) + 'px';
+          inner.forEach((it, q) => {
+            const tx = x + pad + q * (cw + ig);
+            at(toks[it], tx, y);
+            if(ph === 'quiz') add('cnt in', { left: (tx + cw / 2 - 11) + 'px', top: (y + ch + 12) + 'px' }, k() - q);
+          });
+        } else at(toks[u], x, y);
+      };
+      let x = x0;
+      pRow.forEach((u, p) => {
+        add('cnt', { left: (x + wOf(u) / 2 - 13) + 'px', top: '2px' }, units.length - p);
+        putUnit(u, x, topY); x += wOf(u) + gap;
+      });
+      if(ph === 'arrange'){
+        add('slot', { left: (x - 3) + 'px', top: (topY - 8) + 'px', width: (cw + 6) + 'px', height: (ch + 16) + 'px' });
+        add('zone-label', { top: (poolY - 24) + 'px', left: x0 + 'px' }, 'まだ並べていないもの（タップした順に左から並ぶ）');
+      }
+      let px = x0;
+      units.forEach(u => { if(pRow.indexOf(u) < 0){ putUnit(u, px, poolY); px += wOf(u) + gap; } });
+      return;
+    }
+
+    // 両端
+    const total = N * cw + (N - 1) * gap, x0 = (W - total) / 2;
+    add('zone-label', { top: (poolY - 24) + 'px', left: x0 + 'px' }, ph === 'place' ? `${tw()}を選んで → 置く場所をタップ` : '');
+    for(let p = 0; p < N; p++){
+      const sx = x0 + p * (cw + gap);
+      const sl = add('slot' + (isEnd(p) ? ' end' : '') + (placed[p] === null && ph === 'place' ? ' click' : ''),
+        { left: (sx - 4) + 'px', top: (topY - 4) + 'px', width: (cw + 8) + 'px', height: (ch + 8) + 'px' });
+      sl.addEventListener('click', () => pSlot(p));
+      if(isEnd(p)) add('unitno', { left: (sx - 4) + 'px', top: (topY + ch + 8) + 'px', width: (cw + 8) + 'px' }, p === 0 ? '左端' : '右端');
+      if(placedCnt[p] !== null) add('cnt', { left: (sx + cw / 2 - 13) + 'px', top: '2px' }, placedCnt[p]);
+      if(placed[p] !== null){ at(toks[placed[p]], sx, topY); toks[placed[p]].style.cursor = 'default'; }
+    }
+    pr.items.forEach((_, i) => {
+      if(placed.indexOf(i) >= 0) return;
+      at(toks[i], x0 + i * (cw + gap), poolY - (pSel === i ? 8 : 0));
+      if(pSel === i) toks[i].classList.add('sel');
+    });
+  }
+
+  function pQuizItems(){
+    const num = numbers();
+    if(pr.kind === 'adj') return [
+      { lab: '並べるものはいくつ？（かたまりは1個と数える）', unit: '個', ans: num.u, hint: `かたまり1個 ＋ 残りの${n() - k()}${pr.thing}` },
+      { lab: 'かたまりごとの並べ方', unit: '通り', ans: num.a, hint: '上のオレンジの丸の数字をかけ算しよう' },
+      { lab: 'かたまりの中の並べ方', unit: '通り', ans: num.b, hint: '「中を入れかえる」で、中身の並べ方が何通りあるか確かめよう（黒い丸）' },
+      { lab: '全部で何通り？', unit: '通り', ans: num.total, hint: '外の並べ方 × 中の並べ方（積の法則）' }
+    ];
+    return [
+      { lab: '両端の決め方', unit: '通り', ans: num.ew, hint: '両端の上の丸の数字をかけ算しよう' },
+      { lab: '真ん中の並べ方', unit: '通り', ans: num.mw, hint: '真ん中の丸の数字をかけ算しよう' },
+      { lab: '全部で何通り？', unit: '通り', ans: num.total, hint: '両端の決め方 × 真ん中の並べ方（積の法則）' }
+    ];
+  }
+  function pBuildQuiz(){
+    const Q = pQuizItems();
+    $('pQuiz').innerHTML = '<p class="section-title">数えてみよう</p>' + Q.map((q, j) =>
+      `<div class="q"><span class="lab">${q.lab}</span><input type="number" inputmode="numeric" id="pq${j}"> ${q.unit} <span class="mark" id="pm${j}"></span></div>`).join('') +
+      '<button class="btn primary" id="pCheck">答え合わせ</button><div class="result" id="pResult"></div>';
+    $('pCheck').addEventListener('click', () => {
+      let all = true;
+      Q.forEach((q, j) => {
+        const v = $('pq' + j).value.trim(), ok = v !== '' && +v === q.ans;
+        if(!ok) all = false;
+        $('pm' + j).className = 'mark ' + (ok ? 'ok' : 'ng');
+        $('pm' + j).textContent = ok ? '○ 正解' : (v === '' ? '' : '× ' + q.hint);
+      });
+      pDone = all;
+      $('pResult').innerHTML = all ? '🎉 全部正解！ 下の式と図、「解説を見る」でも確かめよう。' : '';
+      pRenderSide();
+    });
+  }
+  function pRenderSide(){
+    const ph = pPhase();
+    const A = $('actions'); A.innerHTML = '';
+    const btn = (label, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.addEventListener('click', fn); A.appendChild(b); };
+    btn('↺ はじめからやり直す', () => { resetPractice(); refresh(); });
+    if(pr.kind === 'adj' && ph === 'quiz') btn('↔ 中を入れかえる', () => { inner = inner.slice().reverse(); pLayout(); });
+    let hint;
+    if(pr.kind === 'adj') hint = {
+      bundle: `「隣り合う」ものは、はなれないように<b>ひとまとめ</b>にしよう。まとめたい${tw()}をタップ。`,
+      arrange: `かたまりができた！ 次は、かたまりと残りの${tw()}を並べよう。タップした順に左から並ぶ。丸の数字は、そのとき選べた候補の数。`,
+      quiz: `並べ終わった！ 丸の数字を見ながら、右の欄で数えてみよう。`
+    }[ph];
+    else hint = ph === 'quiz' ? `並べ終わった！ 丸の数字（置いたときの候補の数）を見ながら、右の欄で数えてみよう。`
+      : pSel === null ? `どこから決めると考えやすいかな？ ${tw()}をタップして選び、置く場所をタップしよう。`
+      : `${pr.items[pSel].txt} を選んでいる。置く場所をタップしよう（もう一度タップで取り消し）。`;
+    $('hint').innerHTML = hintWarn || hint;
+    $('hint').classList.toggle('warn', !!hintWarn);
+
+    const T = pr.kind === 'adj'
+      ? [['bundle', `${pr.sName}をひとまとめにする`], ['arrange', 'かたまりと残りを1列に並べる'], ['quiz', '何通りあるか数える']]
+      : [['ends', '両端に置く'], ['mid', '真ん中に置く'], ['quiz', '何通りあるか数える']];
+    const order = T.map(t => t[0]);
+    let cur = ph;
+    if(pr.kind === 'ends' && ph === 'place') cur = (placed[0] === null || placed[n() - 1] === null) ? 'ends' : 'mid';
+    const ci = order.indexOf(cur);
+    $('pTasks').innerHTML = T.map((t, j) => `<li class="${j < ci || (pDone && j === ci) ? 'done' : j === ci ? 'cur' : ''}">${t[1]}</li>`).join('');
+    $('pQuiz').querySelectorAll('input,#pCheck').forEach(el => el.disabled = ph !== 'quiz');
+
+    // 全問正解したら式と図
+    const num = numbers();
+    if(pDone){
+      $('formula').innerHTML = pr.kind === 'adj'
+        ? `<div>外の並べ方：${prodStr(num.u)} ＝ <span class="hl">${num.u}!</span> ＝ ${num.a}</div><div>中身の並べ方：<span class="hl">${k()}!</span> ＝ ${num.b}</div><div>全体：<span class="hl">${num.u}!×${k()}!</span> ＝ <b>${num.total}</b></div>`
+        : `<div>両端：<span class="hl">${num.endExpr}</span> ＝ ${num.ew}</div><div>真ん中：<span class="hl">${num.m}!</span> ＝ ${num.mw}</div><div>全体：<span class="hl">${num.endExpr}×${num.m}!</span> ＝ <b>${num.total}</b></div>`;
+      $('area').innerHTML = areaSVG(num);
+    } else { $('formula').innerHTML = ''; $('area').innerHTML = ''; }
+  }
+
+  function refresh(){
+    if(mode === 'practice'){ pLayout(); pRenderSide(); }
+    else { layout(); renderSide(); renderSteps(); }
+  }
 
   function goTo(lv){
     lv = Math.max(0, Math.min(MAX, lv));
@@ -495,10 +791,29 @@
     refresh();
   }
 
+  function customProb(){
+    return makeCustom($('cKind').value, $('cThing').value, +$('cN').value, +$('cK').value);
+  }
+  function fillCustomSelects(){
+    const N0 = +$('cN').value || 6, K0 = +$('cK').value || 2;
+    $('cN').innerHTML = range(3, 8).map(v => `<option value="${v}"${v === N0 ? ' selected' : ''}>${v}</option>`).join('');
+    const N = +$('cN').value;
+    $('cKLabel').textContent = $('cThing').value === 'card' ? '条件のあるカード' : '1年生の人数';
+    const kMax = N - 1;
+    $('cK').innerHTML = range(2, kMax + 1).map(v => `<option value="${v}"${v === Math.min(K0, kMax) ? ' selected' : ''}>${v}</option>`).join('');
+  }
+  ['cKind', 'cThing', 'cN', 'cK'].forEach(id => $(id).addEventListener('change', () => { fillCustomSelects(); load('custom'); }));
+  fillCustomSelects();
   document.querySelectorAll('.pbtn').forEach(b => b.addEventListener('click', () => load(b.dataset.p)));
+  document.querySelectorAll('.mbtn').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.m;
+    document.querySelectorAll('.mbtn').forEach(x => x.classList.toggle('on', x === b));
+    load(key);
+  }));
+  document.querySelector('.mbtn[data-m="practice"]').classList.add('on');
   $('prevBtn').addEventListener('click', () => goTo(level - 1));
   $('nextBtn').addEventListener('click', () => goTo(level + 1));
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 120); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => mode === 'practice' ? pLayout() : layout(), 120); });
 
   load('a1');
 })();
