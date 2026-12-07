@@ -129,15 +129,15 @@
       <div class="pick-group">
         <h2>隣り合う<span class="tag">まとめる</span></h2>
         <div class="btns">
-          <button class="pbtn" data-p="a1">19a ⑴ A、Bが隣り合う</button>
-          <button class="pbtn" data-p="b1">19b ⑴ 1年生が隣り合う</button>
+          <button class="pbtn" data-p="a1">問題1　カード：A、Bが隣り合う</button>
+          <button class="pbtn" data-p="b1">問題2　7人：1年生が隣り合う</button>
         </div>
       </div>
       <div class="pick-group">
         <h2>両端にくる<span class="tag">先に置く</span></h2>
         <div class="btns">
-          <button class="pbtn" data-p="a2">19a ⑵ A、Bが両端</button>
-          <button class="pbtn" data-p="b2">19b ⑵ 2年生が両端</button>
+          <button class="pbtn" data-p="a2">問題3　カード：A、Bが両端</button>
+          <button class="pbtn" data-p="b2">問題4　7人：2年生が両端</button>
         </div>
       </div>
     </div>
@@ -189,16 +189,16 @@
           .concat([0,1,2,3,4].map(i => ({ html: `<small>2年</small>${circ[i]}`, txt: '2年' + circ[i] })));
 
   const PROBS = {
-    a1: { kind: 'adj', items: cards, special: [0,1], start: [2,0,4,1,5,3], thing: '枚',
+    a1: { no: '問題1', kind: 'adj', items: cards, special: [0,1], start: [2,0,4,1,5,3], thing: '枚',
           q: 'A、B、C、D、E、F の6枚のカードを1列に並べるとき、<b>A、Bが隣り合う</b>並べ方は何通りあるか。',
           sName: 'AとB', oName: 'C、D、E、F', inEx: 'AB と BA' },
-    b1: { kind: 'adj', items: people, special: [0,1], start: [2,0,3,4,1,5,6], thing: '人',
+    b1: { no: '問題2', kind: 'adj', items: people, special: [0,1], start: [2,0,3,4,1,5,6], thing: '人',
           q: '1年生2人と2年生5人が1列に並ぶとき、<b>1年生が隣り合う</b>並び方は何通りあるか。',
           sName: '1年生2人', oName: '2年生5人', inEx: '1年①1年② と 1年②1年①' },
-    a2: { kind: 'ends', items: cards, special: [0,1], thing: '枚',
+    a2: { no: '問題3', kind: 'ends', items: cards, special: [0,1], thing: '枚',
           q: 'A、B、C、D、E、F の6枚のカードを1列に並べるとき、<b>A、Bが両端にくる</b>並べ方は何通りあるか。',
           sName: 'AとB', restName: 'C、D、E、F の4枚' },
-    b2: { kind: 'ends', items: people, special: [2,3,4,5,6], thing: '人',
+    b2: { no: '問題4', kind: 'ends', items: people, special: [2,3,4,5,6], thing: '人',
           q: '1年生2人と2年生5人が1列に並ぶとき、<b>2年生が両端にくる</b>並び方は何通りあるか。',
           sName: '2年生（5人）', restName: '1年生2人と、両端に立たなかった2年生3人の5人' }
   };
@@ -235,7 +235,7 @@
   function load(p){
     key = p; pr = PROBS[p]; level = 0; hintWarn = '';
     document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('on', b.dataset.p === p));
-    $('question').innerHTML = `<span style="font-weight:700;color:var(--sub);font-size:13px">${p[0] === 'a' ? '19a' : '19b'} ${p[1] === '1' ? '⑴' : '⑵'}</span>　` + pr.q;
+    $('question').innerHTML = `<span style="font-weight:700;color:var(--sub);font-size:13px">${pr.no}</span>　` + pr.q;
     $('stageTitle').textContent = pr.kind === 'adj' ? 'まとめるイメージ' : '置くイメージ';
     resetArrangement();
     const st = $('stage'); st.innerHTML = '';
