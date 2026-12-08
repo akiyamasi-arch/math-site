@@ -12,6 +12,7 @@ const APP_DATA = [
     title: "代入・関数の値 ステップ道場",
     description: "2x を 2×x に戻す、マイナスの数はカッコをつけて代入する、から始めて、y = x²−3x+2 のような式の値を求めるまでを5つのステージで練習します。まちがえた問題は最後にもう一度出ます。つまずきレポートに名前を入れてコピーし、提出できます。",
     file: "apps/function-value-dojo.html",
+    thumb: "apps/thumbs/function-value-dojo.jpg",
     added: "2026-12-07"
   },
   {
@@ -21,6 +22,7 @@ const APP_DATA = [
     title: "2次関数のグラフ演習（頂点を答える）",
     description: "グラフまたは式から頂点の座標を答える5問の演習。得点と時間が記録され、提出用テキストをコピーできます。",
     file: "apps/vertex-quiz.html",
+    thumb: "apps/thumbs/vertex-quiz.jpg",
     added: "2026-09-09"
   },
   {
@@ -30,6 +32,7 @@ const APP_DATA = [
     title: "最大・最小の基本（スライド＋確認テスト）",
     description: "平方完成から最大値・最小値を求める考え方をスライドで学び、最後に5問の確認テストで確かめます。",
     file: "apps/max-min-basics.html",
+    thumb: "apps/thumbs/max-min-basics.jpg",
     added: "2026-09-09"
   },
   {
@@ -39,6 +42,7 @@ const APP_DATA = [
     title: "トマト収穫量シミュレーター",
     description: "肥料の量と収穫量の関係（y = -2(x-4)² + 32）を動かしながら、最大値の求め方を学びます。定義域に制限がある場合も体験できます。",
     file: "apps/tomato-max-min.html",
+    thumb: "apps/thumbs/tomato-max-min.jpg",
     added: "2026-09-09"
   },
   {
@@ -48,6 +52,7 @@ const APP_DATA = [
     title: "2次不等式ビジュアライザー",
     description: "係数と不等号を入れると、グラフのどの部分が答えになるかを段階的に確認できます。",
     file: "apps/quadratic-inequality.html",
+    thumb: "apps/thumbs/quadratic-inequality.jpg",
     added: "2026-09-08"
   },
   {
@@ -57,6 +62,7 @@ const APP_DATA = [
     title: "面積タイルで見る展開・因数分解",
     description: "x²・x・1 のタイルを並べて長方形をつくり、「縦×横＝タイルの面積の合計」から展開と因数分解のしくみを1段階ずつ確かめます。因数分解では、1 のタイルの並べ方を自分で選んで試します。",
     file: "apps/algebra-tiles.html",
+    thumb: "apps/thumbs/algebra-tiles.jpg",
     added: "2026-09-11"
   },
   {
@@ -66,6 +72,7 @@ const APP_DATA = [
     title: "たすき掛けナビ",
     description: "ax²+bx+c の因数分解を、数の組み合わせを自分で選ぶ → 斜めに掛ける → 足して確かめる、の順に進めます。はずれた組み合わせも記録に残り、合うまで何度でも試せます。",
     file: "apps/tasuki-navi.html",
+    thumb: "apps/thumbs/tasuki-navi.jpg",
     added: "2026-09-11"
   },
   {
@@ -75,6 +82,7 @@ const APP_DATA = [
     title: "循環小数を分数に直す",
     description: "0.2727… を 100 倍した式と上下に並べ、限りなく続く「しっぽ」がそろって引き算で消えるようすを見ながら、循環小数を分数に直す手順を確かめます。0.999… ＝ 1 のふしぎも体験できます。",
     file: "apps/repeating-decimal.html",
+    thumb: "apps/thumbs/repeating-decimal.jpg",
     added: "2026-09-11"
   },
   {
@@ -84,6 +92,7 @@ const APP_DATA = [
     title: "√2 はどれくらい？（数直線で追いつめる）",
     description: "面積 2 m² の正方形の1辺を、予想した数を2乗して確かめながら、数直線を拡大して1けたずつ追いつめます。いつまでも終わらない無理数と、ぴったり終わる数のちがいを体験します。",
     file: "apps/sqrt-zoom.html",
+    thumb: "apps/thumbs/sqrt-zoom.jpg",
     added: "2026-09-11"
   },
   {
@@ -94,6 +103,7 @@ const APP_DATA = [
     title: "ε-δ 論法：「限りなく近づく」を勝負で言い切る",
     description: "「√2 はどれくらい？」の続き。興味のある人向け。相手が出す誤差 ε に、あなたが δ で答える勝負を、グラフの「箱」を使って体験します。どこまで拡大しても勝てる x² と、どうやっても勝てない「切れたグラフ」をくらべ、大学で学ぶ ε-δ 論法の意味をつかみます。",
     file: "apps/sqrt-epsilon-delta.html",
+    thumb: "apps/thumbs/sqrt-epsilon-delta.jpg",
     added: "2026-10-13"
   },
   {
@@ -103,6 +113,7 @@ const APP_DATA = [
     title: "正方形で見る (x+y)² と x²+y²",
     description: "1辺 x+y の正方形を4つに切り分けて (x+y)²＝x²+2xy+y² を確かめ、そこから x²+y²＝(x+y)²−2xy を導きます。和と積だけで値を求める確認問題付き。",
     file: "apps/square-identity.html",
+    thumb: "apps/thumbs/square-identity.jpg",
     added: "2026-09-11"
   },
   {
@@ -112,6 +123,7 @@ const APP_DATA = [
     title: "数直線で解く1次不等式・連立不等式",
     description: "移項 → 両辺を割る、の手順を1段階ずつ進め、答えを数直線に表します。マイナスで割ると不等号の向きが変わるところ、連立不等式で2つの範囲が重なるところを確かめます。苗の本数を考える文章題付き。",
     file: "apps/linear-inequality.html",
+    thumb: "apps/thumbs/linear-inequality.jpg",
     added: "2026-09-11"
   },
   {
@@ -121,6 +133,7 @@ const APP_DATA = [
     title: "絶対値は「距離」",
     description: "数直線の上で点を動かしながら、|x−a| が「a からの距離」であることを確かめ、|x−3|<2 のような絶対値を含む方程式・不等式の答えを図から読み取ります。確認問題付き。",
     file: "apps/absolute-distance.html",
+    thumb: "apps/thumbs/absolute-distance.jpg",
     added: "2026-09-11"
   },
   {
@@ -130,6 +143,7 @@ const APP_DATA = [
     title: "三角比みつけ（向きが変わっても迷わない）",
     description: "直角三角形を回したり裏返したりしながら、θ から見た対辺・隣辺・斜辺を1つずつ確かめ、「斜辺分の対辺」の形で三角比を組み立てます。図の辺をタップして答える練習8問付き。",
     file: "apps/trig-find-ratio.html",
+    thumb: "apps/thumbs/trig-find-ratio.jpg",
     added: "2026-09-10"
   },
   {
@@ -139,6 +153,7 @@ const APP_DATA = [
     title: "30°・45°・60°の三角比（つくる→瞬間に答える）",
     description: "正三角形と正方形を切って 1:√3:2、1:1:√2 の三角形を自分でつくり、sin 60° などの値がどこから来るのかを確かめます。そのあと、瞬間に答えるフラッシュ練習ができます。",
     file: "apps/trig-special-values.html",
+    thumb: "apps/thumbs/trig-special-values.jpg",
     added: "2026-09-10"
   },
   {
@@ -148,6 +163,7 @@ const APP_DATA = [
     title: "三角比の相互関係シミュレーター",
     description: "角θを動かしながら、単位円の図の上で sin²θ+cos²θ=1 をはじめとする3つの相互関係が成り立つ理由を1段階ずつ確かめます。確認クイズ付き。",
     file: "apps/trig-identities.html",
+    thumb: "apps/thumbs/trig-identities.jpg",
     added: "2026-09-10"
   },
   {
@@ -157,6 +173,7 @@ const APP_DATA = [
     title: "三角比で高さ・距離を求める（立式トレーニング）",
     description: "木の高さ・はしご・ハウスの屋根・傾斜畑の4場面で、絵の中から直角三角形を取り出し、どの比（sin・cos・tan）を使うかを自分で選んで式を立てるところまでを段階的に練習します。",
     file: "apps/trig-application.html",
+    thumb: "apps/thumbs/trig-application.jpg",
     added: "2026-09-10"
   },
   {
@@ -166,6 +183,7 @@ const APP_DATA = [
     title: "三角比の拡張（鋭角から0°〜180°へ）",
     description: "120° の直角三角形はつくれない。では sin 120° は？ 直角三角形を座標平面に置き、辺の比を「点の座標」で言いかえるところから、0°〜180° の三角比の定義までを1段階ずつ組み立てます。点を動かして符号や 0°・90°・180° の値も確かめられます。確認クイズ付き。",
     file: "apps/trig-extension.html",
+    thumb: "apps/thumbs/trig-extension.jpg",
     added: "2026-09-28"
   },
   {
@@ -225,6 +243,7 @@ const APP_DATA = [
     title: "空間の直線・平面（立方体で確かめる）",
     description: "立方体をドラッグして回しながら、2直線（交わる・平行・ねじれ）、直線と平面、2平面の位置関係を確かめます。ねじれの位置の直線を平行移動して「なす角」をつくる様子や、平面を本のように開いて角が変わる様子を自分で動かせます。ことばのクイズつき。",
     file: "apps/space-lines-planes.html",
+    thumb: "apps/thumbs/space-lines-planes.jpg",
     added: "2026-12-08"
   },
   {
@@ -234,6 +253,7 @@ const APP_DATA = [
     title: "約数の個数はなぜかけ算になる？",
     description: "約数を全部書き出し、1つずつ素因数分解して表に並べかえます。「次へ」を押しながら、56 ＝ 2³×7 の約数が (3＋1)(1＋1) 個になる理由を確かめます。好きな数を入れて試すこともできます。",
     file: "apps/divisor-count.html",
+    thumb: "apps/thumbs/divisor-count.jpg",
     added: "2026-12-03"
   },
   {
@@ -243,6 +263,7 @@ const APP_DATA = [
     title: "約数の個数と総和（表で確かめる・練習問題）",
     description: "好きな自然数を入れると、素因数分解から約数を全部ならべた表を作ります。マスや行を選ぶとしくみが出ます。約数の個数だけでなく、総和が (1＋2＋2²＋…)(1＋3＋…) の形になる理由も表で確かめられ、練習問題で答え合わせもできます。",
     file: "apps/divisor-count-sum.html",
+    thumb: "apps/thumbs/divisor-count-sum.jpg",
     added: "2026-12-03"
   },
   {
@@ -252,6 +273,7 @@ const APP_DATA = [
     title: "隣り合う順列・両端にくる順列",
     description: "「隣り合う」はひとまとめにして並べ、「両端にくる」は両端から先に置きます。「自分で並べる」でカードや人を実際に並べて数え（順番をまちがえると教えてくれます）、「解説を見る」で 5!×2! や ₅P₂×5! の意味を1段階ずつ確かめます。人数や枚数を変えて自分で問題を作ることもできます。",
     file: "apps/adjacent-ends-permutation.html",
+    thumb: "apps/thumbs/adjacent-ends-permutation.jpg",
     added: "2026-12-07"
   },
   {
@@ -261,6 +283,7 @@ const APP_DATA = [
     title: "三角関数のグラフ（sin・cos・tan）",
     description: "単位円の上の点を自分で動かし、その値をそのままの高さで右へ運んでグラフをなぞります。sin・cos・tan を1つずつ見ることも、3つ同時に重ねて見ることもでき、周期・値域・tan の切れ目を確かめられます。",
     file: "apps/trig-graphs.html",
+    thumb: "apps/thumbs/trig-graphs.jpg",
     added: "2026-09-18"
   },
   {
@@ -270,6 +293,7 @@ const APP_DATA = [
     title: "推測統計を3Dで見る（母集団と標本平均・中心極限定理）",
     description: "「次へ」を押すと、母集団・標本平均・標本分布の図が1段階ずつ組み立てられます。図はドラッグで回転できます。動画①の内容を自分のペースで確かめたいときに使います。",
     file: "apps/suisoku-3d.html",
+    thumb: "apps/thumbs/suisoku-3d.jpg",
     added: "2026-10-21"
   }
 ];
