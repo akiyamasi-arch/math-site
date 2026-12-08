@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>空間の直線・平面（立方体で確かめる）｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+  :root{
+    --orange-50:#FFEEE2; --orange-100:#FFDFCA; --orange-400:#FF8D44;
+    --orange-700:#E25100; --orange-800:#C74700; --orange-900:#AC3E00;
+    --ink:#1E293B; --sub:#475569; --line:#D9DEE6; --line-strong:#B9C2CF;
+    --bg:#FBFBFA; --card:#FFFFFF; --focus:#FFD866;
+    --blue:#1D4ED8; --green:#15803D; --red:#B91C1C;
+    --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-6:48px;
+    --radius-sm:4px; --radius-md:8px; --radius-pill:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;}
+  a{color:var(--orange-800);}
+  a:focus-visible, button:focus-visible, select:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .brand-bar{height:6px;background:var(--orange-700);}
+  .site-header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--sp-2);}
+  .site-header .inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;}
+  .site-title{margin:0;font-size:18px;font-weight:700;}
+  .site-title a{color:var(--ink);text-decoration:none;}
+  .back-link{font-size:14px;font-weight:700;}
+  .wrap{max-width:1180px;margin:0 auto;padding:var(--sp-3) var(--sp-2) var(--sp-6);}
+  h1{margin:0 0 4px;font-size:26px;line-height:1.4;}
+  .lead{margin:0 0 var(--sp-2);color:var(--sub);font-size:15px;}
+  @media (max-width:600px){ h1{font-size:22px;} }
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);}
+  @media (max-width:600px){ .card{padding:var(--sp-2) 12px;} }
+  .section-title{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 var(--sp-1);}
+  .btn{border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:8px 14px;border-radius:var(--radius-pill);font-size:15px;cursor:pointer;font-family:inherit;min-height:40px;}
+  .btn:hover{border-color:var(--orange-800);background:var(--orange-50);}
+  .btn:disabled{opacity:.35;cursor:default;}
+  .btn.primary{background:var(--orange-800);color:#fff;border-color:var(--orange-800);font-weight:700;}
+  .btn.primary:hover{background:var(--orange-900);}
+  .btn.on{background:var(--orange-50);border-color:var(--orange-800);font-weight:700;}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-2);}
+  .tab{flex:1 1 150px;border:2px solid var(--orange-800);background:#fff;color:var(--orange-800);padding:10px;border-radius:var(--radius-md);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .tab small{display:block;font-size:12px;font-weight:400;}
+  .tab.on{background:var(--orange-800);color:#fff;}
+
+  .main-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:var(--sp-2);align-items:start;}
+  @media (max-width:900px){ .main-grid{grid-template-columns:1fr;} }
+  .viewer{position:sticky;top:8px;}
+  @media (max-width:900px){ .viewer{position:static;} }
+  #fig{width:100%;height:auto;display:block;touch-action:none;cursor:grab;background:#fbfcfe;border-radius:var(--radius-md);user-select:none;}
+  #fig.drag{cursor:grabbing;}
+  .viewer-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--sub);}
+
+  .sel-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:8px;}
+  .sel-row label{display:block;font-size:12px;font-weight:700;color:var(--sub);}
+  .sel-row select{font-size:17px;padding:6px 8px;border:1.5px solid var(--line-strong);border-radius:var(--radius-md);font-family:inherit;background:#fff;min-height:42px;min-width:110px;}
+  .sel-row select.l{border-color:var(--orange-800);}
+  .sel-row select.m{border-color:var(--blue);}
+  .info{background:#f8fafc;border-radius:var(--radius-md);padding:10px 14px;margin:8px 0;font-size:16px;}
+  .info .big{font-size:20px;font-weight:800;}
+  .info .ok{color:var(--green);}
+  .ctrl{margin:10px 0;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:var(--radius-md);}
+  .ctrl .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .ctrl input[type=range]{flex:1 1 160px;accent-color:var(--orange-800);min-width:140px;}
+  .ctrl .cap{font-size:14px;color:var(--sub);margin:0 0 6px;}
+  .lcol{color:var(--orange-800);font-weight:700;}
+  .mcol{color:var(--blue);font-weight:700;}
+  .gcol{color:var(--green);font-weight:700;}
+
+  details.words{margin-bottom:var(--sp-2);}
+  details.words summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0;}
+  .wlist{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px;}
+  .w{border:1px solid var(--line);border-radius:var(--radius-md);padding:8px 12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;}
+  .w .t{font-weight:700;color:var(--orange-900);}
+  .w .d{font-size:14px;line-height:1.7;}
+  .w .sym{display:inline-block;border:1.5px solid var(--orange-800);border-radius:4px;padding:0 6px;margin-left:4px;font-weight:700;color:var(--orange-800);font-size:14px;}
+  .w button{flex:none;}
+
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+  .step{display:flex;gap:10px;font-size:15px;}
+  .step.dim{opacity:.4;}
+  .step-num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+  .step.dim .step-num{background:#cbd5e1;}
+
+  .quiz{margin-top:var(--sp-2);border-top:2px solid var(--orange-100);padding-top:12px;}
+  .quiz .qtext{font-size:17px;font-weight:700;margin:6px 0;}
+  .quiz .opts{display:flex;flex-wrap:wrap;gap:8px;}
+  .quiz .fb{margin-top:8px;font-weight:700;}
+  .quiz .fb.ok{color:var(--green);}
+  .quiz .fb.ng{color:var(--red);}
+  .quiz .score{font-size:13px;color:var(--sub);}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=mathA&u=zukei-seishitsu">← 単元ページに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>空間の直線・平面（立方体で確かめる）</h1>
+  <p class="lead">立方体を<b>指やマウスでドラッグすると回せます</b>。直線や平面をえらんで、位置関係となす角を自分の目で確かめよう。</p>
+
+  <div class="tabs">
+    <button class="tab" data-tab="ll">2直線<small>交わる・平行・ねじれ</small></button>
+    <button class="tab" data-tab="lp">直線と平面<small>交わる・平面上・平行・垂直</small></button>
+    <button class="tab" data-tab="pp">2平面<small>交線・平行・垂直</small></button>
+  </div>
+
+  <div class="main-grid">
+    <div class="card viewer">
+      <svg id="fig" viewBox="0 0 600 520" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="viewer-bar">
+        <span>👆 ドラッグで回転</span>
+        <button class="btn" id="viewReset">見る向きをもどす</button>
+        <button class="btn" id="viewTop">真上から</button>
+        <button class="btn" id="viewFront">正面から</button>
+      </div>
+    </div>
+
+    <div>
+      <!-- ===== 2直線 ===== -->
+      <div class="card panel" id="panel-ll">
+        <details class="words" open>
+          <summary>ことばの確認（タップで図を見る）</summary>
+          <div class="wlist" id="words-ll"></div>
+        </details>
+        <p class="section-title">2本の直線をえらぶ（立方体の辺をタップしてもえらべます）</p>
+        <div class="sel-row">
+          <div><label>直線 <span class="lcol">ℓ</span></label><select id="llA" class="l"></select></div>
+          <div><label>直線 <span class="mcol">m</span></label><select id="llB" class="m"></select></div>
+        </div>
+        <div class="ctrl">
+          <p class="cap">直線をのばす（どこまでのばしても交わらない？）</p>
+          <div class="row"><input type="range" id="llExt" min="0" max="3" step="0.05" value="0.6"></div>
+        </div>
+        <div class="info" id="llInfo"></div>
+        <div class="ctrl" id="llAngleCtrl"></div>
+        <div class="quiz" id="quiz-ll"></div>
+      </div>
+
+      <!-- ===== 直線と平面 ===== -->
+      <div class="card panel" id="panel-lp">
+        <details class="words" open>
+          <summary>ことばの確認（タップで図を見る）</summary>
+          <div class="wlist" id="words-lp"></div>
+        </details>
+        <p class="section-title">直線と平面をえらぶ</p>
+        <div class="sel-row">
+          <div><label>直線 <span class="lcol">ℓ</span></label><select id="lpL" class="l"></select></div>
+          <div><label>平面 <span class="mcol">P</span></label><select id="lpP" class="m"></select></div>
+        </div>
+        <div class="info" id="lpInfo"></div>
+        <div class="ctrl" id="lpCtrl"></div>
+        <div class="quiz" id="quiz-lp"></div>
+      </div>
+
+      <!-- ===== 2平面 ===== -->
+      <div class="card panel" id="panel-pp">
+        <details class="words" open>
+          <summary>ことばの確認（タップで図を見る）</summary>
+          <div class="wlist" id="words-pp"></div>
+        </details>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn on" id="ppModeCube">立方体の面で考える</button>
+          <button class="btn" id="ppModeHinge">平面を開いたり閉じたりする</button>
+        </div>
+        <div id="ppCube">
+          <div class="sel-row">
+            <div><label>平面 <span class="lcol">P</span></label><select id="ppP" class="l"></select></div>
+            <div><label>平面 <span class="mcol">Q</span></label><select id="ppQ" class="m"></select></div>
+          </div>
+        </div>
+        <div id="ppHinge" class="ctrl hidden">
+          <p class="cap">本を開くように、平面 <span class="mcol">Q</span> を交線 ℓ のまわりに回そう</p>
+          <div class="row">
+            <input type="range" id="ppTheta" min="0" max="180" step="1" value="60">
+            <button class="btn" id="ppPlay">▶ 開く</button>
+          </div>
+        </div>
+        <div class="info" id="ppInfo"></div>
+        <div class="ctrl" id="ppSteps"></div>
+        <div class="quiz" id="quiz-pp"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // ---------- ベクトル ----------
+  const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+  const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const mul = (a, k) => [a[0]*k, a[1]*k, a[2]*k];
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const len = a => Math.hypot(a[0], a[1], a[2]);
+  const unit = a => mul(a, 1 / len(a));
+  const EPS = 1e-6;
+  const deg = r => Math.round(r * 180 / Math.PI);
+
+  // ---------- 立方体（プリントと同じ名前） ----------
+  // 上の面 ABCD（A手前左・B手前右・C奥右・D奥左）、下の面 EFGH（A,B,C,D の真下）
+  const V = { A:[0,0,1], B:[1,0,1], C:[1,1,1], D:[0,1,1], E:[0,0,0], F:[1,0,0], G:[1,1,0], H:[0,1,0] };
+  const EDGES = ['AB','BC','CD','DA','EF','FG','GH','HE','AE','BF','CG','DH'];
+  const DIAGS = ['AC','BD','EG','FH','AF','BE','DG','CH','AH','DE','BG','CF'];
+  const FACES = [
+    { name:'ABCD', v:'ABCD' }, { name:'EFGH', v:'EFGH' }, { name:'AEFB', v:'AEFB' },
+    { name:'DHGC', v:'DHGC' }, { name:'AEHD', v:'AEHD' }, { name:'BFGC', v:'BFGC' }
+  ];
+  const PLANES = FACES.concat([ { name:'AEGC', v:'AEGC' }, { name:'BFHD', v:'BFHD' }, { name:'ABGH', v:'ABGH' } ]);
+  const CENTER = [0.5, 0.5, 0.5];
+  const pts = s => s.split('').map(c => V[c]);
+  function planeOf(name){
+    const P = PLANES.find(p => p.name === name); const q = pts(P.v);
+    let n = unit(cross(sub(q[1], q[0]), sub(q[2], q[0])));
+    return { name, q, n, h: dot(n, q[0]), c: mul(q.reduce(add), 1 / q.length) };
+  }
+  // 各面の外向き法線（見えない辺を点線にするため）
+  FACES.forEach(f => { const p = planeOf(f.name); f.n = dot(p.n, sub(p.c, CENTER)) > 0 ? p.n : mul(p.n, -1); });
+  const lineOf = name => ({ name, p: V[name[0]], q: V[name[1]], u: sub(V[name[1]], V[name[0]]) });
+  const planeLabel = n => ['AEGC','BFHD','ABGH'].indexOf(n) >= 0 ? '平面' + n : '面' + n;
+
+  // ---------- 見る向き（ドラッグで回す） ----------
+  const VIEW0 = { yaw: -0.5, pitch: 0.38 };
+  let view = { yaw: VIEW0.yaw, pitch: VIEW0.pitch };
+  const S = 230, OX = 300, OY = 268;
+  function proj(v){
+    const cx = v[0] - .5, cy = v[1] - .5, cz = v[2] - .5;
+    const c = Math.cos(view.yaw), s = Math.sin(view.yaw);
+    const x1 = cx * c - cy * s, y1 = cx * s + cy * c;
+    const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    return [OX + S * x1, OY - S * (cz * cp + y1 * sp)];
+  }
+  function depthOfDir(n){   // >0 なら奥向き
+    const c = Math.cos(view.yaw), s = Math.sin(view.yaw);
+    const y1 = n[0] * s + n[1] * c;
+    return y1 * Math.cos(view.pitch) - n[2] * Math.sin(view.pitch);
+  }
+
+  // ---------- 状態 ----------
+  let tab = 'll';
+  const ll = { a: 'DC', b: 'EF', ext: 0.6, t: 0, showAngle: false, pick: 0 };
+  const lp = { l: 'BF', p: 'EFGH', phi: 0, showTwo: false, showRot: false };
+  const pp = { mode: 'cube', p: 'AEFB', q: 'ABCD', theta: 60, level: 0 };
+  const quiz = { ll: null, lp: null, pp: null };
+  const score = { ll: [0,0], lp: [0,0], pp: [0,0] };
+
+  // ---------- 描画の道具 ----------
+  let out = [];
+  const P2 = v => proj(v).map(x => x.toFixed(1)).join(',');
+  function seg(a, b, o){
+    const [x1, y1] = proj(a), [x2, y2] = proj(b);
+    out.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${o.c || '#334155'}" stroke-width="${o.w || 2}" ${o.dash ? `stroke-dasharray="${o.dash}"` : ''} stroke-linecap="round" ${o.op ? `opacity="${o.op}"` : ''} ${o.data ? o.data : ''}/>`);
+  }
+  function poly(vs, fill, op, stroke){
+    out.push(`<polygon points="${vs.map(P2).join(' ')}" fill="${fill}" fill-opacity="${op}" stroke="${stroke || fill}" stroke-opacity=".7" stroke-width="1.5"/>`);
+  }
+  function dotAt(v, c, r){ const [x, y] = proj(v); out.push(`<circle cx="${x}" cy="${y}" r="${r || 5}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`); }
+  function text(v, s, c, size, dx, dy){
+    const [x, y] = proj(v);
+    out.push(`<text x="${(x + (dx || 0)).toFixed(1)}" y="${(y + (dy || 0)).toFixed(1)}" fill="${c || '#1E293B'}" font-size="${size || 18}" font-weight="700" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">${s}</text>`);
+  }
+  // 平面を大きめに（ひろがりを感じるように）
+  function bigPlane(q, k){ const c = mul(q.reduce(add), 1 / q.length); return q.map(v => add(c, mul(sub(v, c), k))); }
+  function longLine(p, q, e){ const d = unit(sub(q, p)); return [sub(p, mul(d, e)), add(q, mul(d, e))]; }
+  // 角の印（u, v は単位ベクトル。90°なら直角の印）
+  function angleMark(Vx, u, v, r, color, label){
+    const cth = Math.max(-1, Math.min(1, dot(u, v))), th = Math.acos(cth);
+    if(Math.abs(th - Math.PI / 2) < 0.01){
+      const s = r * 0.55;
+      out.push(`<polyline points="${[add(Vx, mul(u, s)), add(add(Vx, mul(u, s)), mul(v, s)), add(Vx, mul(v, s))].map(P2).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5"/>`);
+    } else {
+      const w = unit(sub(v, mul(u, cth))); const ps = [];
+      for(let i = 0; i <= 24; i++){ const t = th * i / 24; ps.push(add(Vx, add(mul(u, r * Math.cos(t)), mul(w, r * Math.sin(t))))); }
+      out.push(`<polyline points="${ps.map(P2).join(' ')}" fill="none" stroke="${color}" stroke-width="3"/>`);
+    }
+    if(label) text(add(Vx, mul(unit(add(u, v)), r * 1.75)), label, color, 18);
+  }
+  function rectInPlane(c, e1, e2, a, b){ return [add(add(c, mul(e1, -a)), mul(e2, -b)), add(add(c, mul(e1, a)), mul(e2, -b)), add(add(c, mul(e1, a)), mul(e2, b)), add(add(c, mul(e1, -a)), mul(e2, b))]; }
+
+  function drawCube(opts){
+    opts = opts || {};
+    const hidden = {};
+    EDGES.forEach(e => {
+      const fs = FACES.filter(f => f.v.indexOf(e[0]) >= 0 && f.v.indexOf(e[1]) >= 0);
+      hidden[e] = fs.every(f => depthOfDir(f.n) > 0);
+    });
+    EDGES.forEach(e => seg(V[e[0]], V[e[1]], { c: '#64748b', w: 1.8, dash: hidden[e] ? '6 5' : '' }));
+    // タップでえらべる透明な太線
+    if(opts.tap) EDGES.forEach(e => seg(V[e[0]], V[e[1]], { c: '#000', w: 22, op: 0.001, data: `data-edge="${e}" style="cursor:pointer"` }));
+    Object.keys(V).forEach(k => {
+      const v = V[k], [x, y] = proj(v), [cx, cy] = proj(CENTER);
+      const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1;
+      out.push(`<text x="${(x + dx / d * 18).toFixed(1)}" y="${(y + dy / d * 18).toFixed(1)}" font-size="17" text-anchor="middle" dominant-baseline="middle" fill="#334155" font-family="serif">${k}</text>`);
+    });
+  }
+
+  // ======================================================
+  // 2直線
+  // ======================================================
+  function relLL(a, b){
+    const L = lineOf(a), M = lineOf(b);
+    const cr = cross(L.u, M.u);
+    const ang = deg(Math.acos(Math.min(1, Math.abs(dot(L.u, M.u)) / (len(L.u) * len(M.u)))));
+    if(len(cr) < EPS) return { kind: 'par', L, M, ang: 0 };
+    const s = dot(sub(M.p, L.p), cr);
+    if(Math.abs(s) < EPS){
+      const t = dot(cross(sub(M.p, L.p), M.u), cr) / dot(cr, cr);
+      return { kind: 'int', L, M, X: add(L.p, mul(L.u, t)), ang };
+    }
+    // ねじれ：ℓ上の点にいちばん近い m の端を選んで、そこへ平行移動
+    let best = null;
+    [L.p, L.q].forEach(P => [M.p, M.q].forEach(Q => { const d = len(sub(P, Q)); if(!best || d < best.d - EPS) best = { d, P, Q }; }));
+    return { kind: 'skew', L, M, T: sub(best.P, best.Q), X: best.P, ang };
+  }
+  const KIND_LL = { int: '交わる', par: '平行である', skew: 'ねじれの位置にある' };
+
+  function drawLL(){
+    const r = relLL(ll.a, ll.b), e = ll.ext;
+    const L = r.L, M = r.M;
+    // 同じ平面上にあるときは、その平面をうすく
+    const showPlane = r.kind !== 'skew' || ll.t > 0.999;
+    if(showPlane && !(quiz.ll && !quiz.ll.done)){
+      const Mq = r.kind === 'skew' ? [add(M.p, r.T), add(M.q, r.T)] : [M.p, M.q];
+      const e1 = unit(L.u); let w = sub(sub(Mq[0], L.p), mul(e1, dot(sub(Mq[0], L.p), e1)));
+      if(len(w) < EPS) w = sub(sub(Mq[1], L.p), mul(e1, dot(sub(Mq[1], L.p), e1)));
+      if(r.kind !== 'par') w = sub(M.u, mul(e1, dot(M.u, e1)));
+      const e2 = unit(w);
+      const all = [L.p, L.q, Mq[0], Mq[1]];
+      const a1 = all.map(p => dot(sub(p, L.p), e1)), a2 = all.map(p => dot(sub(p, L.p), e2));
+      const m1 = Math.min(...a1) - .35 - e * .5, M1 = Math.max(...a1) + .35 + e * .5, m2 = Math.min(...a2) - .3, M2 = Math.max(...a2) + .3;
+      const c = add(L.p, add(mul(e1, (m1 + M1) / 2), mul(e2, (m2 + M2) / 2)));
+      poly(rectInPlane(c, e1, e2, (M1 - m1) / 2, (M2 - m2) / 2), '#16A34A', 0.08);
+    }
+    drawCube({ tap: true });
+    const [l0, l1] = longLine(L.p, L.q, e);
+    seg(l0, l1, { c: '#C74700', w: 4 }); text(l1, 'ℓ', '#C74700', 22, 10, -6);
+    if(r.kind === 'skew' && ll.t > 0){
+      const [g0, g1] = longLine(M.p, M.q, e);
+      seg(g0, g1, { c: '#1D4ED8', w: 3, dash: '4 6', op: .45 }); text(g1, 'm', '#1D4ED8', 20, 10, -6);
+      const off = mul(r.T, ll.t);
+      const mid = mul(add(M.p, M.q), .5);
+      seg(mid, add(mid, off), { c: '#1D4ED8', w: 1.5, dash: '3 4' });
+      const [m0, m1] = longLine(add(M.p, off), add(M.q, off), e);
+      seg(m0, m1, { c: '#1D4ED8', w: 4 }); text(m1, "m′", '#1D4ED8', 22, 12, -6);
+    } else {
+      const [m0, m1] = longLine(M.p, M.q, e);
+      seg(m0, m1, { c: '#1D4ED8', w: 4 }); text(m1, 'm', '#1D4ED8', 22, 10, -6);
+    }
+    if(quiz.ll && !quiz.ll.done) return;
+    if(r.kind === 'int') dotAt(r.X, '#1E293B');
+    if(r.kind === 'skew' && ll.t > 0.999) dotAt(r.X, '#1E293B');
+    if(ll.showAngle && (r.kind === 'int' || (r.kind === 'skew' && ll.t > 0.999))){
+      let u = unit(L.u), v = unit(M.u);
+      // 角をつくる向き（立方体の中側・鋭角側）
+      const inside = (Xp, d) => { const p = add(Xp, mul(d, .3)); return p.every(x => x > -0.01 && x < 1.01); };
+      if(!inside(r.X, u)) u = mul(u, -1);
+      if(!inside(r.X, v)) v = mul(v, -1);
+      if(dot(u, v) < 0) v = mul(v, -1);
+      angleMark(r.X, u, v, 0.26, '#B91C1C', r.ang + '°');
+    }
+  }
+
+  function infoLL(){
+    const r = relLL(ll.a, ll.b);
+    const hideAns = quiz.ll && !quiz.ll.done;
+    const same = r.kind === 'skew' ? 'ない' : 'ある';
+    let h = `<div>ℓ＝直線 <span class="lcol">${ll.a}</span>、m＝直線 <span class="mcol">${ll.b}</span></div>`;
+    if(hideAns){ $('llInfo').innerHTML = h + '<div class="big">？（下のクイズに答えよう）</div>'; $('llAngleCtrl').innerHTML = ''; return; }
+    h += `<div class="big">ℓ と m は ${KIND_LL[r.kind]}</div>`;
+    h += `<div>同じ平面上に <b>${same}</b>${r.kind === 'skew' ? '（どの平面にものらない）' : r.kind === 'par' ? '（同じ平面上にあって交わらない）' : ''}</div>`;
+    if(r.kind === 'par') h += `<div>記号：<b>ℓ∥m</b></div>`;
+    $('llInfo').innerHTML = h;
+
+    // なす角
+    let c = '<p class="cap"><b>なす角を求める</b></p>';
+    if(r.kind === 'par'){
+      c += '<p class="cap">平行な2直線は交わらないので、なす角は考えません（向きは同じ）。</p>';
+    } else {
+      const steps = r.kind === 'skew' ? [
+        `ℓ と m は交わらない（ねじれの位置）。このままでは角がつくれない。`,
+        `m を<b>平行移動</b>して、ℓ と交わる直線 <span class="mcol">m′</span> をつくる（m∥m′）。`,
+        `ℓ と m′ のなす角が、ℓ と m のなす角：<b>${r.ang}°</b>${r.ang === 90 ? '　→ <b>ℓ⊥m</b>（垂直）' : ''}`
+      ] : [
+        `ℓ と m は交わる。交わる2直線は同じ平面上にある。`,
+        `その平面の上で、ℓ と m がつくる角を見る。`,
+        `ℓ と m のなす角：<b>${r.ang}°</b>${r.ang === 90 ? '　→ <b>ℓ⊥m</b>（垂直）' : ''}`
+      ];
+      const lv = r.kind === 'skew' ? (ll.showAngle && ll.t > .999 ? 3 : ll.t > .999 ? 2 : 1) : (ll.showAngle ? 3 : 2);
+      if(r.kind === 'skew') c += `<div class="row" style="margin-bottom:6px"><button class="btn primary" id="llMove">${ll.t > .999 ? '◀ m をもとにもどす' : '▶ m を平行移動する'}</button></div>
+        <div class="row"><span style="font-size:13px">ゆっくり動かす</span><input type="range" id="llT" min="0" max="1" step="0.01" value="${ll.t}"></div>`;
+      c += `<div class="row" style="margin-top:6px"><button class="btn" id="llShow" ${r.kind === 'skew' && ll.t < .999 ? 'disabled' : ''}>${ll.showAngle ? 'なす角をかくす' : 'なす角を表示'}</button></div>`;
+      c += '<div class="steps">' + steps.map((s, i) => `<div class="step${i + 1 > lv ? ' dim' : ''}"><div class="step-num">${i + 1}</div><div>${s}</div></div>`).join('') + '</div>';
+    }
+    $('llAngleCtrl').innerHTML = c;
+    if($('llMove')) $('llMove').onclick = () => animate(ll, 't', ll.t > .999 ? 0 : 1, 1200);
+    if($('llT')) $('llT').oninput = e => { ll.t = +e.target.value; if(ll.t < .999) ll.showAngle = false; render(false); };
+    if($('llShow')) $('llShow').onclick = () => { ll.showAngle = !ll.showAngle; render(); };
+  }
+
+  // ======================================================
+  // 直線と平面
+  // ======================================================
+  function relLP(l, p){
+    const L = lineOf(l), P = planeOf(p);
+    const dn = dot(L.u, P.n), off = dot(sub(L.p, P.q[0]), P.n);
+    if(Math.abs(dn) < EPS) return { kind: Math.abs(off) < EPS ? 'on' : 'par', L, P };
+    const t = -off / dn;
+    const X = add(L.p, mul(L.u, t));
+    const perp = len(cross(L.u, P.n)) < EPS;
+    return { kind: perp ? 'perp' : 'int', L, P, X };
+  }
+  const KIND_LP = { on: 'ℓ は平面 P 上にある', par: 'ℓ と P は平行である', int: 'ℓ と P は1点で交わる', perp: 'ℓ と P は垂直である' };
+  function planeBasis(P){ const e1 = unit(sub(P.q[1], P.q[0])); return [e1, unit(cross(P.n, e1))]; }
+
+  function drawLP(){
+    const r = relLP(lp.l, lp.p), L = r.L, P = r.P;
+    poly(bigPlane(P.q, 1.45), '#1D4ED8', 0.12, '#1D4ED8');
+    text(bigPlane(P.q, 1.45)[0], 'P', '#1D4ED8', 20, -6, 4);
+    drawCube();
+    const [l0, l1] = longLine(L.p, L.q, 0.7);
+    seg(l0, l1, { c: '#C74700', w: 4 }); text(l1, 'ℓ', '#C74700', 22, 10, -6);
+    if(quiz.lp && !quiz.lp.done) return;
+    if(r.kind === 'int' || r.kind === 'perp'){
+      dotAt(r.X, '#1E293B');
+      const [e1, e2] = planeBasis(P);
+      let lu = unit(L.u); const tryIn = add(r.X, mul(lu, .3)); if(dot(sub(tryIn, P.q[0]), P.n) * dot(sub(CENTER, P.q[0]), P.n) < 0) lu = mul(lu, -1);
+      if(lp.showTwo && r.kind === 'perp'){
+        [e1, e2].forEach(e => { seg(sub(r.X, mul(e, .7)), add(r.X, mul(e, .7)), { c: '#15803D', w: 3 }); });
+        angleMark(r.X, lu, e1, .22, '#B91C1C'); angleMark(r.X, lu, e2, .22, '#B91C1C');
+      }
+      if(lp.showRot){
+        const d = add(mul(e1, Math.cos(lp.phi)), mul(e2, Math.sin(lp.phi)));
+        seg(sub(r.X, mul(d, .8)), add(r.X, mul(d, .8)), { c: '#15803D', w: 4 });
+        text(add(r.X, mul(d, .9)), 'n', '#15803D', 20);
+        let dd = d; if(dot(dd, lu) < 0) dd = mul(dd, -1);
+        const a = deg(Math.acos(Math.min(1, Math.abs(dot(lu, d)))));
+        angleMark(r.X, lu, dd, .24, '#B91C1C', a + '°');
+      }
+    }
+  }
+  function infoLP(){
+    const r = relLP(lp.l, lp.p);
+    let h = `<div>ℓ＝直線 <span class="lcol">${lp.l}</span>、P＝<span class="mcol">${planeLabel(lp.p)}</span></div>`;
+    if(quiz.lp && !quiz.lp.done){ $('lpInfo').innerHTML = h + '<div class="big">？（下のクイズに答えよう）</div>'; $('lpCtrl').innerHTML = ''; return; }
+    h += `<div class="big">${KIND_LP[r.kind]}</div>`;
+    h += { on: '<div>ℓ の点がすべて P の上にある（「P に含まれる」ともいう）</div>',
+           par: '<div>ℓ と P は共有点をもたない。記号：<b>ℓ∥P</b></div>',
+           int: '<div>共有点は1つだけ（黒い点）。でも、垂直ではない。</div>',
+           perp: '<div>1点で交わり、しかも P 上のすべての直線と垂直。記号：<b>ℓ⊥P</b></div>' }[r.kind];
+    $('lpInfo').innerHTML = h;
+    let c = '';
+    if(r.kind === 'int' || r.kind === 'perp'){
+      c += `<p class="cap"><b>交わる点を通る、P 上の直線 <span class="gcol">n</span> を回してみよう</b></p>
+        <div class="row"><button class="btn ${lp.showRot ? 'on' : ''}" id="lpRot">${lp.showRot ? '直線 n をかくす' : '直線 n を出す'}</button>
+        ${lp.showRot ? '<button class="btn primary" id="lpSpin">▶ ぐるっと1周</button>' : ''}</div>
+        ${lp.showRot ? `<div class="row" style="margin-top:6px"><input type="range" id="lpPhi" min="0" max="${(Math.PI * 2).toFixed(3)}" step="0.01" value="${lp.phi}"></div>` : ''}`;
+      if(lp.showRot){
+        const [e1, e2] = planeBasis(r.P); const d = add(mul(e1, Math.cos(lp.phi)), mul(e2, Math.sin(lp.phi)));
+        const a = deg(Math.acos(Math.min(1, Math.abs(dot(unit(r.L.u), d)))));
+        c += `<p style="margin:6px 0 0">ℓ と n のなす角：<b style="font-size:20px">${a}°</b>　${r.kind === 'perp' ? '→ <b>どこを向いても90°！</b>' : '→ n の向きで角が変わる（垂直ではない）'}</p>`;
+      }
+      if(r.kind === 'perp'){
+        c += `<hr style="border:0;border-top:1px dashed #D9DEE6;margin:10px 0">
+          <p class="cap"><b>垂直かどうかの見分け方</b>：P 上の<b>交わる2直線</b>と垂直なら ℓ⊥P</p>
+          <button class="btn ${lp.showTwo ? 'on' : ''}" id="lpTwo">${lp.showTwo ? '2直線をかくす' : 'P 上の交わる2直線を出す'}</button>`;
+        if(lp.showTwo){
+          const [e1, e2] = planeBasis(r.P);
+          const nm = e => { const cand = EDGES.filter(ed => len(cross(lineOf(ed).u, e)) < EPS && r.P.name.indexOf(ed[0]) >= 0 && r.P.name.indexOf(ed[1]) >= 0);
+            const through = cand.find(ed => len(sub(V[ed[0]], r.X)) < EPS || len(sub(V[ed[1]], r.X)) < EPS); return through || cand[0] || ''; };
+          const a = nm(e1), b = nm(e2);
+          if(a && b) c += `<p style="margin:6px 0 0">${lp.l}⊥${a}、${lp.l}⊥${b} なので、直線 ${lp.l} と ${planeLabel(lp.p)} は垂直。</p>`;
+        }
+      }
+    }
+    $('lpCtrl').innerHTML = c; $('lpCtrl').classList.toggle('hidden', !c);
+    if($('lpRot')) $('lpRot').onclick = () => { lp.showRot = !lp.showRot; render(); };
+    if($('lpSpin')) $('lpSpin').onclick = () => { lp.phi = 0; animate(lp, 'phi', Math.PI * 2, 4000); };
+    if($('lpPhi')) $('lpPhi').oninput = e => { lp.phi = +e.target.value; render(false); infoLPAngleOnly(); };
+    if($('lpTwo')) $('lpTwo').onclick = () => { lp.showTwo = !lp.showTwo; render(); };
+  }
+  function infoLPAngleOnly(){ /* スライダー操作中は角の数字だけ更新 */
+    const r = relLP(lp.l, lp.p); const p = $('lpCtrl').querySelector('p[style]'); if(!p) return;
+    const [e1, e2] = planeBasis(r.P); const d = add(mul(e1, Math.cos(lp.phi)), mul(e2, Math.sin(lp.phi)));
+    const a = deg(Math.acos(Math.min(1, Math.abs(dot(unit(r.L.u), d)))));
+    p.innerHTML = `ℓ と n のなす角：<b style="font-size:20px">${a}°</b>　${r.kind === 'perp' ? '→ <b>どこを向いても90°！</b>' : '→ n の向きで角が変わる（垂直ではない）'}`;
+  }
+
+  // ======================================================
+  // 2平面
+  // ======================================================
+  function relPP(pa, pb){
+    const P = planeOf(pa), Q = planeOf(pb);
+    const d = cross(P.n, Q.n);
+    if(len(d) < EPS) return { kind: 'par', P, Q };
+    const du = unit(d);
+    const x0 = mul(add(mul(cross(Q.n, d), P.h), mul(cross(d, P.n), Q.h)), 1 / dot(d, d));
+    // 立方体の中にある部分
+    let t0 = -Infinity, t1 = Infinity;
+    for(let i = 0; i < 3; i++){
+      if(Math.abs(du[i]) < EPS){ if(x0[i] < -EPS || x0[i] > 1 + EPS){ t0 = -.5; t1 = .5; break; } continue; }
+      let a1 = (0 - x0[i]) / du[i], a2 = (1 - x0[i]) / du[i]; if(a1 > a2) [a1, a2] = [a2, a1];
+      t0 = Math.max(t0, a1); t1 = Math.min(t1, a2);
+    }
+    const s0 = add(x0, mul(du, t0)), s1 = add(x0, mul(du, t1));
+    const A = mul(add(s0, s1), .5);
+    let b = unit(cross(P.n, du)); if(dot(b, sub(P.c, A)) < 0) b = mul(b, -1);
+    let c = unit(cross(Q.n, du)); if(dot(c, sub(Q.c, A)) < 0) c = mul(c, -1);
+    if(dot(b, c) < -EPS) c = mul(c, -1);
+    const ang = deg(Math.acos(Math.min(1, Math.abs(dot(P.n, Q.n)))));
+    return { kind: ang === 90 ? 'perp' : 'int', P, Q, s0, s1, A, b, c, ang };
+  }
+  function drawPP(){
+    if(pp.mode === 'hinge') return drawHinge();
+    const r = relPP(pp.p, pp.q);
+    poly(bigPlane(r.P.q, 1.4), '#C74700', 0.13); poly(bigPlane(r.Q.q, 1.4), '#1D4ED8', 0.13);
+    text(bigPlane(r.P.q, 1.4)[0], 'P', '#C74700', 20, -8, 0);
+    text(bigPlane(r.Q.q, 1.4)[2], 'Q', '#1D4ED8', 20, 8, 0);
+    drawCube();
+    if(quiz.pp && !quiz.pp.done) return;
+    if(r.kind !== 'par' && pp.level >= 1){
+      const [a, b] = longLine(r.s0, r.s1, .45);
+      seg(a, b, { c: '#15803D', w: 5 }); text(b, 'ℓ（交線）', '#15803D', 17, 0, -14);
+    }
+    if(r.kind !== 'par' && pp.level >= 2){
+      const B = add(r.A, mul(r.b, .5)), C = add(r.A, mul(r.c, .5));
+      seg(r.A, B, { c: '#C74700', w: 3.5 }); seg(r.A, C, { c: '#1D4ED8', w: 3.5 });
+      const du = unit(sub(r.s1, r.s0));
+      angleMark(r.A, du, r.b, .12, '#475569'); angleMark(r.A, du, r.c, .12, '#475569');
+      dotAt(r.A, '#1E293B'); dotAt(B, '#C74700'); dotAt(C, '#1D4ED8');
+      text(r.A, 'A', '#1E293B', 17, -14, 12); text(B, 'B', '#C74700', 17, 12, 10); text(C, 'C', '#1D4ED8', 17, 12, -10);
+    }
+    if(r.kind !== 'par' && pp.level >= 3) angleMark(r.A, r.b, r.c, .28, '#B91C1C', r.ang + '°');
+  }
+  function drawHinge(){
+    const th = pp.theta * Math.PI / 180;
+    const A = [0.5, 0.5, 0];
+    const P = [[-0.3, -0.3, 0], [1.3, -0.3, 0], [1.3, 1.3, 0], [-0.3, 1.3, 0]];
+    const dir = [0, Math.cos(th), Math.sin(th)];
+    const Q = [[-0.3, .5, 0], [1.3, .5, 0], add([1.3, .5, 0], mul(dir, .95)), add([-0.3, .5, 0], mul(dir, .95))];
+    poly(P, '#C74700', 0.13); poly(Q, '#1D4ED8', 0.16);
+    text(P[0], 'P', '#C74700', 20, -10, 0); text(Q[3], 'Q', '#1D4ED8', 20, -10, 0);
+    seg([-0.45, .5, 0], [1.45, .5, 0], { c: '#15803D', w: 5 }); text([1.45, .5, 0], 'ℓ', '#15803D', 20, 12, 0);
+    const bsign = Math.cos(th) >= -1e-9 ? 1 : -1;
+    const bdir = [0, bsign, 0];
+    const B = add(A, mul(bdir, .55)), C = add(A, mul(dir, .55));
+    seg(A, B, { c: '#C74700', w: 3.5 }); seg(A, C, { c: '#1D4ED8', w: 3.5 });
+    angleMark(A, [1, 0, 0], bdir, .1, '#475569'); angleMark(A, [1, 0, 0], dir, .1, '#475569');
+    dotAt(A, '#1E293B'); dotAt(B, '#C74700'); dotAt(C, '#1D4ED8');
+    text(A, 'A', '#1E293B', 17, -14, 12); text(B, 'B', '#C74700', 17, 12, 10); text(C, 'C', '#1D4ED8', 17, 12, -10);
+    const ang = Math.min(pp.theta, 180 - pp.theta);
+    if(pp.theta > 0 && pp.theta < 180) angleMark(A, bdir, dir, .28, '#B91C1C', ang + '°');
+  }
+  function infoPP(){
+    if(pp.mode === 'hinge'){
+      const t = pp.theta, ang = Math.min(t, 180 - t);
+      let h = `<div>P と Q が開いている角度：${t}°</div>`;
+      if(t === 0 || t === 180) h += '<div class="big">P と Q が重なった（同じ平面）</div>';
+      else h += `<div class="big">P と Q のなす角：${ang}°</div>` + (ang === 90 ? '<div class="ok"><b>P⊥Q</b>（垂直）</div>' : '')
+        + (t > 90 ? '<div style="font-size:14px">90°をこえたら、反対側の角（180°−' + t + '°）を見る。なす角はふつう 0°以上90°以下で考える。</div>' : '');
+      $('ppInfo').innerHTML = h;
+      $('ppSteps').innerHTML = `<p class="cap"><b>なす角のつくり方</b></p>
+        <div class="steps"><div class="step"><div class="step-num">1</div><div>交線 <span class="gcol">ℓ</span> 上に点 A をとる。</div></div>
+        <div class="step"><div class="step-num">2</div><div>P 上に <span class="lcol">AB⊥ℓ</span>、Q 上に <span class="mcol">AC⊥ℓ</span> となる点 B、C をとる。</div></div>
+        <div class="step"><div class="step-num">3</div><div>∠CAB が P と Q のなす角。</div></div></div>`;
+      return;
+    }
+    const r = relPP(pp.p, pp.q);
+    let h = `<div>P＝<span class="lcol">${planeLabel(pp.p)}</span>、Q＝<span class="mcol">${planeLabel(pp.q)}</span></div>`;
+    if(quiz.pp && !quiz.pp.done){ $('ppInfo').innerHTML = h + '<div class="big">？（下のクイズに答えよう）</div>'; $('ppSteps').innerHTML = ''; return; }
+    if(r.kind === 'par') h += '<div class="big">P と Q は平行である</div><div>2平面は交わらない。記号：<b>P∥Q</b></div>';
+    else h += `<div class="big">P と Q は交わる${r.kind === 'perp' && pp.level >= 3 ? '（垂直）' : ''}</div><div>交わりは直線になる（交線）。${pp.level >= 3 ? `なす角：<b>${r.ang}°</b>${r.kind === 'perp' ? '　→ <b>P⊥Q</b>' : ''}` : ''}</div>`;
+    $('ppInfo').innerHTML = h;
+    if(r.kind === 'par'){ $('ppSteps').innerHTML = '<p class="cap">平行な2平面には交線がないので、なす角は考えません。</p>'; return; }
+    const st = [
+      `2平面の交わり（交線）<span class="gcol">ℓ</span> をかく。`,
+      `ℓ 上に点 A をとり、P 上に <span class="lcol">AB⊥ℓ</span>、Q 上に <span class="mcol">AC⊥ℓ</span> となる B、C をとる。`,
+      `∠CAB が P と Q のなす角：<b>${r.ang}°</b>${r.kind === 'perp' ? '　→ P⊥Q' : ''}`
+    ];
+    $('ppSteps').innerHTML = `<p class="cap"><b>なす角を求める</b></p>
+      <div class="row" style="display:flex;gap:8px;"><button class="btn" id="ppPrev" ${pp.level <= 0 ? 'disabled' : ''}>◀ 前へ</button><button class="btn primary" id="ppNext" ${pp.level >= 3 ? 'disabled' : ''}>次へ ▶</button></div>
+      <div class="steps">${st.map((s, i) => `<div class="step${i + 1 > pp.level ? ' dim' : ''}"><div class="step-num">${i + 1}</div><div>${i + 1 > pp.level ? '（「次へ」で表示）' : s}</div></div>`).join('')}</div>`;
+    $('ppPrev').onclick = () => { pp.level--; render(); };
+    $('ppNext').onclick = () => { pp.level++; render(); };
+  }
+
+  // ======================================================
+  // ことばカード
+  // ======================================================
+  const WORDS = {
+    ll: [
+      { t: '交わる', d: '2直線が1点で出会う。交わる2直線は同じ平面上にある。', go: () => setLL('AB', 'BD') },
+      { t: '平行', sym: 'ℓ∥m', d: '同じ平面上にあって交わらない2直線。（例：DC と EF。のばしても交わらない）', go: () => setLL('DC', 'EF', 2.5) },
+      { t: 'ねじれの位置', d: '同じ平面上にない2直線。どこまでのばしても交わらないが、平行でもない。', go: () => setLL('AB', 'CG', 2.5) },
+      { t: 'なす角', d: '交わる2直線がつくる角。ねじれの位置のときは、片方を平行移動して交わらせて測る。', go: () => { setLL('AB', 'CG'); } },
+      { t: '垂直', sym: 'ℓ⊥m', d: '2直線のなす角が90°のこと。交わっていなくても（ねじれでも）垂直という。', go: () => setLL('AB', 'CG') }
+    ],
+    lp: [
+      { t: '1点で交わる', d: '直線と平面の共有点が1つだけ。', go: () => setLP('AF', 'EFGH') },
+      { t: '平面上にある', d: '直線のすべての点が平面の上にある（平面に含まれる）。', go: () => setLP('EG', 'EFGH') },
+      { t: '平行', sym: 'ℓ∥P', d: '直線と平面が共有点をもたない。', go: () => setLP('AB', 'EFGH') },
+      { t: '垂直', sym: 'ℓ⊥P', d: '直線が平面上のすべての直線と垂直。平面上の交わる2直線と垂直なら ℓ⊥P。', go: () => { setLP('BF', 'EFGH'); lp.showTwo = true; render(); } }
+    ],
+    pp: [
+      { t: '交線', d: '2平面が交わるとき、その交わりは直線になる。この直線を交線という。', go: () => setPP('AEFB', 'ABCD', 1) },
+      { t: '平行', sym: 'P∥Q', d: '2平面が交わらない。', go: () => setPP('AEFB', 'DHGC', 0) },
+      { t: 'なす角', d: '交線上の点 A から、P 上に AB⊥ℓ、Q 上に AC⊥ℓ をとったときの ∠CAB。', go: () => setPP('ABGH', 'EFGH', 3) },
+      { t: '垂直', sym: 'P⊥Q', d: '2平面のなす角が90°のこと。', go: () => setPP('AEFB', 'BFGC', 3) }
+    ]
+  };
+  function buildWords(){
+    Object.keys(WORDS).forEach(k => {
+      $('words-' + k).innerHTML = WORDS[k].map((w, i) => `<div class="w"><div><span class="t">${w.t}</span>${w.sym ? `<span class="sym">${w.sym}</span>` : ''}<div class="d">${w.d}</div></div><button class="btn" data-w="${k}-${i}">図で見る</button></div>`).join('');
+    });
+    document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { const [k, i] = b.dataset.w.split('-'); quiz[k] = null; buildQuiz(k); WORDS[k][+i].go(); }));
+  }
+  function setLL(a, b, ext){ ll.a = a; ll.b = b; ll.t = 0; ll.showAngle = false; if(ext != null) ll.ext = ext; else ll.ext = 0.6; $('llExt').value = ll.ext; render(); }
+  function setLP(l, p){ lp.l = l; lp.p = p; lp.showRot = false; lp.showTwo = false; lp.phi = 0; render(); }
+  function setPP(p, q, lv){ pp.mode = 'cube'; pp.p = p; pp.q = q; pp.level = lv || 0; render(); }
+
+  // ======================================================
+  // クイズ（言葉の確認）
+  // ======================================================
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  function newQuiz(k){
+    if(k === 'll'){
+      let a, b; do { a = rnd(Math.random() < .7 ? EDGES : EDGES.concat(DIAGS)); b = rnd(Math.random() < .6 ? EDGES : DIAGS); } while(a === b);
+      ll.a = a; ll.b = b; ll.t = 0; ll.showAngle = false; ll.ext = 0.6;
+      const r = relLL(a, b);
+      quiz.ll = { stage: 0, ans: r.kind, ang: r.ang, done: false };
+    } else if(k === 'lp'){
+      let l, p, r, tries = 0;
+      const want = rnd(['on', 'par', 'int', 'perp']);
+      do { l = rnd(EDGES.concat(DIAGS)); p = rnd(FACES).name; r = relLP(l, p); tries++; } while(r.kind !== want && tries < 200);
+      lp.l = l; lp.p = p; lp.showRot = false; lp.showTwo = false;
+      quiz.lp = { ans: r.kind, done: false };
+    } else {
+      let a, b, r, tries = 0;
+      const want = rnd(['par', 'perp', 'int']);
+      do { a = rnd(PLANES).name; b = rnd(PLANES).name; if(a === b) continue; r = relPP(a, b); tries++; } while((!r || r.kind !== want) && tries < 300);
+      pp.mode = 'cube'; pp.p = a; pp.q = b; pp.level = 0;
+      quiz.pp = { ans: r.kind, done: false };
+    }
+    buildQuiz(k); render();
+  }
+  function buildQuiz(k){
+    const box = $('quiz-' + k), q = quiz[k];
+    const sc = score[k];
+    let h = `<p class="section-title">ことばのクイズ <span class="score">（${sc[0]} / ${sc[1]} 問正解）</span></p>`;
+    if(!q){ box.innerHTML = h + `<button class="btn primary" id="qs-${k}">問題を出す</button>`; $('qs-' + k).onclick = () => newQuiz(k); return; }
+    let text, opts;
+    if(k === 'll'){
+      if(q.stage === 0){ text = `直線 ${ll.a} と直線 ${ll.b} の位置関係は？`; opts = [['int', '交わる'], ['par', '平行'], ['skew', 'ねじれの位置']]; }
+      else { text = `直線 ${ll.a} と直線 ${ll.b} のなす角は？`; opts = [['45', '45°'], ['60', '60°'], ['90', '90°']]; }
+    } else if(k === 'lp'){ text = `直線 ${lp.l} と ${planeLabel(lp.p)} の位置関係は？`; opts = [['on', '平面上にある'], ['par', '平行'], ['int', '1点で交わる（垂直でない）'], ['perp', '垂直']]; }
+    else { text = `${planeLabel(pp.p)} と ${planeLabel(pp.q)} の位置関係は？`; opts = [['par', '平行'], ['perp', '垂直'], ['int', '交わる（垂直でない）']]; }
+    h += `<div class="qtext">${text}</div><div class="opts">${opts.map(o => `<button class="btn" data-qa="${o[0]}" ${q.answered ? 'disabled' : ''}>${o[1]}</button>`).join('')}</div>`;
+    h += `<div class="fb ${q.fbok ? 'ok' : 'ng'}">${q.fb || ''}</div>`;
+    if(q.answered) h += `<div style="margin-top:8px"><button class="btn primary" id="qn-${k}">${k === 'll' && q.stage === 0 && q.ans !== 'par' && q.fbok ? '次：なす角は？' : '次の問題'}</button></div>`;
+    else h += '<p style="font-size:13px;color:var(--sub);margin:6px 0 0">立方体を回して、よく見てから答えよう。</p>';
+    box.innerHTML = h;
+    box.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => answer(k, b.dataset.qa));
+    if($('qn-' + k)) $('qn-' + k).onclick = () => {
+      if(k === 'll' && q.stage === 0 && q.ans !== 'par' && q.fbok){ q.stage = 1; q.answered = false; q.fb = ''; q.done = false; buildQuiz(k); render(); }
+      else newQuiz(k);
+    };
+  }
+  const NAME = { int: '交わる', par: '平行', skew: 'ねじれの位置', on: '平面上にある', perp: '垂直' };
+  function answer(k, a){
+    const q = quiz[k];
+    let ok, msg;
+    if(k === 'll' && q.stage === 1){ ok = +a === q.ang; msg = ok ? `正解！ なす角は ${q.ang}°。` : `ちがうよ。正しくは ${q.ang}°。${q.ans === 'skew' ? '「m を平行移動する」で確かめよう。' : '「なす角を表示」で確かめよう。'}`; }
+    else { ok = a === q.ans; msg = ok ? `正解！「${NAME[q.ans] === '交わる' && k !== 'll' ? '1点で交わる' : NAME[q.ans]}」。` : `ちがうよ。正しくは「${k === 'lp' && q.ans === 'int' ? '1点で交わる' : k === 'pp' && q.ans === 'int' ? '交わる（垂直でない）' : NAME[q.ans]}」。図で確かめよう。`; }
+    score[k][1]++; if(ok) score[k][0]++;
+    q.answered = true; q.fb = msg; q.fbok = ok; q.done = true;
+    if(k === 'll' && q.stage === 1){ ll.showAngle = true; if(q.ans === 'skew') ll.t = 1; }
+    if(k === 'pp') pp.level = 3;
+    buildQuiz(k); render();
+  }
+
+  // ======================================================
+  // 共通：描画・アニメーション・操作
+  // ======================================================
+  let anim = null;
+  function animate(obj, key, to, ms){
+    if(anim) cancelAnimationFrame(anim);
+    const from = obj[key], t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      obj[key] = from + (to - from) * e;
+      if(k >= 1) obj[key] = to;
+      if(obj === lp){ render(false); infoLPAngleOnly(); if(k >= 1){ lp.phi = lp.phi % (Math.PI * 2); render(); } }
+      else if(obj === pp){ pp.theta = Math.round(pp.theta); $('ppTheta').value = pp.theta; render(false); infoPP(); }
+      else render(k >= 1);
+      if(k < 1) anim = requestAnimationFrame(step); else anim = null;
+    };
+    anim = requestAnimationFrame(step);
+  }
+
+  function draw(){
+    out = [];
+    if(tab === 'll') drawLL(); else if(tab === 'lp') drawLP(); else drawPP();
+    $('fig').innerHTML = out.join('');
+  }
+  function render(full){
+    draw();
+    if(full === false) return;
+    if(tab === 'll'){ $('llA').value = ll.a; $('llB').value = ll.b; infoLL(); }
+    else if(tab === 'lp'){ $('lpL').value = lp.l; $('lpP').value = lp.p; infoLP(); }
+    else {
+      $('ppP').value = pp.p; $('ppQ').value = pp.q;
+      $('ppCube').classList.toggle('hidden', pp.mode !== 'cube'); $('ppHinge').classList.toggle('hidden', pp.mode !== 'hinge');
+      $('ppModeCube').classList.toggle('on', pp.mode === 'cube'); $('ppModeHinge').classList.toggle('on', pp.mode === 'hinge');
+      $('quiz-pp').classList.toggle('hidden', pp.mode !== 'cube');
+      infoPP();
+    }
+  }
+
+  function fillSelects(){
+    const lineOpts = `<optgroup label="辺">${EDGES.map(e => `<option value="${e}">${e}</option>`).join('')}</optgroup><optgroup label="面の対角線">${DIAGS.map(e => `<option value="${e}">${e}</option>`).join('')}</optgroup>`;
+    ['llA', 'llB', 'lpL'].forEach(id => $(id).innerHTML = lineOpts);
+    $('lpP').innerHTML = FACES.map(f => `<option value="${f.name}">${planeLabel(f.name)}</option>`).join('');
+    const pl = PLANES.map(f => `<option value="${f.name}">${planeLabel(f.name)}</option>`).join('');
+    $('ppP').innerHTML = pl; $('ppQ').innerHTML = pl;
+  }
+  function wire(){
+    $('llA').onchange = e => { if(e.target.value === ll.b){ e.target.value = ll.a; return; } quiz.ll = null; buildQuiz('ll'); ll.a = e.target.value; ll.t = 0; ll.showAngle = false; render(); };
+    $('llB').onchange = e => { if(e.target.value === ll.a){ e.target.value = ll.b; return; } quiz.ll = null; buildQuiz('ll'); ll.b = e.target.value; ll.t = 0; ll.showAngle = false; render(); };
+    $('llExt').oninput = e => { ll.ext = +e.target.value; render(false); };
+    $('lpL').onchange = e => { quiz.lp = null; buildQuiz('lp'); setLP(e.target.value, lp.p); };
+    $('lpP').onchange = e => { quiz.lp = null; buildQuiz('lp'); setLP(lp.l, e.target.value); };
+    $('ppP').onchange = e => { if(e.target.value === pp.q){ e.target.value = pp.p; return; } quiz.pp = null; buildQuiz('pp'); setPP(e.target.value, pp.q, 0); };
+    $('ppQ').onchange = e => { if(e.target.value === pp.p){ e.target.value = pp.q; return; } quiz.pp = null; buildQuiz('pp'); setPP(pp.p, e.target.value, 0); };
+    $('ppModeCube').onclick = () => { pp.mode = 'cube'; render(); };
+    $('ppModeHinge').onclick = () => { pp.mode = 'hinge'; quiz.pp = null; buildQuiz('pp'); render(); };
+    $('ppTheta').oninput = e => { pp.theta = +e.target.value; render(false); infoPP(); };
+    $('ppPlay').onclick = () => { const to = pp.theta >= 180 ? 0 : 180; $('ppPlay').textContent = to === 0 ? '▶ 開く' : '▶ 閉じる'; animate(pp, 'theta', to, 3500); };
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+      tab = b.dataset.tab;
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+      ['ll', 'lp', 'pp'].forEach(k => $('panel-' + k).classList.toggle('hidden', k !== tab));
+      render();
+    });
+    $('viewReset').onclick = () => { view = { yaw: VIEW0.yaw, pitch: VIEW0.pitch }; draw(); };
+    $('viewTop').onclick = () => { view = { yaw: 0, pitch: Math.PI / 2 - 0.001 }; draw(); };
+    $('viewFront').onclick = () => { view = { yaw: 0, pitch: 0 }; draw(); };
+
+    // ドラッグで回す／辺をタップしてえらぶ
+    const fig = $('fig'); let drag = null;
+    fig.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: 0, edge: e.target.dataset ? e.target.dataset.edge : null }; fig.setPointerCapture(e.pointerId); fig.classList.add('drag'); });
+    fig.addEventListener('pointermove', e => {
+      if(!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+      view.yaw += dx * 0.01; view.pitch = Math.max(-1.45, Math.min(1.5707, view.pitch + dy * 0.01));
+      draw();
+    });
+    const end = () => {
+      if(drag && drag.moved < 6 && drag.edge && tab === 'll' && !(quiz.ll && !quiz.ll.done)){
+        const e = drag.edge;
+        if(ll.pick === 0 && e !== ll.b){ ll.a = e; ll.pick = 1; } else if(e !== ll.a){ ll.b = e; ll.pick = 0; }
+        quiz.ll = null; buildQuiz('ll'); ll.t = 0; ll.showAngle = false; render();
+      }
+      drag = null; fig.classList.remove('drag');
+    };
+    fig.addEventListener('pointerup', end); fig.addEventListener('pointercancel', end);
+  }
+
+  fillSelects(); buildWords(); ['ll', 'lp', 'pp'].forEach(buildQuiz); wire();
+  document.querySelector('.tab[data-tab="ll"]').click();
+})();
+</script>
+</body>
+</html>
