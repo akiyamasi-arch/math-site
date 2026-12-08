@@ -127,6 +127,35 @@
   .stars{font-size:34px;color:#F59E0B;letter-spacing:.1em;margin:4px 0 0;}
   .small{font-size:13px;color:var(--sub);margin:0 0 12px;}
   .learned{margin:0 0 8px;padding-left:1.3em;font-size:15px;line-height:1.8;}
+
+  /* 作図：道具・お手本 */
+  .hidden{display:none !important;}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;padding:4px;background:#F1F5F9;border-radius:var(--radius-md);}
+  .seg-btn{border:2px solid transparent;background:transparent;border-radius:6px;padding:8px 6px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--sub);line-height:1.4;}
+  .seg-btn:hover{color:var(--ink);}
+  .seg-btn[aria-pressed="true"]{background:#fff;border-color:var(--orange-800);color:var(--orange-900);}
+  .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+  .tool{border:2px solid var(--line);background:#fff;border-radius:var(--radius-md);padding:8px 4px;font-family:inherit;cursor:pointer;color:var(--ink);text-align:center;}
+  .tool .ic{display:block;font-size:22px;line-height:1.2;}
+  .tool .tn{display:block;font-size:14px;font-weight:700;}
+  .tool[aria-pressed="true"]{border-color:var(--orange-800);background:var(--orange-50);}
+  .tool.suggest{box-shadow:0 0 0 3px var(--focus);}
+  .compass-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin-bottom:10px;}
+  .compass-row .w{color:var(--sub);}
+  .keep[aria-pressed="true"]{background:#FDF4FF;border-color:#A21CAF;color:#86198F;}
+  .sub-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .msg{border-radius:var(--radius-md);padding:10px 14px;font-size:15px;margin-top:10px;border:1px solid var(--line);background:#F1F5F9;}
+  .msg.ok{background:#ECFDF5;border-color:#A7F3D0;color:#065f46;}
+  .msg.ng{background:#FEF3F2;border-color:#FECDCA;color:#912018;}
+  .demo-on .tools, .demo-on .compass-row{pointer-events:none;}
+  .tool.demo-press, .btn.demo-press{box-shadow:0 0 0 4px var(--orange-400);background:var(--orange-100);}
+  .demo-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 8px 4px;align-items:center;}
+  .demo-ctl .grow{flex:1 1 auto;}
+  .step{cursor:default;}
+  .step:hover{background:transparent;}
+  .step.now:hover{background:var(--orange-50);}
+  .step.fin .step-num{background:#047857;}
+  .step small{color:var(--sub);}
 </style>
 </head>
 <body>
@@ -141,7 +170,7 @@
 
 <div class="wrap">
   <h1>外接円・内接円の作図</h1>
-  <p class="lead">三角形の畑に、3つの角の杭すべてに水が届くスプリンクラー（外心）や、畑にちょうど収まる円形タンク（内心）を置くには？ コンパスと定規で、1段階ずつ作図して確かめます。頂点 A・B・C は指やマウスで動かせます。</p>
+  <p class="lead">三角形の畑に、3つの角の杭すべてに水が届くスプリンクラー（外心）や、畑にちょうど収まる円形タンク（内心）を置くには？ まず「お手本」で手順を見てから、自分でコンパス・定規を使って作図します。完成したら頂点 A・B・C を動かして確かめられます。</p>
 
   <div class="phases" role="tablist">
     <button class="phase" id="phaseBuild" role="tab" aria-selected="true">教科書どおりに作図する</button>
@@ -167,22 +196,41 @@
     <div class="card figure">
       <svg id="fig" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" aria-label="作図の図"></svg>
       <div id="figNote"></div>
+      <div class="demo-ctl hidden" id="demoCtl">
+        <button class="btn" id="dPrev">◀ 前へ</button>
+        <button class="btn" id="dAgain">↺ もう一度</button>
+        <button class="btn primary grow" id="dNext">次へ ▶</button>
+        <button class="btn" id="dAuto">▶ 通しで自動再生</button>
+      </div>
     </div>
 
     <div>
-      <div class="card">
-        <p class="section-title">作図の手順</p>
-        <div class="stepper">
-          <button class="btn" id="prevBtn">◀ 前へ</button>
-          <span class="progress" id="progress"></span>
-          <button class="btn primary" id="nextBtn">次へ ▶</button>
+      <div class="card" id="panelBuild">
+        <div class="seg" id="guideSwitch" role="group" aria-label="作図のしかた">
+          <button class="seg-btn" data-sub="demo" aria-pressed="true">👀 お手本を見る</button>
+          <button class="seg-btn" data-sub="self" aria-pressed="false">✋ 自分でやる</button>
         </div>
+        <p class="section-title">道具をえらぶ</p>
+        <div class="tools">
+          <button class="tool" data-tool="ruler" aria-pressed="false"><span class="ic">📏</span><span class="tn">定規</span></button>
+          <button class="tool" data-tool="compass" aria-pressed="true"><span class="ic">🧭</span><span class="tn">コンパス</span></button>
+          <button class="tool" data-tool="mark" aria-pressed="false"><span class="ic">✏️</span><span class="tn">交点に印</span></button>
+        </div>
+        <div class="compass-row hidden" id="compassRow">
+          <span class="w" id="compassWidth">コンパスはまだ開いていません</span>
+          <button class="btn keep" id="keepBtn" aria-pressed="false">幅を変えずに針だけ移す</button>
+        </div>
+        <div class="sub-actions" id="buildActions">
+          <button class="btn" id="undoBtn">↶ 1つ戻す</button>
+          <button class="btn" id="resetBtn">最初から</button>
+        </div>
+        <div class="msg" id="msg"></div>
+        <p class="section-title" style="margin-top:14px;">作図の手順（教科書と同じ）</p>
         <div class="steps" id="steps"></div>
-        <button class="reset" id="resetBtn">最初からやり直す</button>
       </div>
       <div class="answer pending" id="answer">
         <div class="label">わかったこと</div>
-        <div class="value" id="answerValue">手順を最後まで進めると表示されます</div>
+        <div class="value" id="answerValue">作図を最後まで進めると表示されます</div>
       </div>
     </div>
   </div>
@@ -253,10 +301,11 @@
 
   // ---- 状態 ----
   const PRESETS = {
-    acute:  [{x:140,y:370},{x:500,y:370},{x:290,y:110}],
+    // 辺ABの下にも、コンパスの弧の交点がおさまる余白をとっておく
+    acute:  [{x:140,y:315},{x:500,y:315},{x:290,y:55}],
     right:  [{x:170,y:290},{x:470,y:290},{x:245,y:160.10}],     // ∠C = 90°（ABが直径）
-    obtuse: [{x:110,y:380},{x:530,y:380},{x:250,y:300}],
-    equi:   [{x:170,y:390},{x:470,y:390},{x:320,y:130.19}]
+    obtuse: [{x:110,y:300},{x:530,y:300},{x:250,y:220}],
+    equi:   [{x:170,y:315},{x:470,y:315},{x:320,y:55.19}]
   };
   let P = PRESETS.acute.map(p => ({...p}));
   let mode = 'circum';      // 'circum' | 'in'
@@ -454,40 +503,7 @@
     $('figNote').innerHTML = r.note || '<p class="fig-note">方眼1マス＝1m。頂点 A・B・C をドラッグすると、作図もいっしょに動きます。</p>';
   }
 
-  // ---- 手順の文 ----
-  function stepsFor(){
-    const [A, B, C] = P;
-    if(mode === 'circum'){
-      const O = circumcenter(A, B, C);
-      return [
-        { lv: 1, t: 'コンパスを<b>辺ABの半分より長く</b>開き、点Aを中心に弧をかく。' },
-        { lv: 2, t: '<b>半径を変えずに</b>、点Bを中心に弧をかく。2つの弧は2点で交わる。' },
-        { lv: 3, t: '2つの交点を直線で結ぶ。これが辺ABの<b>垂直二等分線</b>。この線上の点は、<b>AとBから等しい距離</b>にある。' },
-        { lv: 4, t: '辺BCでも同じように、BとCを中心に同じ半径の弧をかく。' },
-        { lv: 5, t: '交点を結んで辺BCの垂直二等分線を引く。2本の交点を<b>O</b>とする。OはAとBから等距離、BとCからも等距離。' },
-        { lv: 6, t: `確かめ：辺CAの垂直二等分線（点線）も、<b>Oを通る</b>。OA＝OB＝OC＝${m(O.r)}m で、3つの頂点から等距離。この点Oが<b>外心</b>。` },
-        { lv: 7, t: `Oを中心、半径OA（${m(O.r)}m）で円をかくと、3つの頂点をすべて通る<b>外接円</b>ができる。` }
-      ];
-    }
-    const I = incenter(A, B, C);
-    return [
-      { lv: 1, t: 'コンパスを適当な長さに開き、頂点Aを中心に弧をかく。辺AB・ACと交わった2点に印をつける。' },
-      { lv: 2, t: 'その2点を中心に、<b>同じ半径で</b>弧をかき、交点を見つける。' },
-      { lv: 3, t: '頂点Aと交点を結ぶ。これが<b>∠Aの二等分線</b>。この線上の点は、<b>辺ABと辺ACから等しい距離</b>にある。' },
-      { lv: 4, t: '頂点Bでも同じように、弧を3つかく。' },
-      { lv: 5, t: 'Bと交点を結んで∠Bの二等分線を引く。2本の交点を<b>I</b>とする。Iは3つの辺から等距離。この点Iが<b>内心</b>。' },
-      { lv: 6, t: 'でも、まだ円の<b>半径</b>がわからない。辺BCへ垂線を引くために、Iを中心に、直線BCと2点で交わる弧をかく。' },
-      { lv: 7, t: 'その2点を中心に、同じ半径で弧をかき、交点を見つける。' },
-      { lv: 8, t: 'Iと交点を結ぶと、辺BCに<b>垂直</b>な直線になる。辺BCとの交点を<b>H</b>とすると、IHが内接円の半径。' },
-      { lv: 9, t: `確かめ：∠Cの二等分線（点線）も<b>Iを通る</b>。Iから3つの辺までの距離は、どれも${m(I.r)}m。` },
-      { lv: 10, t: `Iを中心、半径IH（${m(I.r)}m）で円をかくと、3つの辺すべてに接する<b>内接円</b>ができる。` }
-    ];
-  }
-  const LABELS = {
-    circum: ['三角形を確認', '① 弧をかく', '② 弧をかく', '③ 垂直二等分線', '④ 弧をかく', '⑤ 外心O', '⑥ 確かめ', '⑦ 外接円'],
-    in: ['三角形を確認', '① 弧をかく', '② 弧をかく', '③ 角の二等分線', '④ 弧をかく', '⑤ 内心I', '⑥ 弧をかく', '⑦ 弧をかく', '⑧ 垂線と接点H', '⑨ 確かめ', '⑩ 内接円']
-  };
-
+  // ---- わかったこと ----
   function summary(){
     const [A, B, C] = P;
     if(mode === 'circum'){
@@ -495,80 +511,641 @@
       const where = t.kind === 'acute' ? '今の三角形は<b>鋭角三角形</b>なので、外心は三角形の<b>内部</b>にあります。'
                   : t.kind === 'right' ? `今の三角形は∠${t.at}が直角の<b>直角三角形</b>なので、外心は<b>斜辺の中点</b>にあります。`
                   : `今の三角形は∠${t.at}が鈍角の<b>鈍角三角形</b>なので、外心は三角形の<b>外部</b>にあります。`;
-      return `外心は<b>3辺の垂直二等分線の交点</b>。3つの頂点から等しい距離にあるので、外接円の中心になります。<br>${where} 形を変えて確かめてみよう。`;
+      return `外心は<b>3辺の垂直二等分線の交点</b>。3つの頂点から等しい距離にあるので、外接円の中心になります。<br>${where} 頂点を動かしたり、上の「三角形の形」を変えたりして確かめてみよう。`;
     }
     return '内心は<b>3つの角の二等分線の交点</b>。3つの辺から等しい距離にあるので、内接円の中心になります。半径は、内心から辺に下ろした<b>垂線の長さ</b>です。内心は、どんな三角形でも必ず内部にあります。';
   }
 
+  // =====================================================================
+  //  作図：お手本を見る ⇔ 自分でやる（コンパス・定規・印を自分で使う）
+  // =====================================================================
+  const angAt = (c, p) => Math.atan2(p.y - c.y, p.x - c.x);
+  const polar = (c, r, t) => ({ x: c.x + r * Math.cos(t), y: c.y + r * Math.sin(t) });
+  const f1 = v => Math.round(v * 10) / 10;
+  const cInt = (c1, r1, c2, r2) => circleInt(c1, r1, c2, r2) || [];
+  const far = (arr, from) => arr.length ? arr.reduce((a, b) => dist(a, from) >= dist(b, from) ? a : b) : null;
+  const inside = (p, mg = 6) => !!p && p.x > mg && p.x < W - mg && p.y > mg && p.y < H - mg;
+  function lineInt(a, b, c, d){
+    const r = sub(b, a), s = sub(d, c), den = cross(r, s);
+    if(Math.abs(den) < 1e-9) return null;
+    return add(a, mul(r, cross(sub(c, a), s) / den));
+  }
+  function lineCircle(a, b, c, R){
+    const f = footOn(c, a, b), d = dist(c, f);
+    if(d > R) return [];
+    const h = Math.sqrt(R * R - d * d), u = unit(sub(b, a));
+    return [add(f, mul(u, -h)), add(f, mul(u, h))];
+  }
+  const COLB = { arc: '#7C8BA1', err: '#DC2626', hl: '#FF8D44' };
+
+  let K = null;                          // 作図の状態
+  let tool = 'compass';
+  const ruler = { first: null };
+  const comp = { needle: null, r: null, keep: false };
+  let pointer = null, pressing = false;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const demo = { on: false, step: 0, playing: false, cur: 0, auto: false, token: 0, cursor: null, ripple: null };
+  let guideSub = 'demo', selfSave = null;
+
+  const get = role => K.objs.find(o => o.role === role);
+  const has = role => !!get(role);
+  const V3 = () => K.T;
+
+  // 意味のある交点（手順で使う点）
+  function semPts(){
+    const s = [], [A, Bv, Cv] = V3();
+    const push = (key, p) => { if(p) s.push({ key, x: p.x, y: p.y }); };
+    if(K.md === 'circum'){
+      const a1 = get('cA'), a2 = get('cB');
+      if(a1 && a2) cInt(A, a1.r, Bv, a2.r).forEach((p, i) => push('X' + (i + 1), p));
+      const b1 = get('dB'), b2 = get('dC');
+      if(b1 && b2) cInt(Bv, b1.r, Cv, b2.r).forEach((p, i) => push('Y' + (i + 1), p));
+      const l1 = get('bisAB'), l2 = get('bisBC');
+      if(l1 && l2 && !K.pts.O) push('Opos', lineInt(l1.a, l1.b, l2.a, l2.b));
+    }else{
+      const v = get('vA');
+      if(v){ push('D1', add(A, mul(unit(sub(Bv, A)), v.r))); push('E1', add(A, mul(unit(sub(Cv, A)), v.r))); }
+      const d1 = get('dA'), e1 = get('eA');
+      if(d1 && e1) push('XA', far(cInt(d1.c, d1.r, e1.c, e1.r), A));
+      const w = get('vB');
+      if(w){ push('D2', add(Bv, mul(unit(sub(Cv, Bv)), w.r))); push('E2', add(Bv, mul(unit(sub(A, Bv)), w.r))); }
+      const d2 = get('dB'), e2 = get('eB');
+      if(d2 && e2) push('XB', far(cInt(d2.c, d2.r, e2.c, e2.r), Bv));
+      const l1 = get('bisA'), l2 = get('bisB');
+      if(l1 && l2 && !K.pts.I) push('Ipos', lineInt(l1.a, l1.b, l2.a, l2.b));
+      const pi = get('pI');
+      if(pi){ const [p1, p2] = lineCircle(Bv, Cv, pi.c, pi.r); push('P1', p1); push('P2', p2); }
+      const q1 = get('q1'), q2 = get('q2');
+      if(q1 && q2) push('Qpt', far(cInt(q1.c, q1.r, q2.c, q2.r), K.pts.I));
+      if(has('perp') && !K.pts.H) push('Hpos', footOn(K.pts.I, Bv, Cv));
+    }
+    return s;
+  }
+  function candidates(){
+    const list = Object.keys(K.pts).map(k => ({ key: k, named: true, x: K.pts[k].x, y: K.pts[k].y }));
+    semPts().forEach(q => { if(!list.some(p => dist(p, q) < 2.5)) list.push(q); });
+    return list;
+  }
+  const ptOf = key => K.pts[key] || semPts().find(p => p.key === key) || null;
+  function snapRadius(){ const m = svg.getScreenCTM(); const sc = m ? m.a : 1; return Math.max(14, 22 / sc); }
+  // 2つの点がほぼ重なるときは、いまの手順で使う点（オレンジの丸）を優先する
+  function snap(pos){
+    let best = null, bd = snapRadius();
+    const i = curStep(), pri = i >= 0 ? hlKeys(steps()[i]) : [];
+    const all = Object.keys(K.pts).map(k => ({ key: k, named: true, x: K.pts[k].x, y: K.pts[k].y })).concat(semPts());
+    all.forEach(c => { const d = dist(c, pos) - (pri.includes(c.key) ? 4 : 0); if(d < bd){ bd = d; best = c; } });
+    return best;
+  }
+  const NAME = { D1: '弧と辺の交点', E1: '弧と辺の交点', D2: '弧と辺の交点', E2: '弧と辺の交点', P1: '弧と直線BCの交点', P2: '弧と直線BCの交点' };
+  const nameOf = k => K.pts[k] ? k : (NAME[k] || '交点');
+  const sideName = (p, q) => '辺' + [p, q].sort().join('');
+
+  // ---- 弧の形（交点のまわりだけをかく） ----
+  function pairRanges(c, other, r){
+    const base = angAt(c, other), t0 = Math.acos(Math.min(1, (dist(c, other) / 2) / r));
+    return [[base + t0, 0.3], [base - t0, 0.3]];
+  }
+  function vertexRanges(V, p, q){
+    const u1 = unit(sub(p, V)), u2 = unit(sub(q, V));
+    const half = Math.acos(Math.max(-1, Math.min(1, dot(u1, u2)))) / 2;
+    return [[angAt({ x: 0, y: 0 }, add(u1, u2)), half + 0.18]];
+  }
+  const sideLine = () => [V3()[1], V3()[2]];
+
+  // ---- 弧の種類 ----
+  function pairOK(p, q, r){ return cInt(p, r, q, r).every(x => inside(x)); }
+  function fitPairR(p, q){
+    const L = dist(p, q);
+    for(let h = L * 0.5; h >= 12; h -= 2){ const r = Math.sqrt(L * L / 4 + h * h); if(pairOK(p, q, r)) return r; }
+    return L / 2 + 10;
+  }
+  // 線分の垂直二等分線のための弧（c を中心、相手 o）
+  function pairArc(role, cKey, oKey, same){
+    return {
+      role, center: cKey, same,
+      check(r){
+        const c = ptOf(cKey), o = ptOf(oKey);
+        if(r <= dist(c, o) / 2 + 2) return { ng: `コンパスの開きが<b>${sideName(cKey, oKey)}の半分以下</b>です。これでは反対側からかく弧と交わりません。<b>半分より長く</b>開きましょう。` };
+        if(!pairOK(c, o, r)) return { info: '開きすぎて、交点が図の外に出てしまいます。もう少しせまく開きましょう。' };
+        return null;
+      },
+      ranges(r){ return pairRanges(ptOf(cKey), ptOf(oKey), r); },
+      demoR(){ return fitPairR(ptOf(cKey), ptOf(oKey)); },
+      pencil(r){ const c = ptOf(cKey), o = ptOf(oKey); return polar(c, r, angAt(c, o) - Math.acos(Math.min(1, dist(c, o) / 2 / r)) - 0.12); }
+    };
+  }
+  // 角の頂点を中心に、2辺と交わる弧
+  function vertexArc(role, vKey, pKey, qKey){
+    return {
+      role, center: vKey,
+      check(r){
+        const V = ptOf(vKey), mn = Math.min(dist(V, ptOf(pKey)), dist(V, ptOf(qKey)));
+        if(r < 16) return { info: '幅が小さすぎます。もう少し開きましょう。' };
+        if(r > mn - 4) return { ng: `弧が<b>${sideName(vKey, pKey)}・${sideName(vKey, qKey)}の両方と交わる</b>ように、もう少しせまく開きましょう。` };
+        return null;
+      },
+      ranges(){ return vertexRanges(ptOf(vKey), ptOf(pKey), ptOf(qKey)); },
+      demoR(){ const V = ptOf(vKey); return Math.max(32, Math.min(dist(V, ptOf(pKey)), dist(V, ptOf(qKey))) * 0.3); },
+      pencil(r){ const V = ptOf(vKey); return polar(V, r, vertexRanges(V, ptOf(pKey), ptOf(qKey))[0][0]); }
+    };
+  }
+  // 2点 c・o から同じ半径の弧をかき、from から遠いほうの交点を使う
+  function rhombArc(role, cKey, oKey, fromKey, same, demoFrom){
+    const target = r => far(cInt(ptOf(cKey), r, ptOf(oKey), r), ptOf(fromKey));
+    return {
+      role, center: cKey, same,
+      check(r){
+        if(r <= dist(ptOf(cKey), ptOf(oKey)) / 2 + 2) return { ng: 'コンパスの開きが短くて、もう一方の点からかく弧と交わりません。<b>2点の間の半分より長く</b>開きましょう。' };
+        if(!inside(target(r))) return { info: '開きすぎて、交点が図の外に出てしまいます。もう少しせまく開きましょう。' };
+        return null;
+      },
+      ranges(r){ const c = ptOf(cKey), X = target(r); return [[X ? angAt(c, X) : 0, 0.32]]; },
+      demoR(){ return get(demoFrom).r; },
+      pencil(r){ const c = ptOf(cKey), X = target(r); return polar(c, r, (X ? angAt(c, X) : 0) + 0.18); }
+    };
+  }
+  // I を中心に、直線BCと2点で交わる弧
+  function perpArc(){
+    const geo = () => { const [Bv, Cv] = sideLine(), I = K.pts.I, Hh = footOn(I, Bv, Cv); return { Bv, Cv, I, Hh, d: dist(I, Hh) }; };
+    return {
+      role: 'pI', center: 'I',
+      check(r){
+        const g = geo();
+        if(r <= g.d + 3) return { ng: '弧が<b>直線BCと2点で交わる</b>ように、I から辺BCまでの距離より長く開きましょう。' };
+        if(!lineCircle(g.Bv, g.Cv, g.I, r).every(p => inside(p))) return { info: '開きすぎて、交点が図の外に出てしまいます。もう少しせまく開きましょう。' };
+        return null;
+      },
+      ranges(r){ const g = geo(); return [[angAt(g.I, g.Hh), Math.acos(Math.min(1, g.d / r)) + 0.22]]; },
+      demoR(){ const g = geo(); return Math.max(g.d * 1.45, g.d + 24); },
+      pencil(r){ const g = geo(); return polar(g.I, r, angAt(g.I, g.Hh) - 0.25); }
+    };
+  }
+  function bisLine(role, k1, k2){
+    return { role, ends: [k1, k2], make(){ const p = ptOf(k1), q = ptOf(k2), n = unit(sub(q, p)); return { a: add(p, mul(n, -1400)), b: add(q, mul(n, 1400)) }; } };
+  }
+  function rayLine(role, vKey, xKey, s1, s2){
+    return { role, ends: [vKey, xKey], make(){ const V = ptOf(vKey), w = unit(sub(ptOf(xKey), V)); return { a: V, b: rayHit(V, w, ptOf(s1), ptOf(s2)) || add(V, mul(w, 400)) }; } };
+  }
+
+  // ---- 手順の定義（教科書の手順と同じ） ----
+  const STEPS = {
+    circum: [
+      { tool: 'compass', t: 'コンパスを<b>辺ABの半分より長く</b>開き、点Aを中心に弧をかく。<br><small>針を A にタップ → 鉛筆を置く位置をタップ</small>', arcs: [pairArc('cA', 'A', 'B')],
+        tip: '辺ABの半分より長く開かないと、Bからかく弧と交わりません。' },
+      { tool: 'compass', t: '<b>半径を変えずに</b>、点Bを中心に弧をかく。2つの弧は2点で交わる。<br><small>「幅を変えずに針だけ移す」を押して B をタップ</small>', arcs: [pairArc('cB', 'B', 'A', 'cA')],
+        tip: '半径が同じなので、2つの交点はどちらも <b>AとBから等しい距離</b>にあります。' },
+      { tool: 'ruler', t: '2つの交点を<b>定規</b>で結ぶ。これが辺ABの<b>垂直二等分線</b>。', line: bisLine('bisAB', 'X1', 'X2'),
+        tip: '垂直二等分線上の点は、どれも <b>A・Bから等しい距離</b>にあります。' },
+      { tool: 'compass', t: '辺BCでも同じように、<b>BとCを中心に同じ半径</b>の弧をかく。<br><small>B に弧 →「幅を変えずに針だけ移す」→ C に弧</small>', arcs: [pairArc('dB', 'B', 'C'), pairArc('dC', 'C', 'B', 'dB')],
+        tip: '辺BCの半分より長く開いて、幅を変えずに B・C から弧をかきます。' },
+      { tool: 'ruler', t: '交点を結んで、辺BCの<b>垂直二等分線</b>を引く。', line: bisLine('bisBC', 'Y1', 'Y2'),
+        tip: 'この線上の点は <b>B・Cから等しい距離</b>にあります。' },
+      { tool: 'mark', t: '2本の垂直二等分線の交点に<b>印</b>をつけ、<b>O</b> とする（外心）。', mark: { key: 'Opos', name: 'O' },
+        tip: 'O は A・B から等距離で、B・C からも等距離。だから <b>OA＝OB＝OC</b>。' },
+      { tool: 'compass', t: '針を O、鉛筆を A に合わせて、<b>半径 OA</b> の円をかく（外接円）。', circle: { role: 'circO', center: 'O', through: 'A' },
+        tip: 'OA＝OB＝OC なので、この円は3つの頂点をすべて通ります。' }
+    ],
+    in: [
+      { tool: 'compass', t: '頂点Aを中心に、<b>辺AB・ACの両方と交わる</b>弧をかく。<br><small>針を A にタップ → 鉛筆を置く位置をタップ</small>', arcs: [vertexArc('vA', 'A', 'B', 'C')],
+        tip: '弧と辺の2つの交点は、Aから<b>同じ距離</b>にあります。' },
+      { tool: 'compass', t: '弧と辺の2つの交点を中心に、<b>同じ半径で</b>弧をかく。<br><small>1つめをかいたら「幅を変えずに針だけ移す」</small>', arcs: [rhombArc('dA', 'D1', 'E1', 'A', null, 'vA'), rhombArc('eA', 'E1', 'D1', 'A', 'dA')],
+        tip: '同じ半径でかくので、A・2つの交点・弧の交点で<b>ひし形</b>ができます。' },
+      { tool: 'ruler', t: '頂点Aと弧の交点を<b>定規</b>で結ぶ。これが<b>∠Aの二等分線</b>。', line: rayLine('bisA', 'A', 'XA', 'B', 'C'),
+        tip: 'ひし形の対角線なので ∠A を半分に分けます。線上の点は <b>辺AB・ACから等しい距離</b>。' },
+      { tool: 'compass', t: '頂点Bでも同じように、弧を3つかく。', arcs: [vertexArc('vB', 'B', 'C', 'A'), rhombArc('dB', 'D2', 'E2', 'B', null, 'vB'), rhombArc('eB', 'E2', 'D2', 'B', 'dB')],
+        tip: '∠B でも、A のときと同じ手順をくり返します。' },
+      { tool: 'ruler', t: 'Bと弧の交点を結んで、<b>∠Bの二等分線</b>を引く。', line: rayLine('bisB', 'B', 'XB', 'C', 'A'),
+        tip: 'この線上の点は <b>辺BA・BCから等しい距離</b>にあります。' },
+      { tool: 'mark', t: '2本の二等分線の交点に<b>印</b>をつけ、<b>I</b> とする（内心）。', mark: { key: 'Ipos', name: 'I' },
+        tip: 'I は3つの辺から等しい距離。これが<b>内心</b>です。' },
+      { tool: 'compass', t: '半径を知るため、辺BCへ垂線を引く。I を中心に、<b>直線BCと2点で交わる</b>弧をかく。', arcs: [perpArc()],
+        tip: 'まだ円の<b>半径</b>がわかりません。I から辺BCへ垂線を下ろして求めます。' },
+      { tool: 'compass', t: 'その2点を中心に、<b>同じ半径で</b>弧をかく。', arcs: [rhombArc('q1', 'P1', 'P2', 'I', null, 'pI'), rhombArc('q2', 'P2', 'P1', 'I', 'q1')],
+        tip: '2点から同じ距離の点を、I の反対側に見つけます。' },
+      { tool: 'ruler', t: 'I と弧の交点を<b>定規</b>で結ぶ。辺BCに<b>垂直</b>な直線になる。', line: { role: 'perp', ends: ['I', 'Qpt'], make(){ const I = K.pts.I, q = ptOf('Qpt'); return { a: I, b: add(q, mul(sub(q, I), 0.15)) }; } },
+        tip: 'I と、BC をはさんだ反対側の交点を結ぶと、BC に垂直になります。' },
+      { tool: 'mark', t: '垂線と辺BCの交点に<b>印</b>をつけ、<b>H</b> とする。IH が半径。', mark: { key: 'Hpos', name: 'H' },
+        tip: '垂線の長さ IH が、I から辺BCまでの距離＝<b>内接円の半径</b>です。' },
+      { tool: 'compass', t: '針を I、鉛筆を H に合わせて、<b>半径 IH</b> の円をかく（内接円）。', circle: { role: 'circI', center: 'I', through: 'H' },
+        tip: 'I から3つの辺までの距離はどれも IH。だから円は3つの辺すべてに接します。' }
+    ]
+  };
+  const steps = () => STEPS[K.md];
+  const stepDone = st => st.arcs ? st.arcs.every(a => has(a.role)) : st.line ? has(st.line.role) : st.mark ? !!K.pts[st.mark.name] : has(st.circle.role);
+  const curStep = () => steps().findIndex(st => !stepDone(st));
+  const nextArc = st => st.arcs.find(a => !has(a.role));
+  function hlKeys(st){
+    if(st.arcs){ const a = nextArc(st); return a && !comp.needle ? [a.center] : []; }
+    if(st.line) return st.line.ends.filter(k => !(ruler.first && ruler.first.key === k));
+    if(st.mark) return [st.mark.key];
+    return comp.needle ? [st.circle.through] : [st.circle.center];
+  }
+  const TOOLNAME = { ruler: '定規', compass: 'コンパス', mark: '交点に印' };
+
+  // ---- 状態づくり ----
+  function newProblem(){
+    K = { md: mode, T: P, objs: [], pts: { A: P[0], B: P[1], C: P[2] }, history: [], done: false, err: null, demo: false };
+    ruler.first = null; comp.needle = null; comp.r = null; comp.keep = false;
+    setTool('compass');
+    info('手順にそって、道具をえらんで図をタップしていきます。図の<b>オレンジの丸</b>が、次にタップする点です。');
+    renderBuild();
+  }
+  function say(type, html){ const m = $('msg'); m.className = 'msg' + (type === 'ok' ? ' ok' : type === 'ng' ? ' ng' : ''); m.innerHTML = html; }
+  function info(html){ say('info', html); }
+  function mistake(html, errObj){ K.err = errObj || null; say('ng', html); }
+  function pushHistory(){ K.history.push(JSON.stringify({ objs: K.objs, pts: K.pts })); }
+  function addObj(o, msg){ pushHistory(); K.objs.push(o); say('ok', msg); checkDone(); }
+  function checkDone(){
+    if(!K.done && curStep() < 0){
+      K.done = true; comp.needle = null; ruler.first = null;
+      say('ok', `🎉 ${K.md === 'circum' ? '外接円' : '内接円'}が完成！ 頂点 A・B・C をドラッグすると、作図もいっしょに動きます。`);
+    }
+  }
+
+  /* ---- 道具の操作 ---- */
+  function rulerTap(s, st){
+    if(!ruler.first){
+      if(!s) return info('定規は<b>2つの点を結ぶ</b>道具です。まず点の上をタップしてください。');
+      ruler.first = s;
+      return info(`${nameOf(s.key)} を選びました。結ぶもう1つの点をタップしてください。`);
+    }
+    const a = ruler.first; ruler.first = null;
+    if(!s) return info('2つめも<b>点の上</b>をタップしてください（もう一度1つめから）。');
+    if(a.key === s.key) return info('同じ点です。ちがう2つの点を結びます。');
+    if(!st.line) return info(`この手順では<b>${TOOLNAME[st.tool]}</b>を使います。`);
+    const want = [...st.line.ends].sort().join('|'), got = [a.key, s.key].sort().join('|');
+    if(want !== got) return info('その2点を結ぶ線は、この手順では使いません。手順の文と、図の<b>オレンジの丸</b>を見よう。');
+    const ln = st.line.make();
+    addObj({ kind: 'line', a: ln.a, b: ln.b, role: st.line.role }, { bisAB: '辺ABの<b>垂直二等分線</b>が引けました。', bisBC: '辺BCの<b>垂直二等分線</b>が引けました。', bisA: '<b>∠Aの二等分線</b>が引けました。', bisB: '<b>∠Bの二等分線</b>が引けました。', perp: '辺BCに<b>垂直な直線</b>が引けました。' }[st.line.role]);
+  }
+  function compassTap(s, pos, st, free){
+    if(!comp.needle){
+      if(!s) return info('コンパスの<b>針は点の上</b>に置きます。点をタップしてください。');
+      if(st.arcs){
+        const a = nextArc(st);
+        if(s.key !== a.center) return info(`いまは <b>${nameOf(a.center)}</b>${K.pts[a.center] ? '' : '（オレンジの丸）'} に針を置きます。`);
+        if(comp.keep && comp.r){ comp.keep = false; return drawArc(a, comp.r, true); }
+      }else if(st.circle){
+        if(s.key !== st.circle.center) return info(`円の中心は <b>${st.circle.center}</b> です。針を ${st.circle.center} に置きましょう。`);
+        comp.keep = false;
+      }else return info(`この手順では<b>${TOOLNAME[st.tool]}</b>を使います。`);
+      comp.needle = s;
+      return info(`針を <b>${nameOf(s.key)}</b> に置きました。次に<b>鉛筆を置く位置</b>をタップ（押したまま動かすと幅を調整できます）。`);
+    }
+    const c = comp.needle; comp.needle = null;
+    const r = (s && !free) ? dist(c, s) : dist(c, pos);
+    if(r < 10) return info('幅が小さすぎます。もう一度、針を置くところから。');
+    if(st.circle){
+      const ctr = K.pts[st.circle.center], want = dist(ctr, K.pts[st.circle.through]);
+      if(Math.abs(r - want) > 3){
+        return mistake(st.circle.center === 'O'
+          ? '外接円の半径は <b>OA</b>（O から頂点まで）です。針を O に置き、鉛筆を <b>A</b> に合わせましょう。'
+          : '内接円の半径は <b>IH</b>（I から辺に下ろした垂線の長さ）です。鉛筆を <b>H</b> に合わせましょう。' + (s && 'ABC'.includes(s.key) ? '<br>頂点に合わせると、辺からはみ出す円になります。' : ''),
+          { kind: 'circle', c: ctr, r });
+      }
+      comp.r = want;
+      return addObj({ kind: 'circle', c: ctr, r: want, role: st.circle.role }, st.circle.center === 'O' ? '外接円がかけました。3つの頂点をすべて通っています。' : '内接円がかけました。3つの辺すべてに接しています。');
+    }
+    drawArc(nextArc(st), r, false);
+  }
+  function drawArc(a, r, kept){
+    const c = ptOf(a.center);
+    if(a.same){
+      const o = get(a.same);
+      if(Math.abs(o.r - r) > 1)
+        return mistake('この弧は、1つめと<b>同じ幅</b>でかきます。幅がちがうと、交点を結んだ線がずれてしまいます。<br>「<b>幅を変えずに針だけ移す</b>」を押してから針を置きましょう。', { kind: 'arc', c, r, ranges: a.ranges(r) });
+    }
+    const ck = a.check(r);
+    if(ck && ck.ng) return mistake(ck.ng, { kind: 'circle', c, r });
+    if(ck && ck.info) return info(ck.info);
+    comp.r = r;
+    const st = steps()[curStep()], idx = st.arcs.indexOf(a), nx = st.arcs[idx + 1];
+    addObj({ kind: 'arc', c, r, ranges: a.ranges(r), role: a.role },
+      nx ? (nx.same ? '弧をかきました。次は<b>幅を変えずに</b>、もう一方の点を中心に弧をかきます。' : '弧をかきました。次の弧をかきましょう。')
+         : (kept || a.same ? '同じ幅で弧がかけました。弧が交わっています。' : '弧がかけました。'));
+  }
+  function markTap(s, st){
+    if(!s) return info('<b>交点の上</b>をタップしてください。');
+    if(!st.mark) return info(`この手順では<b>${TOOLNAME[st.tool]}</b>を使います。`);
+    if(s.key !== st.mark.key) return info(K.pts[s.key] ? `${s.key} にはもう名前がついています。` : 'その交点ではありません。手順の文と、図の<b>オレンジの丸</b>を見よう。');
+    pushHistory(); K.pts[st.mark.name] = { x: s.x, y: s.y };
+    say('ok', { O: '交点を <b>O</b> としました。これが<b>外心</b>です。', I: '交点を <b>I</b> としました。これが<b>内心</b>です。', H: '交点を <b>H</b> としました。IH が内接円の半径です。' }[st.mark.name]);
+    checkDone();
+  }
+  function onBuildTap(pos, free){
+    if(K.done) return;
+    K.err = null;
+    const s = snap(pos), st = steps()[curStep()];
+    if(tool === 'ruler') rulerTap(s, st);
+    else if(tool === 'compass') compassTap(s, pos, st, free);
+    else markTap(s, st);
+    renderBuild();
+  }
+
+  /* ---- 図 ---- */
+  function demoOverlay(){
+    let s = '';
+    if(!demo.on) return s;
+    if(demo.ripple){ const k = demo.ripple.k; s += `<circle cx="${f1(demo.ripple.x)}" cy="${f1(demo.ripple.y)}" r="${f1(6 + 20 * k)}" fill="none" stroke="${COLB.hl}" stroke-width="3" opacity="${f1(1 - k)}"/>`; }
+    if(demo.cursor){ const c = demo.cursor; s += `<g transform="translate(${f1(c.x)},${f1(c.y)})"><path d="M0,0 L0,24 L6.5,18 L11,28 L15.5,26 L11,16.5 L19,16.5 Z" fill="#1E293B" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>`; }
+    return s;
+  }
+  const arcD = (c, r, m0, h, col, w, extra = '') => `<path d="${arcPath(c, r, m0 - h, m0 + h)}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" ${extra}/>`;
+  function renderBuildFigure(){
+    if(K.done){
+      svg.innerHTML = figureHTML(P, mode, MAX[mode], false, true).html + demoOverlay();
+      return;
+    }
+    const [A, Bv, Cv] = V3(), G = mul(add(add(A, Bv), Cv), 1 / 3);
+    const s = [];
+    s.push(`<defs><pattern id="grid" width="${UNIT}" height="${UNIT}" patternUnits="userSpaceOnUse"><path d="M${UNIT},0 L0,0 0,${UNIT}" fill="none" stroke="#E6EAF0" stroke-width="1"/></pattern></defs>`);
+    s.push(`<rect width="${W}" height="${H}" fill="#FCFDF8"/><rect width="${W}" height="${H}" fill="url(#grid)"/>`);
+    s.push(`<polygon points="${V3().map(p => `${f1(p.x)},${f1(p.y)}`).join(' ')}" fill="rgba(132,204,22,.13)" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>`);
+    if(K.md === 'in' && has('pI')){ const u = unit(sub(Cv, Bv)); s.push(seg(add(Bv, mul(u, -400)), add(Cv, mul(u, 400)), '#94a3b8', 1.4, 'stroke-dasharray="2 5"')); }
+    K.objs.forEach(o => {
+      if(o.kind === 'arc') o.ranges.forEach(([m0, h]) => s.push(arcD(o.c, o.r, m0, h, COLB.arc, 1.8)));
+      else if(o.kind === 'line') s.push(seg(o.a, o.b, o.role === 'perp' ? 'var(--blue)' : K.md === 'circum' ? 'var(--orange-800)' : 'var(--teal)', 2.6));
+      else if(o.kind === 'circle') s.push(`<circle cx="${f1(o.c.x)}" cy="${f1(o.c.y)}" r="${f1(o.r)}" fill="rgba(29,78,216,.06)" stroke="var(--blue)" stroke-width="3"/>`);
+    });
+    if(K.err){
+      const e = K.err, da = 'stroke-dasharray="6 5"';
+      if(e.kind === 'circle') s.push(`<circle cx="${f1(e.c.x)}" cy="${f1(e.c.y)}" r="${f1(e.r)}" fill="none" stroke="${COLB.err}" stroke-width="2" ${da}/>`);
+      else if(e.kind === 'arc') e.ranges.forEach(([m0, h]) => s.push(arcD(e.c, e.r, m0, h, COLB.err, 2, da)));
+    }
+    const cands = candidates();
+    cands.filter(c => !c.named).forEach(c => s.push(`<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="4" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`));
+    const i = curStep();
+    if(i >= 0){
+      const keys = hlKeys(steps()[i]);
+      cands.filter(c => keys.includes(c.key)).forEach(c => s.push(`<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="15" fill="none" stroke="${COLB.hl}" stroke-width="3"><animate attributeName="r" values="11;17;11" dur="1.4s" repeatCount="indefinite"/></circle>`));
+    }
+    // 頂点と、名前のついた点
+    V3().forEach((p, k) => s.push(dotAt(p, 7, '#fff', '#334155') + label(outward(p, G, 22), 'ABC'[k], '#334155')));
+    if(K.pts.O) s.push(dotAt(K.pts.O, 6.5, 'var(--ink)', '#fff') + label(add(K.pts.O, { x: 16, y: -14 }), 'O', 'var(--ink)', '', 18));
+    if(K.pts.I) s.push(dotAt(K.pts.I, 6.5, 'var(--ink)', '#fff') + label(add(K.pts.I, { x: 15, y: -15 }), 'I', 'var(--ink)', '', 18));
+    if(K.pts.H) s.push(dotAt(K.pts.H, 5, '#fff', 'var(--blue)') + label(outward(K.pts.H, K.pts.I, 18), 'H', 'var(--blue)'));
+    // 操作中のプレビュー
+    if(pointer){
+      const sp = snap(pointer), tgt = sp || pointer;
+      if(sp) s.push(`<circle cx="${f1(sp.x)}" cy="${f1(sp.y)}" r="10" fill="rgba(255,141,68,.18)" stroke="${COLB.hl}" stroke-width="1.5"/>`);
+      if(tool === 'ruler' && ruler.first) s.push(seg(ruler.first, tgt, '#64748b', 1.6, 'stroke-dasharray="5 4"'));
+      if(tool === 'compass' && comp.needle){
+        const t2 = demo.on ? pointer : tgt, r = dist(comp.needle, t2);
+        s.push(`<circle cx="${f1(comp.needle.x)}" cy="${f1(comp.needle.y)}" r="${f1(r)}" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4"/>` + seg(comp.needle, t2, '#64748b', 1.4));
+      }
+      if(tool === 'compass' && !comp.needle && comp.keep && comp.r && sp) s.push(`<circle cx="${f1(sp.x)}" cy="${f1(sp.y)}" r="${f1(comp.r)}" fill="none" stroke="#A21CAF" stroke-width="1.4" stroke-dasharray="5 4"/>`);
+    }
+    if(tool === 'ruler' && ruler.first) s.push(`<circle cx="${f1(ruler.first.x)}" cy="${f1(ruler.first.y)}" r="9" fill="none" stroke="#64748b" stroke-width="2"/>`);
+    if(tool === 'compass' && comp.needle) s.push(`<path d="M${f1(comp.needle.x)},${f1(comp.needle.y - 16)} l-5,-12 h10 z" fill="#64748b"/>`);
+    svg.innerHTML = s.join('') + demoOverlay();
+  }
+
   function renderSteps(){
-    const steps = stepsFor();
-    $('steps').innerHTML = steps.map((st, i) =>
-      `<div class="step${st.lv > level ? ' dim' : ''}${st.lv === level ? ' now' : ''}" data-lv="${st.lv}">
-         <div class="step-num">${i + 1}</div><div class="step-body">${st.t}</div></div>`).join('');
-    $('progress').textContent = `${LABELS[mode][level]}（${level}/${MAX[mode]}）`;
-    $('prevBtn').disabled = level <= 0;
-    $('nextBtn').disabled = level >= MAX[mode];
-    $('nextBtn').textContent = level >= MAX[mode] ? '完成' : '次へ ▶';
-    const done = level >= MAX[mode];
-    $('answer').classList.toggle('pending', !done);
-    $('answerValue').innerHTML = done ? summary() : '手順を最後まで進めると表示されます';
+    const cur = curStep();
+    $('steps').innerHTML = steps().map((st, i) => {
+      const d = stepDone(st);
+      return `<div class="step${d ? ' fin' : i === cur ? ' now' : ' dim'}"><div class="step-num">${d ? '✓' : i + 1}</div><div class="step-body">${st.t}</div></div>`;
+    }).join('');
   }
-
-  function goTo(n, animate = true){
-    level = Math.max(0, Math.min(MAX[mode], n));
-    draw(animate);
+  function renderBuild(){
+    renderBuildFigure();
+    document.querySelectorAll('.tool').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+    const i = K.done ? -1 : curStep();
+    document.querySelectorAll('.tool').forEach(b => b.classList.toggle('suggest', i >= 0 && steps()[i].tool === b.dataset.tool && b.dataset.tool !== tool));
+    $('compassRow').classList.toggle('hidden', tool !== 'compass' || K.done);
+    $('compassWidth').textContent = comp.r ? 'コンパスは前にかいた幅で開いています' : 'コンパスはまだ開いていません';
+    $('keepBtn').disabled = !comp.r;
+    $('keepBtn').setAttribute('aria-pressed', String(comp.keep));
+    $('undoBtn').disabled = K.history.length === 0 || K.done;
+    document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sub === (demo.on ? 'demo' : 'self'))));
+    $('panelBuild').classList.toggle('demo-on', demo.on);
+    $('buildActions').classList.toggle('hidden', demo.on);
+    $('demoCtl').classList.toggle('hidden', !demo.on);
+    if(demo.on) renderDemoCtl();
     renderSteps();
+    $('answer').classList.toggle('pending', !K.done);
+    $('answerValue').innerHTML = K.done ? summary() : '作図を最後まで進めると表示されます';
+    const how = tool === 'ruler' ? '定規：結ぶ2つの点を順にタップ'
+      : tool === 'compass' ? (comp.keep ? 'コンパス：幅はそのまま。針を置く点をタップ' : 'コンパス：針を置く点 → 鉛筆を置く位置の順にタップ')
+      : '交点に印：名前をつける交点をタップ';
+    $('figNote').innerHTML = '<p class="fig-note">' + (demo.on ? demoNote()
+      : K.done ? '<b>完成！</b> 頂点 A・B・C をドラッグすると、作図もいっしょに動きます。方眼1マス＝1m。'
+      : `<b>いま：</b>${steps()[i].t.split('<br>')[0]}<br>${how}`) + '</p>';
   }
-
-  $('steps').addEventListener('click', e => {
-    const el = e.target.closest('.step'); if(!el) return;
-    const lv = +el.dataset.lv;
-    goTo(lv === level ? lv - 1 : lv);     // いまの段階をもう一度押すと1つ戻る
+  function setTool(t){
+    tool = t; ruler.first = null; comp.needle = null;
+    if(t !== 'compass') comp.keep = false;
+    if(K) renderBuild();
+  }
+  document.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+  $('keepBtn').addEventListener('click', () => { if(!comp.r) return; comp.keep = !comp.keep; comp.needle = null; renderBuild(); });
+  $('undoBtn').addEventListener('click', () => {
+    if(!K.history.length) return;
+    const h = JSON.parse(K.history.pop());
+    K.objs = h.objs; K.pts = h.pts; K.err = null; K.pts.A = P[0]; K.pts.B = P[1]; K.pts.C = P[2];
+    ruler.first = null; comp.needle = null; comp.keep = false;
+    const arcs = K.objs.filter(o => o.kind === 'arc');
+    comp.r = arcs.length ? arcs[arcs.length - 1].r : null;
+    info('1つ戻しました。');
+    renderBuild();
   });
-  $('prevBtn').addEventListener('click', () => goTo(level - 1));
-  $('nextBtn').addEventListener('click', () => goTo(level + 1));
-  $('resetBtn').addEventListener('click', () => goTo(0));
-  document.addEventListener('keydown', e => {
-    if(e.target.closest('input,textarea') || $('buildPhase').hidden) return;
-    if(e.key === 'ArrowRight') goTo(level + 1);
-    if(e.key === 'ArrowLeft') goTo(level - 1);
+  $('resetBtn').addEventListener('click', () => newProblem());
+
+  /* ---- お手本（本物の道具の処理を使って、カーソルを動かして見せる） ---- */
+  function demoActs(st){
+    const acts = [{ tool: st.tool }];
+    if(st.arcs) st.arcs.forEach(a => {
+      if(a.same) acts.push({ keep: true }, { tap: () => ptOf(a.center) });
+      else acts.push({ tap: () => ptOf(a.center) }, { tap: () => a.pencil(a.demoR()), free: true });
+    });
+    else if(st.line) st.line.ends.forEach(k => acts.push({ tap: () => ptOf(k) }));
+    else if(st.mark) acts.push({ tap: () => ptOf(st.mark.key) });
+    else acts.push({ tap: () => K.pts[st.circle.center] }, { tap: () => K.pts[st.circle.through] });
+    return acts;
+  }
+  const DEMO_INTRO = 'お手本では、作図を<b>1手順ずつ</b>やって見せます。どの道具をえらび、どこをタップしているかに注目しよう。';
+  function stopDemo(){
+    demo.token++; demo.auto = false; demo.playing = false; demo.cursor = null; demo.ripple = null; demo.on = false;
+    pointer = null;
+    document.querySelectorAll('.demo-press').forEach(b => b.classList.remove('demo-press'));
+  }
+  const aw = ms => reduceMotion ? 0 : ms;
+  const wait = (ms, tk) => new Promise((res, rej) => setTimeout(() => tk === demo.token ? res() : rej('stop'), ms));
+  function tween(ms, tk, onFrame){
+    return new Promise((res, rej) => {
+      if(ms <= 0){ onFrame(1); return res(); }
+      const t0 = performance.now();
+      const fr = now => {
+        if(tk !== demo.token) return rej('stop');
+        const k = Math.min(1, (now - t0) / ms);
+        onFrame(k);
+        if(k < 1) requestAnimationFrame(fr); else res();
+      };
+      requestAnimationFrame(fr);
+    });
+  }
+  async function moveTo(p, tk){
+    const from = demo.cursor || { x: W - 70, y: H - 40 };
+    await tween(aw(Math.min(1100, 450 + dist(from, p) * 1.3)), tk, k => {
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      demo.cursor = { x: from.x + (p.x - from.x) * e, y: from.y + (p.y - from.y) * e };
+      pointer = demo.cursor;
+      renderBuildFigure();
+    });
+  }
+  async function rippleAt(p, tk){
+    await tween(aw(320), tk, k => { demo.ripple = { x: p.x, y: p.y, k }; renderBuildFigure(); });
+    demo.ripple = null;
+  }
+  function doAct(a){
+    if(a.tool) setTool(a.tool);
+    else if(a.keep){ comp.keep = true; comp.needle = null; renderBuild(); }
+    else onBuildTap(a.tap(), a.free);
+  }
+  async function runAct(a, tk){
+    if(a.tool || a.keep){
+      if(a.tool && tool === a.tool){ doAct(a); return; }
+      const b = a.tool ? document.querySelector(`.tool[data-tool="${a.tool}"]`) : $('keepBtn');
+      b.classList.add('demo-press');
+      try{ await wait(aw(650), tk); } finally{ b.classList.remove('demo-press'); }
+      doAct(a);
+      await wait(aw(300), tk);
+      return;
+    }
+    const p = a.tap();
+    await moveTo(p, tk);
+    await wait(aw(180), tk);
+    await rippleAt(p, tk);
+    onBuildTap(p, a.free);
+    await wait(aw(450), tk);
+  }
+  function jumpTo(k){
+    demo.token++; demo.playing = false; demo.cursor = null; demo.ripple = null; pointer = null;
+    newProblem();
+    K.demo = true;
+    for(let i = 0; i < k; i++) demoActs(steps()[i]).forEach(doAct);
+    demo.step = k;
+    if(k === 0) info(DEMO_INTRO);
+    renderBuild();
+  }
+  async function playStep(k){
+    if(k >= steps().length) return;
+    const tk = ++demo.token;
+    demo.playing = true; demo.cur = k;
+    renderBuild();
+    try{
+      for(const a of demoActs(steps()[k])) await runAct(a, tk);
+    }catch(e){ return; }
+    pointer = null; demo.playing = false; demo.step = k + 1;
+    renderBuild();
+    if(!demo.auto) return;
+    if(demo.step >= steps().length){ demo.auto = false; renderBuild(); return; }
+    try{ await wait(1500, tk); }catch(e){ return; }
+    if(demo.auto) playStep(demo.step);
+  }
+  function demoNote(){
+    const n = steps().length, head = k => steps()[k].t.split('<br>')[0];
+    if(demo.playing) return `<b>お手本 ${demo.cur + 1} / ${n}</b>　${head(demo.cur)}<br>💡 ${steps()[demo.cur].tip}`;
+    if(demo.step === 0) return '<b>お手本</b>：下の「最初の手順を見る」を押すと、手順を1つずつやって見せます。';
+    const k = demo.step - 1;
+    return `<b>✓ お手本 ${k + 1} / ${n}</b>　${head(k)}<br>💡 ${steps()[k].tip}` + (K.done ? '<br>完成！ 頂点 A・B・C をドラッグすると、作図もいっしょに動きます。' : '');
+  }
+  function renderDemoCtl(){
+    const s = demo.step, end = s >= steps().length;
+    $('dPrev').disabled = s === 0 && !demo.playing;
+    $('dAgain').disabled = demo.playing || s === 0;
+    $('dNext').disabled = demo.playing;
+    $('dNext').textContent = end ? '✋ 自分でやってみる ▶' : s === 0 ? '最初の手順を見る ▶' : '次の手順を見る ▶';
+    $('dAuto').textContent = demo.auto ? '⏸ 自動再生を止める' : '▶ 通しで自動再生';
+  }
+  function enterDemo(){ stopDemo(); demo.on = true; jumpTo(demo.step); }
+  function enterSelf(){
+    stopDemo();
+    if(selfSave && selfSave.K.md === mode && selfSave.K.T === P){
+      K = selfSave.K; comp.r = selfSave.r; selfSave = null;
+      ruler.first = null; comp.needle = null; comp.keep = false;
+      info('自分でやる：さっきの続きからです。');
+      setTool(tool);
+    }else{ selfSave = null; newProblem(); }
+  }
+  // 自分でやっていた途中の図は、お手本を見ている間も残しておく
+  function saveSelf(){ if(K && !K.demo && !K.done) selfSave = { K, r: comp.r }; }
+  const enterSub = () => guideSub === 'demo' ? enterDemo() : enterSelf();
+  function setSub(sub, fresh){
+    saveSelf();
+    if(fresh) selfSave = null;
+    guideSub = sub;
+    enterSub();
+  }
+  document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
+    if(b.dataset.sub !== (demo.on ? 'demo' : 'self')) setSub(b.dataset.sub);
+  }));
+  $('dNext').addEventListener('click', () => {
+    if(demo.step >= steps().length) return setSub('self', true);
+    demo.auto = false; playStep(demo.step);
+  });
+  $('dPrev').addEventListener('click', () => { demo.auto = false; jumpTo(demo.playing ? demo.step : Math.max(0, demo.step - 1)); });
+  $('dAgain').addEventListener('click', () => { if(demo.step === 0) return; demo.auto = false; const k = demo.step - 1; jumpTo(k); playStep(k); });
+  $('dAuto').addEventListener('click', () => {
+    if(demo.auto){ demo.auto = false; renderBuild(); return; }
+    demo.auto = true;
+    if(demo.step >= steps().length) jumpTo(0);
+    if(demo.playing) renderBuild(); else playStep(demo.step);
   });
 
+  // 外接円 ⇔ 内接円、三角形の形を変えると、作図は最初から
   function setMode(md){
     mode = md;
     $('modeCircum').setAttribute('aria-pressed', md === 'circum');
     $('modeIn').setAttribute('aria-pressed', md === 'in');
-    goTo(0);
+    demo.step = 0; selfSave = null;
+    enterSub();
   }
-  $('modeCircum').addEventListener('click', () => setMode('circum'));
-  $('modeIn').addEventListener('click', () => setMode('in'));
-
-  // 形を変えても、作図の段階はそのまま（図だけが追いかける）
+  $('modeCircum').addEventListener('click', () => { if(mode !== 'circum') setMode('circum'); });
+  $('modeIn').addEventListener('click', () => { if(mode !== 'in') setMode('in'); });
   document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
     P = PRESETS[b.dataset.preset].map(p => ({...p}));
-    draw(false); renderSteps();
+    selfSave = null;
+    if(demo.on) jumpTo(demo.step); else newProblem();
   }));
 
-  // ---- ドラッグ ----
+  // ---- タップ・ドラッグ ----
   function toSvg(e){
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-    return pt.matrixTransform(svg.getScreenCTM().inverse());
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return { x: p.x, y: p.y };
   }
   svg.addEventListener('pointerdown', e => {
-    const g = e.target.closest('.vtx'); if(!g) return;
-    drag = +g.dataset.v;
-    svg.setPointerCapture(e.pointerId);
-    e.preventDefault();
+    if(K.done){
+      const g = e.target.closest('.vtx'); if(!g || demo.playing) return;
+      drag = +g.dataset.v; svg.setPointerCapture(e.pointerId); e.preventDefault(); return;
+    }
+    if(demo.on) return;
+    pressing = true; pointer = toSvg(e);
+    svg.setPointerCapture(e.pointerId); e.preventDefault();
+    renderBuildFigure();
   });
   svg.addEventListener('pointermove', e => {
-    if(drag === null) return;
-    const p = toSvg(e);
-    P[drag] = { x: Math.min(W - PAD, Math.max(PAD, p.x)), y: Math.min(H - PAD, Math.max(PAD, p.y)) };
-    draw(false); renderSteps();
+    if(drag !== null){
+      const p = toSvg(e);
+      P[drag] = { x: Math.min(W - PAD, Math.max(PAD, p.x)), y: Math.min(H - PAD, Math.max(PAD, p.y)) };
+      renderBuildFigure(); $('answerValue').innerHTML = summary(); return;
+    }
+    if(K.done || demo.on) return;
+    if(e.pointerType !== 'mouse' && !pressing) return;
+    pointer = toSvg(e);
+    renderBuildFigure();
   });
-  const end = () => { drag = null; };
-  svg.addEventListener('pointerup', end);
-  svg.addEventListener('pointercancel', end);
+  svg.addEventListener('pointerup', e => {
+    if(drag !== null){ drag = null; return; }
+    if(K.done || demo.on || !pressing) return;
+    pressing = false;
+    const pos = toSvg(e);
+    if(e.pointerType !== 'mouse') pointer = null;
+    onBuildTap(pos);
+  });
+  svg.addEventListener('pointercancel', () => { pressing = false; drag = null; });
+  svg.addEventListener('pointerleave', e => { if(e.pointerType === 'mouse' && !pressing && !demo.on && K && !K.done){ pointer = null; renderBuildFigure(); } });
 
   // =====================================================================
   //  おまけ：農場クエスト（選択式で部屋を進み、作図の手順と「なぜ」を学ぶ）
@@ -1007,12 +1584,13 @@
     $('phaseStory').setAttribute('aria-selected', ph === 'story');
     $('buildPhase').hidden = ph !== 'build';
     $('storyPhase').hidden = ph !== 'story';
-    if(ph === 'story' && !started) startQuest(0);
+    if(ph === 'story'){ saveSelf(); stopDemo(); if(!started) startQuest(0); }
+    else enterSub();
   }
   $('phaseBuild').addEventListener('click', () => setPhase('build'));
   $('phaseStory').addEventListener('click', () => setPhase('story'));
 
-  goTo(0, false);
+  enterSub();
 })();
 </script>
 </body>
