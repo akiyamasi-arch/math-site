@@ -197,6 +197,7 @@
         <div class="ctrl" id="ppSteps"></div>
         <div class="quiz" id="quiz-pp"></div>
       </div>
+      <div id="quizSpacer"></div>
     </div>
   </div>
 </div>
@@ -663,7 +664,18 @@
     showQuiz(k);
   }
   // 問題を出したら、クイズが図の横（下）に見えるようにスクロール
-  function showQuiz(k){ const el = $('quiz-' + k); if(el.getBoundingClientRect().bottom > innerHeight || el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'end' }); }
+  // 問題を出したら、クイズを画面のいちばん上まで上げる（スマホでは固定した図のすぐ下）
+  function showQuiz(k){
+    const el = $('quiz-' + k);
+    const narrow = innerWidth <= 900;
+    const offset = narrow ? document.querySelector('.viewer').offsetHeight + 8 : 12;
+    // ページの下に余白が足りないと上まで上がらないので、必要な分だけ足す
+    const sp = $('quizSpacer'); sp.style.height = '0px';
+    const top = el.getBoundingClientRect().top + scrollY - offset;
+    const need = top + innerHeight - document.documentElement.scrollHeight;
+    sp.style.height = Math.max(0, Math.ceil(need)) + 'px';
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
   function buildQuiz(k){
     const box = $('quiz-' + k), q = quiz[k];
     const sc = score[k];
@@ -760,6 +772,7 @@
       tab = b.dataset.tab;
       document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
       ['ll', 'lp', 'pp'].forEach(k => $('panel-' + k).classList.toggle('hidden', k !== tab));
+      $('quizSpacer').style.height = '0px';
       render();
     });
     $('viewReset').onclick = () => { view = { yaw: VIEW0.yaw, pitch: VIEW0.pitch }; draw(); };
