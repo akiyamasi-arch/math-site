@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2次関数のふり返り No.22〜27｜数学学習サイト</title>
+<title>関数と2次関数のグラフ No.22〜27｜数学学習サイト</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
@@ -128,17 +130,19 @@
   /* 表紙 */
   .cover{justify-content:center;padding:0 96px;background:radial-gradient(circle at 85% 20%,#FFE3D0 0,transparent 42%),radial-gradient(circle at 10% 95%,#FFEFE3 0,transparent 40%),var(--bg);}
   .cover .kicker{font-size:22px;font-weight:700;color:var(--o800);letter-spacing:.1em;}
-  .cover h1{font-size:76px;font-weight:900;margin:10px 0 10px;letter-spacing:.02em;line-height:1.2;}
-  .cover .bar{width:120px;height:8px;border-radius:4px;background:var(--o700);margin:10px 0 24px;}
-  .cover p{font-size:28px;font-weight:700;color:var(--sub);margin:0;}
+  .cover h1{font-size:56px;font-weight:900;margin:8px 0 6px;white-space:nowrap;letter-spacing:.02em;line-height:1.2;}
+  .cover .bar{width:120px;height:8px;border-radius:4px;background:var(--o700);margin:8px 0 16px;}
+  .cover p{max-width:640px;font-size:22px;line-height:1.5;font-weight:700;color:var(--sub);margin:0;}
   .cover .hint{margin-top:16px;font-size:17px;color:var(--sub);}
-  .jump{margin-top:34px;}
+  .jump{margin-top:22px;}
   .jump .jl{font-size:17px;font-weight:700;color:var(--sub);margin-bottom:10px;}
-  .jump .jb{display:flex;flex-wrap:wrap;gap:8px;max-width:650px;}
-  .jump button{border:2px solid var(--o700);background:#fff;color:var(--o800);font-weight:900;font-size:19px;padding:8px 12px;border-radius:12px;cursor:pointer;box-shadow:0 2px 6px rgba(226,81,0,.12);}
-  .jump button:hover{background:var(--o700);color:#fff;}
-  .jump button.all{border-color:var(--ink);color:var(--ink);}
-  .jump button.all:hover{background:var(--ink);color:#fff;}
+  .jump .jb{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:620px;}
+  .jump button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--o300);background:#fff;color:var(--ink);font-weight:700;font-size:18px;padding:6px 10px;border-radius:12px;cursor:pointer;box-shadow:0 2px 6px rgba(226,81,0,.12);}
+  .jump button:hover{background:var(--o50);border-color:var(--o700);}
+  .jump .jn{flex:none;background:var(--o700);color:#fff;font-weight:900;font-size:15px;padding:3px 9px;border-radius:999px;}
+  .jump button.all{border-color:#CBD5E1;}
+  .jump button.all .jn{background:var(--ink);}
+  .jump button.all:hover{background:#F1F5F9;border-color:var(--ink);}
   .cover svg{position:absolute;right:70px;top:120px;width:470px;opacity:.95;}
 
   .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;flex:1;align-content:center;}
@@ -168,11 +172,17 @@
 <!-- 0 表紙 -->
 <section class="slide cover">
   <div class="kicker">数学Ⅰ　2次関数</div>
-  <h1>2次関数の<br>ふり返り</h1>
+  <h1>関数と2次関数のグラフ</h1>
   <div class="bar"></div>
-  <p>No.22〜27　問いに答えながら、<br>グラフの見方をつなげよう</p>
+  <p>No.22〜27　問いに答えながら、グラフの見方をつなげよう</p>
   <div class="jump"><div class="jl">プリントを選んで始める</div><div class="jb">
-    <button data-go="3">No.22</button><button data-go="5">No.23</button><button data-go="8">No.24</button><button data-go="10">No.25</button><button data-go="13">No.26</button><button data-go="16">No.27</button><button class="all" data-go="19">まとめ</button>
+    <button data-go="3"><span class="jn">No.22</span><span>関数の値</span></button>
+    <button data-go="5"><span class="jn">No.23</span><span>1次関数のグラフ</span></button>
+    <button data-go="8"><span class="jn">No.24</span><span><i class="v">y</i>＝<i class="v">ax</i>² のグラフ</span></button>
+    <button data-go="10"><span class="jn">No.25</span><span><i class="v">y</i> 軸方向の平行移動</span></button>
+    <button data-go="13"><span class="jn">No.26</span><span><i class="v">x</i> 軸方向の平行移動</span></button>
+    <button data-go="16"><span class="jn">No.27</span><span><i class="v">x</i>・<i class="v">y</i> 軸方向の平行移動</span></button>
+    <button class="all" data-go="19"><span class="jn">全体</span><span>まとめ</span></button>
   </div></div>
   <div class="hint">← → キーでページ送り　／　F キーで全画面　／　0 キーでこのページ</div>
   <div id="coverFig"></div>
@@ -180,7 +190,7 @@
 
 <!-- 1 流れ -->
 <section class="slide">
-  <div class="head"><span class="no sum">今日の流れ</span><h2>3つのまとまりで、ふり返ります</h2></div>
+  <div class="head"><span class="no sum">今日の流れ</span><h2>3つのまとまりで確認しよう</h2></div>
   <div class="flow">
     <div class="card"><div class="nums">No.22・23</div><h3>関数の値と<br>1次関数のグラフ</h3><p>代入のしかた、<br>切片と傾き</p><div id="flow1"></div></div>
     <div class="card"><div class="nums">No.24</div><h3>2次関数と<br>係数 <i class="v">a</i> のはたらき</h3><p>向き（凸）と<br>開き具合</p><div id="flow2"></div></div>
@@ -441,7 +451,7 @@
 
 <!-- 12 No.27 問い -->
 <section class="slide">
-  <div class="head"><span class="no">No.27</span><h2>縦と横、2つの移動を組み合わせる</h2><span class="tag">考えてみよう</span></div>
+  <div class="head"><span class="no">No.27</span><h2><i class="v">x</i> 軸方向と <i class="v">y</i> 軸方向の移動を組み合わせる</h2><span class="tag">考えてみよう</span></div>
   <div class="grid2 wide-r">
     <div>
       <p class="lead eq"><i>y</i>＝(<i>x</i>−2)<sup>2</sup>＋3 は、<br>何と何の組み合わせ？</p>
@@ -511,7 +521,7 @@
 </section>
 
 <div class="nav">
-  <span><a id="backLink" href="../unit.html?s=math1&amp;u=nijikansu" style="display:none;color:var(--o800);font-weight:700;text-decoration:none;margin-right:14px">← 単元ページに戻る</a><span id="navTitle">2次関数のふり返り No.22〜27</span></span>
+  <span><a id="backLink" href="../unit.html?s=math1&amp;u=nijikansu" style="display:none;color:var(--o800);font-weight:700;text-decoration:none;margin-right:14px">← 単元ページに戻る</a><span id="navTitle">関数と2次関数のグラフ No.22〜27</span></span>
   <div class="navbtns"><button id="toc">☰ 目次</button><button id="prev">◀ 前へ</button><span id="pageNo" style="align-self:center;min-width:64px;text-align:center;font-weight:700"></span><button id="next">次へ ▶</button></div>
   <div class="bar" id="progress"></div>
 </div>

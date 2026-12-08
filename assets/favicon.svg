@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 数学学習サイトのアイコン：口が放物線 y＝x² になっているにこにこ顔 -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#F06A1A"/>
+  <rect x="2" y="2" width="60" height="30" rx="16" fill="#FF8D44" opacity=".55"/>
+  <circle cx="21" cy="26" r="5" fill="#fff"/>
+  <circle cx="43" cy="26" r="5" fill="#fff"/>
+  <circle cx="22.4" cy="27" r="2.3" fill="#3B1D0A"/>
+  <circle cx="44.4" cy="27" r="2.3" fill="#3B1D0A"/>
+  <circle cx="13" cy="39" r="4.2" fill="#FFC9A3"/>
+  <circle cx="51" cy="39" r="4.2" fill="#FFC9A3"/>
+  <path d="M19 36 Q32 62 45 36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+</svg>
