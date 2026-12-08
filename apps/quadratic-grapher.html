@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2次関数グラフ作成ツール｜数学学習サイト</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+  :root{
+    --orange-50:#FFEEE2; --orange-100:#FFDFCA; --orange-400:#FF8D44;
+    --orange-700:#E25100; --orange-800:#C74700; --orange-900:#AC3E00;
+    --ink:#1E293B; --sub:#475569; --line:#D9DEE6; --line-strong:#B9C2CF;
+    --bg:#FBFBFA; --card:#FFFFFF; --focus:#FFD866;
+    --c-vtx:#2563eb; --c-xi:#7c3aed; --c-yi:#15803d; --c-max:#d6336c; --c-min:#0f766e;
+    --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-6:48px;
+    --radius-sm:4px; --radius-md:8px; --radius-pill:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;}
+  a{color:var(--orange-800);}
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .brand-bar{height:6px;background:var(--orange-700);}
+  .site-header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--sp-2);}
+  .site-header .inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;}
+  .site-title{margin:0;font-size:18px;font-weight:700;}
+  .site-title a{color:var(--ink);text-decoration:none;}
+  .back-link{font-size:14px;font-weight:700;}
+  .wrap{max-width:1180px;margin:0 auto;padding:var(--sp-3) var(--sp-2) var(--sp-6);}
+  h1{margin:0 0 4px;font-size:26px;line-height:1.4;}
+  .lead{margin:0 0 var(--sp-3);color:var(--sub);font-size:15px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);}
+  @media (max-width:600px){ .card{padding:var(--sp-2);} }
+  .section-title{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 var(--sp-1);}
+  .btn{border:1px solid var(--line-strong);background:#fff;color:var(--ink);padding:6px 14px;min-height:40px;border-radius:var(--radius-pill);font-size:14px;cursor:pointer;font-family:inherit;font-weight:700;}
+  .btn:hover{border-color:var(--orange-800);background:var(--orange-50);}
+  .btn:disabled{opacity:.35;cursor:default;background:#fff;border-color:var(--line-strong);}
+  .btn.on{background:var(--orange-700);border-color:var(--orange-700);color:#fff;}
+  i{font-family:"Times New Roman",serif;font-size:1.12em;}
+
+  /* 式の入力 */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-2);}
+  .tab{border:1.5px solid var(--line-strong);background:#fff;border-radius:var(--radius-md);padding:6px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--sub);}
+  .tab.on{border-color:var(--orange-700);background:var(--orange-50);color:var(--orange-900);}
+  .eq{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:26px;font-weight:700;padding:8px 0;}
+  .eq .t{white-space:nowrap;}
+  .cf{display:inline-flex;flex-direction:column;align-items:center;}
+  .cf input{width:96px;font:inherit;font-size:22px;font-weight:700;text-align:center;padding:4px 6px;border:2px solid var(--orange-400);border-radius:var(--radius-md);background:#fffaf6;color:var(--ink);}
+  .cf input.err{border-color:#dc2626;background:#fef2f2;}
+  .cf .stp{display:flex;gap:4px;margin-top:4px;}
+  .cf .stp button{width:44px;height:30px;border:1px solid var(--line-strong);border-radius:6px;background:#fff;font-size:16px;font-weight:700;cursor:pointer;color:var(--sub);padding:0;}
+  .cf .stp button:hover:not(:disabled){border-color:var(--orange-800);background:var(--orange-50);}
+  .cf .stp button:disabled{opacity:.3;cursor:default;}
+  @media (max-width:600px){ .eq{font-size:19px;gap:3px;} .cf input{width:58px;font-size:18px;padding:4px 2px;} .cf .stp{gap:2px;} .cf .stp button{width:28px;height:28px;font-size:13px;} }
+  .hint{font-size:13px;color:var(--sub);margin:4px 0 0;}
+  .preview{margin-top:var(--sp-1);padding:8px 12px;background:#f8fafc;border-radius:var(--radius-md);font-size:18px;}
+  .preview .lb{font-size:12px;font-weight:700;color:var(--sub);margin-right:8px;}
+  .preview .now{display:block;margin-top:2px;}
+  .warn{background:#fff3cd;border:1px solid #ffe08a;color:#7a5b00;padding:8px 12px;border-radius:var(--radius-md);font-size:14px;margin-top:var(--sp-1);}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sp-2);align-items:center;}
+  .presets .lb{font-size:13px;font-weight:700;color:var(--sub);}
+
+  /* 文字・定義域 */
+  .opt-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:var(--sp-2);margin-top:var(--sp-2);}
+  @media (max-width:900px){ .opt-grid{grid-template-columns:1fr;} }
+  .opt-grid .card.off{background:#f8fafc;}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .kval{font-size:24px;font-weight:700;min-width:120px;}
+  .kval i{font-size:1.1em;}
+  input[type=range]{flex:1;min-width:160px;accent-color:var(--orange-700);height:32px;}
+  .small{font-size:13px;color:var(--sub);}
+  .small input{width:64px;font:inherit;font-size:15px;padding:3px 6px;border:1px solid var(--line-strong);border-radius:6px;text-align:center;}
+  select{font:inherit;font-size:16px;padding:4px 6px;border:1px solid var(--line-strong);border-radius:6px;background:#fff;}
+  .dom{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:20px;font-weight:700;margin-top:8px;}
+  .dom input[type=text]{width:84px;font:inherit;font-size:19px;text-align:center;padding:3px 6px;border:2px solid var(--orange-400);border-radius:var(--radius-md);background:#fffaf6;}
+  .dom input.err{border-color:#dc2626;background:#fef2f2;}
+  .dom select{font-size:18px;font-weight:700;}
+  .dom.off{opacity:.4;}
+  label.chk{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;}
+  label.chk input{width:20px;height:20px;accent-color:var(--orange-700);}
+
+  /* グラフ */
+  .main-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:var(--sp-2);align-items:start;margin-top:var(--sp-2);}
+  @media (max-width:900px){ .main-grid{grid-template-columns:1fr;} }
+  .plotwrap{position:relative;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:#fff;}
+  .plotwrap svg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none;}
+  .plotwrap svg.drag{cursor:grabbing;}
+  #labels{position:absolute;inset:0;pointer-events:none;}
+  .lbl{position:absolute;font-size:14px;font-weight:700;white-space:nowrap;background:rgba(255,255,255,.88);padding:0 4px;border-radius:4px;line-height:1.35;}
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--sp-1);}
+  .tools .btn{min-height:36px;padding:4px 12px;}
+
+  /* 表示する情報 */
+  .toggles{display:grid;gap:6px;}
+  .tg{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-md);cursor:pointer;font-weight:700;font-size:15px;}
+  .tg:hover{background:#f8fafc;}
+  .tg input{width:20px;height:20px;accent-color:var(--orange-700);flex:none;}
+  .tg .sw{width:14px;height:14px;border-radius:50%;flex:none;}
+  .tg .val{display:none;margin-left:auto;font-weight:700;font-size:16px;text-align:right;}
+  .tg.show .val{display:block;}
+  .tg.dis{opacity:.4;cursor:default;}
+  .infobox{margin-top:var(--sp-2);}
+  .info-item{padding:8px 12px;border-left:4px solid var(--line-strong);background:#f8fafc;border-radius:0 var(--radius-md) var(--radius-md) 0;margin-bottom:8px;font-size:17px;}
+  .info-item .h{display:block;font-size:12px;font-weight:700;color:var(--sub);}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin:0 2px;}
+  .frac .num, .frac .den{padding:0 3px;white-space:nowrap;}
+  .frac .bar{display:block;width:100%;height:1.5px;background:currentColor;margin:1px 0;}
+  .neg{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;}
+  .lbl .frac{font-size:13px;}
+</style>
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=math1&u=nijikansu">← 単元ページに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>2次関数グラフ作成ツール</h1>
+  <p class="lead">式を入力すると、グラフがかけます。一般形・平方完成の形のどちらでも入力でき、定義域をつけたり、係数を文字（<i>k</i> など）にして動かしたりできます。</p>
+
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-form="gen" role="tab">一般形　<i>y</i>＝<i>ax</i><sup>2</sup>＋<i>bx</i>＋<i>c</i></button>
+      <button class="tab" data-form="vtx" role="tab">平方完成の形　<i>y</i>＝<i>a</i>(<i>x</i>−<i>p</i>)<sup>2</sup>＋<i>q</i></button>
+    </div>
+    <div class="eq" id="eq"></div>
+    <p class="hint">数・分数（3/2 など）・文字の式（−2k、k+1 など）が入ります。▲▼ で 1 ずつ変えられます。</p>
+    <div class="preview" id="preview"></div>
+    <div id="note"></div>
+    <div class="presets">
+      <span class="lb">例：</span>
+      <button class="btn" data-preset="0">① 一般形</button>
+      <button class="btn" data-preset="1">② 平方完成の形</button>
+      <button class="btn" data-preset="2">③ 文字で頂点が動く</button>
+      <button class="btn" data-preset="3">④ 文字と最大・最小</button>
+      <button class="btn" data-preset="4">⑤ 定義域が動く</button>
+    </div>
+  </div>
+
+  <div class="opt-grid">
+    <div class="card" id="paramCard">
+      <p class="section-title">文字（パラメーター）を動かす</p>
+      <div class="row">
+        <span class="small">文字</span>
+        <select id="letter" aria-label="使う文字"><option>k</option><option>a</option><option>t</option><option>m</option></select>
+        <span class="kval" id="kval"></span>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <button class="btn" id="kDown" aria-label="少し小さく">◀</button>
+        <input type="range" id="kSlider" aria-label="文字の値">
+        <button class="btn" id="kUp" aria-label="少し大きく">▶</button>
+        <button class="btn" id="kPlay">▶ 自動で動かす</button>
+      </div>
+      <div class="row small" style="margin-top:6px">
+        動かす範囲 <input id="kMin" value="-3" aria-label="最小"> 〜 <input id="kMax" value="3" aria-label="最大">　刻み <input id="kStep" value="0.1" aria-label="刻み">
+      </div>
+      <p class="hint" id="paramHint"></p>
+    </div>
+    <div class="card" id="domCard">
+      <p class="section-title">定義域</p>
+      <label class="chk"><input type="checkbox" id="domOn"> 定義域をつける</label>
+      <div class="dom off" id="domRow">
+        <input type="text" id="domL" value="0" aria-label="定義域の左端">
+        <select id="domLop" aria-label="左の不等号"><option value="le">≦</option><option value="lt">＜</option></select>
+        <i>x</i>
+        <select id="domRop" aria-label="右の不等号"><option value="le">≦</option><option value="lt">＜</option></select>
+        <input type="text" id="domR" value="3" aria-label="定義域の右端">
+      </div>
+      <p class="hint">端にも文字が使えます（例：0 ≦ <i>x</i> ≦ <i>k</i>）。●は端を含む、○は含まない。</p>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="plotwrap"><svg id="plot" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" aria-label="グラフ"></svg><div id="labels"></div></div>
+      <div class="tools">
+        <button class="btn" id="zIn">＋ 拡大</button>
+        <button class="btn" id="zOut">− 縮小</button>
+        <button class="btn" id="zFit">見やすい位置へ</button>
+        <button class="btn" id="zReset">元に戻す</button>
+        <button class="btn" id="pin">このグラフを残す</button>
+        <button class="btn" id="unpin" disabled>残したグラフを消す</button>
+      </div>
+      <p class="hint">グラフはドラッグで動かせます。</p>
+    </div>
+    <div>
+      <div class="card">
+        <p class="section-title">表示する（予想してから入れてみよう）</p>
+        <div class="toggles" id="toggles"></div>
+      </div>
+      <div class="infobox" id="info"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const EPS = 1e-9;
+  const MINUS = '−';
+
+  // ---------- 分数・数の表示（分数は必ず横線の縦組み） ----------
+  const fracHTML = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="bar"></span><span class="den">${d}</span></span>`;
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a; };
+  function toFrac(x){
+    if(!isFinite(x)) return null;
+    const s = x < 0 ? -1 : 1; x = Math.abs(x);
+    if(Math.abs(x - Math.round(x)) < 1e-9) return { s, n: Math.round(x), d: 1 };
+    let h0 = 0, h1 = 1, k0 = 1, k1 = 0, b = x;
+    for(let i = 0; i < 25; i++){
+      const ai = Math.floor(b);
+      const h2 = ai * h1 + h0, k2 = ai * k1 + k0;
+      if(k2 > 10000) break;
+      h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+      if(Math.abs(x - h1 / k1) < 1e-9 * Math.max(1, x)) return { s, n: h1, d: k1 };
+      const r = b - ai; if(r < 1e-12) break; b = 1 / r;
+    }
+    return null;
+  }
+  const round3 = x => String(Math.round(x * 1000) / 1000);
+  function absH(x){
+    x = Math.abs(x);
+    const f = toFrac(x);
+    if(!f) return '≒' + round3(x);
+    return f.d === 1 ? String(f.n) : fracHTML(f.n, f.d);
+  }
+  function numH(x){
+    if(Math.abs(x) < EPS) return '0';
+    const a = absH(x);
+    if(x > 0) return a;
+    return a.indexOf('frac') >= 0 ? `<span class="neg">${MINUS}${a}</span>` : MINUS + a;
+  }
+  function fracStr(x){   // 入力欄に入れる文字（3/2 など）
+    const f = toFrac(x);
+    if(!f) return round3(x);
+    return (f.s < 0 && f.n ? '-' : '') + f.n + (f.d > 1 ? '/' + f.d : '');
+  }
+  const X2 = '<i>x</i><sup>2</sup>', X1 = '<i>x</i>';
+  // 数値の多項式 Ax² + Bx + C
+  function numPoly(terms){
+    let out = '';
+    terms.forEach(([v, xp]) => {
+      if(Math.abs(v) < EPS) return;
+      const first = out === '';
+      const neg = v < 0;
+      let body = (xp && Math.abs(Math.abs(v) - 1) < EPS) ? '' : absH(v);
+      const sign = first ? (neg ? MINUS : '') : (neg ? ` ${MINUS} ` : ' ＋ ');
+      out += sign + body + xp;
+    });
+    return out || '0';
+  }
+  const genNumH = (A, B, C) => '<i>y</i> ＝ ' + numPoly([[A, X2], [B, X1], [C, '']]);
+  function vtxNumH(a, p, q){
+    let inner;
+    if(Math.abs(p) < EPS) inner = X2;
+    else inner = `(<i>x</i> ${p > 0 ? MINUS : '＋'} ${absH(p)})<sup>2</sup>`;
+    return '<i>y</i> ＝ ' + numPoly([[a, inner], [q, '']]);
+  }
+
+  // ---------- 式の読み取り（数・分数・文字1つ・＋−×÷・^・かっこ） ----------
+  let letter = 'k';
+  function normalize(s){
+    return String(s)
+      .replace(/[０-９．ａ-ｚＡ-Ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+      .replace(/[−ー－‐―]/g, '-').replace(/＋/g, '+').replace(/[×＊・]/g, '*').replace(/[÷／]/g, '/')
+      .replace(/（/g, '(').replace(/）/g, ')').replace(/＾/g, '^').replace(/²/g, '^2').replace(/　/g, ' ')
+      .toLowerCase();
+  }
+  function parse(src){
+    const s = normalize(src).replace(/\s+/g, '');
+    if(s === '') throw new Error('空欄があります');
+    const tk = [];
+    for(let i = 0; i < s.length;){
+      const c = s[i];
+      if(/[0-9.]/.test(c)){
+        let j = i; while(j < s.length && /[0-9.]/.test(s[j])) j++;
+        const str = s.slice(i, j);
+        if(!/^(\d+\.?\d*|\.\d+)$/.test(str)) throw new Error('数の書き方が正しくありません');
+        tk.push({ t: 'num', v: parseFloat(str), s: str }); i = j;
+      } else if(/[a-z]/.test(c)){
+        if(c === 'x') throw new Error('係数には x を入れません');
+        if(c !== letter) throw new Error(`使える文字は ${letter} だけです（文字は「文字（パラメーター）」で選べます）`);
+        tk.push({ t: 'var' }); i++;
+      } else if('+-*/^()'.includes(c)){ tk.push({ t: c }); i++; }
+      else throw new Error(`「${c}」は使えません`);
+    }
+    let p = 0;
+    const peek = () => tk[p] && tk[p].t;
+    const bad = () => new Error('式の形が正しくありません');
+    function expr(){
+      let n = unary();
+      while(peek() === '+' || peek() === '-'){ const op = tk[p++].t; n = { t: op === '+' ? 'add' : 'sub', a: n, b: term() }; }
+      return n;
+    }
+    function term(){
+      let n = power();
+      for(;;){
+        const k = peek();
+        if(k === '*' || k === '/'){ p++; n = { t: k === '*' ? 'mul' : 'div', a: n, b: power() }; }
+        else if(k === 'num' || k === 'var' || k === '('){ n = { t: 'mul', a: n, b: power() }; }
+        else return n;
+      }
+    }
+    function unary(){
+      if(peek() === '-'){ p++; return { t: 'neg', a: term() }; }
+      if(peek() === '+'){ p++; return term(); }
+      return term();
+    }
+    function power(){
+      const b = primary();
+      if(peek() === '^'){ p++; let e; if(peek() === '-'){ p++; e = { t: 'neg', a: primary() }; } else e = primary(); return { t: 'pow', a: b, b: e }; }
+      return b;
+    }
+    function primary(){
+      const k = peek();
+      if(k === 'num' || k === 'var') return tk[p++];
+      if(k === '('){ p++; const n = expr(); if(peek() !== ')') throw bad(); p++; return n; }
+      if(k === '-'){ p++; return { t: 'neg', a: power() }; }
+      throw bad();
+    }
+    const n = expr();
+    if(p !== tk.length) throw bad();
+    return n;
+  }
+  function ev(n, k){
+    switch(n.t){
+      case 'num': return n.v;
+      case 'var': return k;
+      case 'neg': return -ev(n.a, k);
+      case 'add': return ev(n.a, k) + ev(n.b, k);
+      case 'sub': return ev(n.a, k) - ev(n.b, k);
+      case 'mul': return ev(n.a, k) * ev(n.b, k);
+      case 'div': return ev(n.a, k) / ev(n.b, k);
+      case 'pow': return Math.pow(ev(n.a, k), ev(n.b, k));
+    }
+  }
+  const hasVar = n => n.t === 'var' || (n.a && hasVar(n.a)) || (n.b && hasVar(n.b));
+  const isSum = n => n.t === 'add' || n.t === 'sub';
+  const par = h => `(${h})`;
+  function P(n){   // 入力した式をきれいに表示する
+    switch(n.t){
+      case 'num': return n.s;
+      case 'var': return `<i>${letter}</i>`;
+      case 'neg': return MINUS + (isSum(n.a) || n.a.t === 'neg' ? par(P(n.a)) : P(n.a));
+      case 'add': return P(n.a) + ' ＋ ' + (n.b.t === 'neg' ? par(P(n.b)) : P(n.b));
+      case 'sub': return P(n.a) + ` ${MINUS} ` + (isSum(n.b) || n.b.t === 'neg' ? par(P(n.b)) : P(n.b));
+      case 'mul': {
+        const l = isSum(n.a) ? par(P(n.a)) : P(n.a);
+        const r = (isSum(n.b) || n.b.t === 'neg') ? par(P(n.b)) : P(n.b);
+        const rNum = n.b.t === 'num' || (n.b.t === 'pow' && n.b.a.t === 'num') || n.b.t === 'div';
+        return l + (rNum ? '×' : '') + r;
+      }
+      case 'div': return fracHTML(P(n.a), P(n.b));
+      case 'pow': return ((n.a.t === 'num' || n.a.t === 'var') ? P(n.a) : par(P(n.a))) + `<sup>${P(n.b)}</sup>`;
+    }
+  }
+  // 係数の項（文字入りの式も、そのままの形で）
+  function symPoly(terms){
+    let out = '';
+    terms.forEach(([n, xp]) => {
+      if(!hasVar(n) && Math.abs(ev(n, 0)) < EPS) return;
+      const first = out === '';
+      let neg = false, body = n;
+      if(n.t === 'neg'){ neg = true; body = n.a; }
+      let bh;
+      if(xp && !hasVar(body) && Math.abs(ev(body, 0) - 1) < EPS) bh = '';
+      else bh = isSum(body) && (xp || neg) ? par(P(body)) : P(body);
+      if(!xp && bh === '') bh = '1';
+      out += (first ? (neg ? MINUS : '') : (neg ? ` ${MINUS} ` : ' ＋ ')) + bh + xp;
+    });
+    return out || '0';
+  }
+  function symVtxInner(pn){
+    if(!hasVar(pn) && Math.abs(ev(pn, 0)) < EPS) return X2;
+    if(pn.t === 'neg') return `(<i>x</i> ＋ ${isSum(pn.a) ? par(P(pn.a)) : P(pn.a)})<sup>2</sup>`;
+    return `(<i>x</i> ${MINUS} ${isSum(pn) ? par(P(pn)) : P(pn)})<sup>2</sup>`;
+  }
+
+  // ---------- 状態 ----------
+  const fields = { gen: ['1', '-4', '3'], vtx: ['1', '2', '-1'] };
+  let form = 'gen';
+  let k = 1, kMin = -3, kMax = 3, kStep = 0.1;
+  let view = { cx: 0, cy: 0, unit: 36 };
+  let W = 640, H = 480;
+  let pins = [];            // 残したグラフ
+  let trace = [];           // 頂点の軌跡 {k, x, y}
+  let ghosts = [];          // 残像（係数のスナップショット）
+  let cur = null;           // 今の計算結果
+  let playing = null;
+
+  const TOGGLES = [
+    { id: 'vtx',  label: '頂点と軸',          color: 'var(--c-vtx)' },
+    { id: 'yi',   label: 'y 軸との交点',      color: 'var(--c-yi)' },
+    { id: 'xi',   label: 'x 軸との共有点',    color: 'var(--c-xi)' },
+    { id: 'mm',   label: '最大値・最小値',    color: 'var(--c-max)' },
+    { id: 'conv', label: 'もう一方の形の式',  color: 'var(--orange-700)' },
+    { id: 'trace',label: '頂点の動いた跡',    color: 'var(--c-vtx)', param: true },
+    { id: 'ghost',label: 'グラフの残像',      color: '#f4a26b', param: true }
+  ];
+  const on = {};
+  $('toggles').innerHTML = TOGGLES.map(t =>
+    `<label class="tg" id="tg-${t.id}"><input type="checkbox" data-tg="${t.id}"><span class="sw" style="background:${t.color}"></span>${t.label}</label>`).join('');
+  document.querySelectorAll('[data-tg]').forEach(cb => cb.addEventListener('change', () => {
+    on[cb.dataset.tg] = cb.checked;
+    if(cb.dataset.tg === 'trace' || cb.dataset.tg === 'ghost'){ trace = []; ghosts = []; record(); }
+    draw();
+  }));
+  function setToggle(id, v){ on[id] = v; const cb = document.querySelector(`[data-tg="${id}"]`); if(cb) cb.checked = v; }
+
+  // ---------- 式の入力欄 ----------
+  function buildEq(){
+    const box = (i) => `<span class="cf"><input type="text" id="f${i}" inputmode="text" autocomplete="off" spellcheck="false" value="${fields[form][i].replace(/"/g, '')}" aria-label="係数${i + 1}"><span class="stp"><button data-st="${i}" data-d="-1" aria-label="1 小さく">▼</button><button data-st="${i}" data-d="1" aria-label="1 大きく">▲</button></span></span>`;
+    let h;
+    if(form === 'gen') h = `<span class="t"><i>y</i> ＝</span>${box(0)}<span class="t">${X2} ＋</span>${box(1)}<span class="t">${X1} ＋</span>${box(2)}`;
+    else h = `<span class="t"><i>y</i> ＝</span>${box(0)}<span class="t">(<i>x</i> −</span>${box(1)}<span class="t">)<sup>2</sup> ＋</span>${box(2)}`;
+    $('eq').innerHTML = h;
+    [0, 1, 2].forEach(i => $('f' + i).addEventListener('input', () => { fields[form][i] = $('f' + i).value; changed(); }));
+    $('eq').querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.st;
+      try{
+        const n = parse(fields[form][i]);
+        if(hasVar(n)) return;
+        fields[form][i] = fracStr(ev(n, 0) + (+b.dataset.d));
+        $('f' + i).value = fields[form][i];
+        changed();
+      }catch(e){}
+    }));
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    if(t.dataset.form === form) return;
+    // 文字が入っていなければ、今のグラフと同じになるよう相手の形に書きかえる
+    if(cur && !cur.err && !cur.usesVar && Math.abs(cur.A) > EPS){
+      if(t.dataset.form === 'vtx') fields.vtx = [fracStr(cur.A), fracStr(cur.p), fracStr(cur.q)];
+      else fields.gen = [fracStr(cur.A), fracStr(cur.B), fracStr(cur.C)];
+    }
+    form = t.dataset.form;
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    buildEq(); changed();
+  }));
+
+  // ---------- 計算 ----------
+  let asts = null, domAst = null;
+  function compile(){
+    const errs = [];
+    asts = fields[form].map((s, i) => { try{ $('f' + i).classList.remove('err'); return parse(s); }catch(e){ $('f' + i).classList.add('err'); errs.push(e.message); return null; } });
+    domAst = null;
+    ['domL', 'domR'].forEach(id => $(id).classList.remove('err'));
+    if($('domOn').checked){
+      domAst = {};
+      ['domL', 'domR'].forEach(id => { try{ domAst[id] = parse($(id).value); }catch(e){ $(id).classList.add('err'); errs.push('定義域：' + e.message); } });
+    }
+    return errs;
+  }
+  function usesVar(){
+    return (asts || []).some(n => n && hasVar(n)) || !!(domAst && ((domAst.domL && hasVar(domAst.domL)) || (domAst.domR && hasVar(domAst.domR))));
+  }
+  function evaluate(kv){
+    const v = asts.map(n => ev(n, kv));
+    let A, B, C, p, q;
+    if(form === 'gen'){ [A, B, C] = v; if(Math.abs(A) > EPS){ p = -B / (2 * A); q = C - B * B / (4 * A); } }
+    else { [A, p, q] = v; B = -2 * A * p; C = A * p * p + q; }
+    const r = { A, B, C, p, q, quad: Math.abs(A) > EPS, dom: null, k: kv };
+    if(domAst && domAst.domL && domAst.domR){
+      r.dom = { L: ev(domAst.domL, kv), R: ev(domAst.domR, kv), inL: $('domLop').value === 'le', inR: $('domRop').value === 'le' };
+    }
+    r.f = x => (A * x + B) * x + C;
+    if(!v.every(isFinite) || (r.dom && !(isFinite(r.dom.L) && isFinite(r.dom.R)))) r.bad = true;
+    return r;
+  }
+
+  // 最大・最小
+  function maxMin(r){
+    const f = r.f;
+    if(!r.dom){
+      if(!r.quad) return { none: true };
+      const v = { val: r.q, xs: [r.p] };
+      return r.A > 0 ? { min: v, max: null } : { max: v, min: null };
+    }
+    const { L, R, inL, inR } = r.dom;
+    if(L > R + EPS || (Math.abs(L - R) < EPS && !(inL && inR))) return { empty: true };
+    const cand = [{ x: L, inc: inL }, { x: R, inc: inR }];
+    if(r.quad && r.p > L + EPS && r.p < R - EPS) cand.push({ x: r.p, inc: true });
+    cand.forEach(c => c.y = f(c.x));
+    function pick(better){
+      let best = cand[0].y;
+      cand.forEach(c => { if(better(c.y, best)) best = c.y; });
+      const hit = cand.filter(c => Math.abs(c.y - best) < 1e-9 * Math.max(1, Math.abs(best)));
+      const xs = [...new Set(hit.filter(c => c.inc).map(c => c.x))].sort((a, b) => a - b);
+      // 同じ値の点がまとまったら重複を除く
+      const uniq = xs.filter((x, i) => i === 0 || Math.abs(x - xs[i - 1]) > EPS);
+      return uniq.length ? { val: best, xs: uniq } : null;
+    }
+    return { max: pick((a, b) => a > b), min: pick((a, b) => a < b) };
+  }
+
+  // x軸との共有点（根号はそのまま）
+  function sqrtSimp(N){ let o = 1, s = N; for(let f = 2; f * f <= s; f++){ while(s % (f * f) === 0){ s /= f * f; o *= f; } } return [o, s]; }
+  function xInter(r){
+    if(!r.quad){
+      if(Math.abs(r.B) < EPS) return { text: Math.abs(r.C) < EPS ? 'x 軸と重なる' : 'なし', pts: [] };
+      const x = -r.C / r.B; return { text: `(${numH(x)}, 0)`, pts: [x] };
+    }
+    const D = r.B * r.B - 4 * r.A * r.C;
+    const Dh = `判別式 <i>D</i> ＝ ${numH(D)}`;
+    const t = -r.q / r.A;  // (x−p)² = t
+    if(t < -1e-12 && D < -EPS) return { text: 'なし', sub: Dh + ' ＜ 0', pts: [] };
+    if(Math.abs(D) < 1e-9 || Math.abs(t) < 1e-12) return { text: `(${numH(r.p)}, 0)　<span class="small">接する</span>`, sub: Dh, pts: [r.p] };
+    const pts = [r.p - Math.sqrt(t), r.p + Math.sqrt(t)];
+    const ft = toFrac(t), fp = toFrac(r.p);
+    let xs;
+    if(ft && fp && ft.n * ft.d < 1e12){
+      let [o, s] = sqrtSimp(ft.n * ft.d);      // √(n/d) = o√s / d
+      let dd = ft.d; const g = gcd(o, dd); o /= g; dd /= g;
+      if(s === 1){
+        xs = `<i>x</i> ＝ ${numH(pts[0])}, ${numH(pts[1])}`;
+      } else {
+        const Lc = dd * fp.d / gcd(dd, fp.d);
+        const pn = fp.s * fp.n * (Lc / fp.d), rc = o * (Lc / dd);
+        const rad = (rc === 1 ? '' : rc) + '√' + s;
+        const top = (pn === 0 ? '' : (pn < 0 ? MINUS + Math.abs(pn) : pn) + ' ') + '± ' + rad;
+        xs = '<i>x</i> ＝ ' + (Lc === 1 ? top : fracHTML(top, Lc));
+      }
+    } else xs = `<i>x</i> ≒ ${round3(pts[0])}, ${round3(pts[1])}`;
+    return { text: xs, sub: Dh + ' ＞ 0', pts };
+  }
+
+  // ---------- 文字（パラメーター） ----------
+  function readRange(){
+    const a = parseFloat(normalize($('kMin').value)), b = parseFloat(normalize($('kMax').value)), s = parseFloat(normalize($('kStep').value));
+    if(isFinite(a) && isFinite(b) && b > a){ kMin = a; kMax = b; }
+    if(isFinite(s) && s > 0) kStep = s;
+    const sl = $('kSlider');
+    sl.min = 0; sl.max = Math.round((kMax - kMin) / kStep); sl.step = 1;
+    k = Math.min(kMax, Math.max(kMin, k));
+    sl.value = Math.round((k - kMin) / kStep);
+  }
+  const snapK = v => Math.round((kMin + Math.round((v - kMin) / kStep) * kStep) * 1e9) / 1e9;
+  function setK(v){
+    k = snapK(Math.min(kMax, Math.max(kMin, v)));
+    $('kSlider').value = Math.round((k - kMin) / kStep);
+    record(); draw();
+  }
+  $('kSlider').addEventListener('input', () => setK(kMin + (+$('kSlider').value) * kStep));
+  $('kDown').addEventListener('click', () => setK(k - kStep));
+  $('kUp').addEventListener('click', () => setK(k + kStep));
+  ['kMin', 'kMax', 'kStep'].forEach(id => $(id).addEventListener('change', () => { readRange(); trace = []; ghosts = []; record(); draw(); }));
+  $('letter').addEventListener('change', () => { letter = $('letter').value; changed(); });
+  let dir = 1;
+  function stopPlay(){ if(playing){ clearInterval(playing); playing = null; } $('kPlay').textContent = '▶ 自動で動かす'; $('kPlay').classList.remove('on'); }
+  $('kPlay').addEventListener('click', () => {
+    if(playing){ stopPlay(); return; }
+    $('kPlay').textContent = '■ 止める'; $('kPlay').classList.add('on');
+    const n = Math.max(1, (kMax - kMin) / kStep);
+    const ms = Math.max(30, Math.min(120, 4000 / n));
+    playing = setInterval(() => {
+      let nk = k + dir * kStep;
+      if(nk > kMax + EPS){ dir = -1; nk = k - kStep; }
+      if(nk < kMin - EPS){ dir = 1; nk = k + kStep; }
+      setK(nk);
+    }, ms);
+  });
+
+  // 動いた跡を記録
+  function record(){
+    if(!asts || asts.some(n => !n) || !usesVar()) return;
+    const r = evaluate(k);
+    if(r.bad) return;
+    const key = Math.round(k * 1e6);
+    if(on.trace && r.quad && !trace.some(t => t.key === key)){ trace.push({ key, k, x: r.p, y: r.q }); trace.sort((a, b) => a.k - b.k); }
+    if(on.ghost && !ghosts.some(g => g.key === key)){ ghosts.push({ key, A: r.A, B: r.B, C: r.C, dom: r.dom }); if(ghosts.length > 160) ghosts.shift(); }
+  }
+
+  // ---------- 入力が変わったとき ----------
+  function changed(){
+    trace = []; ghosts = [];
+    record(); draw();
+  }
+
+  // ---------- 描画 ----------
+  const px = x => W / 2 + (x - view.cx) * view.unit;
+  const py = y => H / 2 - (y - view.cy) * view.unit;
+  const xmin = () => view.cx - W / 2 / view.unit, xmax = () => view.cx + W / 2 / view.unit;
+  const ymin = () => view.cy - H / 2 / view.unit, ymax = () => view.cy + H / 2 / view.unit;
+  const fx = v => v.toFixed(1);
+
+  function curvePath(A, B, C, x0, x1){
+    const f = x => (A * x + B) * x + C;
+    const a = Math.max(x0, xmin() - 1), b = Math.min(x1, xmax() + 1);
+    if(a >= b) return '';
+    const n = Math.max(2, Math.ceil((b - a) * view.unit / 3));
+    let d = '';
+    const lim = H * 4;
+    for(let i = 0; i <= n; i++){
+      const x = a + (b - a) * i / n;
+      let Y = py(f(x)); Y = Math.max(-lim, Math.min(H + lim, Y));
+      d += (i ? 'L' : 'M') + fx(px(x)) + ' ' + fx(Y);
+    }
+    return d;
+  }
+  function graphSVG(A, B, C, dom, style){
+    if(!dom) return `<path d="${curvePath(A, B, C, -Infinity, Infinity)}" ${style.main}/>`;
+    let s = '';
+    if(style.out){
+      s += `<path d="${curvePath(A, B, C, -Infinity, dom.L)}" ${style.out}/>`;
+      s += `<path d="${curvePath(A, B, C, dom.R, Infinity)}" ${style.out}/>`;
+    }
+    if(dom.R >= dom.L) s += `<path d="${curvePath(A, B, C, dom.L, dom.R)}" ${style.main}/>`;
+    return s;
+  }
+  let labels = [];
+  function label(x, y, html, color, pos){
+    labels.push({ x, y, html, color, pos: pos || 'tr' });
+  }
+  function dot(x, y, color, filled = true, r = 5.5){
+    return `<circle cx="${fx(px(x))}" cy="${fx(py(y))}" r="${r}" fill="${filled ? color : '#fff'}" stroke="${color}" stroke-width="2.5"/>`;
+  }
+  const ptH = (x, y) => `(${numH(x)}, ${numH(y)})`;
+
+  function draw(){
+    const errs = compile();
+    const note = $('note');
+    labels = [];
+    const vb = usesVar();
+    // パラメーター欄
+    $('paramCard').classList.toggle('off', !vb);
+    $('paramHint').innerHTML = vb ? '' : `係数や定義域に文字 <i>${letter}</i> を入れると、ここで動かせます（例：−2${letter}、${letter}＋1）。`;
+    ['kDown', 'kUp', 'kPlay', 'kSlider'].forEach(id => $(id).disabled = !vb);
+    if(!vb) stopPlay();
+    $('kval').innerHTML = `<i>${letter}</i> ＝ ${String(k).replace('-', MINUS)}`;
+    TOGGLES.forEach(t => { if(t.param){ const el = $('tg-' + t.id); el.classList.toggle('dis', !vb); el.querySelector('input').disabled = !vb; } });
+
+    if(errs.length){
+      note.innerHTML = `<div class="warn">${[...new Set(errs)].join('<br>')}</div>`;
+      $('preview').innerHTML = '';
+      cur = { err: true };
+      drawPlot(null); $('info').innerHTML = '';
+      return;
+    }
+    const r = evaluate(k);
+    r.usesVar = vb;
+    cur = r;
+    const warns = [];
+    if(r.bad) warns.push('値が計算できません（0 で割っているなど）。');
+    else if(!r.quad) warns.push(`x² の係数が 0 なので、2次関数ではありません（グラフは直線になります）。`);
+    if(r.dom && r.dom.L > r.dom.R + EPS) warns.push('定義域の左端が右端より大きくなっています。');
+    note.innerHTML = warns.length ? `<div class="warn">${warns.join('<br>')}</div>` : '';
+
+    // 入力した式
+    const symH = form === 'gen'
+      ? '<i>y</i> ＝ ' + symPoly([[asts[0], X2], [asts[1], X1], [asts[2], '']])
+      : '<i>y</i> ＝ ' + symPoly([[asts[0], symVtxInner(asts[1])], [asts[2], '']]);
+    const domH = r.dom ? `　（${domAst.domL ? P(domAst.domL) : ''} ${$('domLop').value === 'le' ? '≦' : '＜'} <i>x</i> ${$('domRop').value === 'le' ? '≦' : '＜'} ${domAst.domR ? P(domAst.domR) : ''}）` : '';
+    let pv = `<span class="lb">入力した式</span>${symH}${domH}`;
+    if(vb && !r.bad){
+      const numEq = form === 'gen' ? genNumH(r.A, r.B, r.C) : (r.quad ? vtxNumH(r.A, r.p, r.q) : genNumH(r.A, r.B, r.C));
+      const nd = r.dom ? `　（${numH(r.dom.L)} ${r.dom.inL ? '≦' : '＜'} <i>x</i> ${r.dom.inR ? '≦' : '＜'} ${numH(r.dom.R)}）` : '';
+      pv += `<span class="now"><span class="lb"><i>${letter}</i> ＝ ${String(k).replace('-', MINUS)} のとき</span>${numEq}${nd}</span>`;
+    }
+    $('preview').innerHTML = pv;
+    if(r.bad){ drawPlot(null); $('info').innerHTML = ''; return; }
+    drawPlot(r);
+    drawInfo(r);
+  }
+
+  function drawPlot(r){
+    // スマホなど幅がせまいときは、文字が小さくならないよう描く範囲を小さくする
+    const narrow = $('plot').parentElement.clientWidth < 520;
+    W = narrow ? 400 : 640; H = narrow ? 420 : 480;
+    $('plot').setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const s = [];
+    // 方眼
+    const steps = [0.5, 1, 2, 5, 10, 20, 50];
+    const g = steps.find(t => t * view.unit >= 26) || 100;
+    const x0 = Math.ceil(xmin() / g) * g, y0 = Math.ceil(ymin() / g) * g;
+    let grid = '', nums = '';
+    const axY = Math.min(H - 4, Math.max(4, py(0))), axX = Math.min(W - 4, Math.max(4, px(0)));
+    for(let x = x0; x <= xmax(); x += g){
+      const X = fx(px(x)); grid += `M${X} 0V${H}`;
+      if(Math.abs(x) > 1e-9) nums += `<text x="${X}" y="${Math.min(H - 6, axY + 17)}" text-anchor="middle">${String(+x.toFixed(2)).replace('-', MINUS)}</text>`;
+    }
+    for(let y = y0; y <= ymax(); y += g){
+      const Y = fx(py(y)); grid += `M0 ${Y}H${W}`;
+      if(Math.abs(y) > 1e-9) nums += `<text x="${Math.max(4, axX - 6)}" y="${+Y + 5}" text-anchor="${axX - 6 < 20 ? 'start' : 'end'}">${String(+y.toFixed(2)).replace('-', MINUS)}</text>`;
+    }
+    s.push(`<path d="${grid}" stroke="#e8ecf2" stroke-width="1"/>`);
+    s.push(`<line x1="0" y1="${fx(py(0))}" x2="${W}" y2="${fx(py(0))}" stroke="#334155" stroke-width="1.6"/>`);
+    s.push(`<line x1="${fx(px(0))}" y1="0" x2="${fx(px(0))}" y2="${H}" stroke="#334155" stroke-width="1.6"/>`);
+    s.push(`<g font-size="13" fill="#64748b" font-family="sans-serif">${nums}</g>`);
+    s.push(`<text x="${W - 14}" y="${fx(py(0) - 8)}" font-size="18" font-style="italic" font-family="Times New Roman,serif" fill="#334155">x</text>`);
+    s.push(`<text x="${fx(px(0) + 8)}" y="16" font-size="18" font-style="italic" font-family="Times New Roman,serif" fill="#334155">y</text>`);
+    s.push(`<text x="${fx(px(0) - 14)}" y="${fx(py(0) + 17)}" font-size="15" font-style="italic" font-family="Times New Roman,serif" fill="#334155">O</text>`);
+
+    // 残したグラフ
+    pins.forEach(pn => s.push(graphSVG(pn.A, pn.B, pn.C, pn.dom, { main: 'fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="7 5"' })));
+    if(r){
+      // 残像
+      if(on.ghost && cur.usesVar) ghosts.forEach(gh => s.push(graphSVG(gh.A, gh.B, gh.C, gh.dom, { main: 'fill="none" stroke="#f4a26b" stroke-opacity=".35" stroke-width="1.5"' })));
+      // 頂点の跡
+      if(on.trace && cur.usesVar && trace.length){
+        if(trace.length > 1) s.push(`<path d="${trace.map((t, i) => (i ? 'L' : 'M') + fx(px(t.x)) + ' ' + fx(py(t.y))).join('')}" fill="none" stroke="var(--c-vtx)" stroke-width="2" stroke-dasharray="3 4" opacity=".8"/>`);
+        trace.forEach(t => s.push(`<circle cx="${fx(px(t.x))}" cy="${fx(py(t.y))}" r="2.6" fill="var(--c-vtx)" opacity=".55"/>`));
+      }
+      // 軸
+      if(on.vtx && r.quad){
+        s.push(`<line x1="${fx(px(r.p))}" y1="0" x2="${fx(px(r.p))}" y2="${H}" stroke="var(--c-vtx)" stroke-width="2" stroke-dasharray="8 6"/>`);
+        label(px(r.p), 6, `軸 <i>x</i> ＝ ${numH(r.p)}`, 'var(--c-vtx)', 'br');
+      }
+      // 本体
+      const domOk = r.dom && r.dom.R >= r.dom.L - EPS;
+      s.push(graphSVG(r.A, r.B, r.C, r.dom && domOk ? r.dom : (r.dom ? { L: 1, R: 0 } : null), {
+        main: 'fill="none" stroke="var(--orange-700)" stroke-width="3.5" stroke-linejoin="round"',
+        out: 'fill="none" stroke="var(--orange-400)" stroke-opacity=".55" stroke-width="2" stroke-dasharray="6 6"'
+      }));
+      if(domOk){
+        s.push(dot(r.dom.L, r.f(r.dom.L), 'var(--orange-700)', r.dom.inL));
+        s.push(dot(r.dom.R, r.f(r.dom.R), 'var(--orange-700)', r.dom.inR));
+      }
+      if(on.vtx && r.quad){
+        s.push(dot(r.p, r.q, 'var(--c-vtx)'));
+        label(px(r.p), py(r.q), '頂点 ' + ptH(r.p, r.q), 'var(--c-vtx)', r.A > 0 ? 'bl' : 'tl');
+      }
+      if(on.yi){
+        s.push(dot(0, r.C, 'var(--c-yi)'));
+        label(px(0), py(r.C), ptH(0, r.C), 'var(--c-yi)', 'l');
+      }
+      if(on.xi){
+        const xi = xInter(r);
+        xi.pts.forEach((x, i) => {
+          s.push(dot(x, 0, 'var(--c-xi)'));
+          const f = toFrac(x);
+          label(px(x), py(0), f ? numH(x) : '≒' + round3(x), 'var(--c-xi)', i === 0 && xi.pts.length > 1 ? 'tl' : 'tr');
+        });
+      }
+      if(on.mm){
+        const mm = maxMin(r);
+        [['max', '最大', 'var(--c-max)'], ['min', '最小', 'var(--c-min)']].forEach(([key, nm, col]) => {
+          const m = mm[key]; if(!m) return;
+          m.xs.forEach(x => {
+            s.push(`<line x1="${fx(px(x))}" y1="${fx(py(m.val))}" x2="${fx(px(0))}" y2="${fx(py(m.val))}" stroke="${col}" stroke-width="1.6" stroke-dasharray="3 4"/>`);
+            s.push(dot(x, m.val, col, true, 7));
+            label(px(x), py(m.val), `${nm} ${numH(m.val)}`, col, key === 'max' ? 'tr' : 'br2');
+          });
+        });
+      }
+    }
+    $('plot').innerHTML = s.join('');
+    // ラベル（分数を縦に書くため HTML で重ねる）
+    const pos = {
+      tr: 'translate(8px, calc(-100% - 6px))', tl: 'translate(calc(-100% - 8px), calc(-100% - 6px))',
+      t: 'translate(-50%, calc(-100% - 10px))', b: 'translate(-50%, 10px)', bl: 'translate(calc(-100% - 6px), 8px)', br2: 'translate(8px, 8px)', br: 'translate(6px, 0)', l: 'translate(calc(-100% - 10px), -50%)'
+    };
+    $('labels').innerHTML = labels.filter(l => l.x > -40 && l.x < W + 40 && l.y > -20 && l.y < H + 20).map(l =>
+      `<div class="lbl" style="left:${(l.x / W * 100).toFixed(2)}%;top:${(l.y / H * 100).toFixed(2)}%;transform:${pos[l.pos]};color:${l.color}">${l.html}</div>`).join('');
+  }
+
+  function drawInfo(r){
+    const items = [];
+    const add = (id, head, body) => items.push(`<div class="info-item" style="border-left-color:${TOGGLES.find(t => t.id === id).color}"><span class="h">${head}</span>${body}</div>`);
+    if(on.vtx){
+      add('vtx', '頂点と軸', r.quad ? `頂点 ${ptH(r.p, r.q)}　　軸 直線 <i>x</i> ＝ ${numH(r.p)}` : '（2次関数ではないので頂点はありません）');
+    }
+    if(on.yi) add('yi', 'y 軸との交点', `${ptH(0, r.C)}`);
+    if(on.xi){ const xi = xInter(r); add('xi', 'x 軸との共有点', xi.text + (xi.sub ? `<br><span class="small">${xi.sub}</span>` : '')); }
+    if(on.mm){
+      const mm = maxMin(r);
+      let h;
+      if(mm.empty) h = '定義域に x の値がありません';
+      else if(mm.none) h = '（2次関数ではありません）';
+      else {
+        const one = (m, nm) => m ? `${nm} <b>${numH(m.val)}</b>（<i>x</i> ＝ ${m.xs.map(numH).join(', ')} のとき）` : `${nm} なし`;
+        h = one(mm.max, '最大値') + '<br>' + one(mm.min, '最小値');
+      }
+      add('mm', r.dom ? '最大値・最小値（定義域の中で）' : '最大値・最小値', h);
+    }
+    if(on.conv){
+      if(!r.quad) add('conv', 'もう一方の形の式', genNumH(r.A, r.B, r.C));
+      else if(form === 'gen') add('conv', '平方完成すると', vtxNumH(r.A, r.p, r.q));
+      else add('conv', '展開すると（一般形）', genNumH(r.A, r.B, r.C));
+    }
+    if(on.trace && r.usesVar) add('trace', '頂点の動いた跡', `<span class="small">文字 <i>${letter}</i> を動かすと、頂点が通ったところに点が残ります。</span>`);
+    if(on.ghost && r.usesVar) add('ghost', 'グラフの残像', `<span class="small">文字 <i>${letter}</i> を動かすと、通ったグラフがうすく残ります。</span>`);
+    $('info').innerHTML = items.join('');
+  }
+
+  // ---------- 表示範囲・ドラッグ ----------
+  $('zIn').addEventListener('click', () => { view.unit = Math.min(400, view.unit * 1.25); draw(); });
+  $('zOut').addEventListener('click', () => { view.unit = Math.max(4, view.unit / 1.25); draw(); });
+  $('zReset').addEventListener('click', () => { view = { cx: 0, cy: 0, unit: 36 }; draw(); });
+  function fitView(){
+    const r = cur;
+    if(!r || r.err || r.bad){ view = { cx: 0, cy: 0, unit: 36 }; return; }
+    let xs = [0], ys = [0];
+    if(r.quad){ xs.push(r.p - 2.5, r.p + 2.5); ys.push(r.q, r.f(r.p + 2.5)); }
+    if(r.dom && r.dom.R >= r.dom.L){ xs.push(r.dom.L, r.dom.R); ys.push(r.f(r.dom.L), r.f(r.dom.R)); }
+    ys.push(r.C);
+    const xa = Math.min(...xs), xb = Math.max(...xs), ya = Math.min(...ys), yb = Math.max(...ys);
+    const u = Math.min((W - 80) / Math.max(4, xb - xa), (H - 80) / Math.max(4, yb - ya));
+    const steps = [8, 10, 12, 16, 20, 24, 30, 36, 45, 60, 80];
+    view.unit = steps.filter(t => t <= u).pop() || 6;
+    view.cx = Math.round((xa + xb) / 2); view.cy = Math.round((ya + yb) / 2);
+  }
+  $('zFit').addEventListener('click', () => { fitView(); draw(); });
+  (function(){
+    const svg = $('plot'); let st = null;
+    svg.addEventListener('pointerdown', e => { st = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy }; svg.setPointerCapture(e.pointerId); svg.classList.add('drag'); });
+    svg.addEventListener('pointermove', e => {
+      if(!st) return;
+      const sc = W / svg.getBoundingClientRect().width;
+      view.cx = st.cx - (e.clientX - st.x) * sc / view.unit;
+      view.cy = st.cy + (e.clientY - st.y) * sc / view.unit;
+      drawPlot(cur && !cur.err && !cur.bad ? cur : null);
+    });
+    const end = () => { st = null; svg.classList.remove('drag'); };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  })();
+  $('pin').addEventListener('click', () => {
+    if(!cur || cur.err || cur.bad) return;
+    pins.push({ A: cur.A, B: cur.B, C: cur.C, dom: cur.dom && { ...cur.dom } });
+    $('unpin').disabled = false; draw();
+  });
+  $('unpin').addEventListener('click', () => { pins = []; $('unpin').disabled = true; draw(); });
+
+  // ---------- 定義域 ----------
+  $('domOn').addEventListener('change', () => { $('domRow').classList.toggle('off', !$('domOn').checked); changed(); });
+  ['domL', 'domR'].forEach(id => $(id).addEventListener('input', changed));
+  ['domLop', 'domRop'].forEach(id => $(id).addEventListener('change', changed));
+
+  // ---------- 例 ----------
+  const PRESETS = [
+    { form: 'gen', f: ['1', '-4', '3'] },
+    { form: 'vtx', f: ['-2', '-1', '3'] },
+    { form: 'gen', f: ['1', '-2k', 'k+2'], letter: 'k', k: 1, range: [-2, 3, 0.1], tg: { trace: true } },
+    { form: 'gen', f: ['1', '-2a', '3'], letter: 'a', k: 0.5, range: [-1, 3, 0.1], dom: ['0', 'le', 'le', '2'], tg: { mm: true } },
+    { form: 'gen', f: ['1', '-2', '0'], letter: 'k', k: 0.5, range: [0, 4, 0.1], dom: ['0', 'le', 'le', 'k'], tg: { mm: true } }
+  ];
+  function loadPreset(i){
+    stopPlay();
+    const pr = PRESETS[i];
+    form = pr.form;
+    fields[form] = pr.f.slice();
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.form === form));
+    if(pr.letter){ letter = pr.letter; $('letter').value = letter; }
+    if(pr.range){ $('kMin').value = pr.range[0]; $('kMax').value = pr.range[1]; $('kStep').value = pr.range[2]; }
+    if(pr.k != null) k = pr.k;
+    readRange();
+    $('domOn').checked = !!pr.dom; $('domRow').classList.toggle('off', !pr.dom);
+    if(pr.dom){ $('domL').value = pr.dom[0]; $('domLop').value = pr.dom[1]; $('domRop').value = pr.dom[2]; $('domR').value = pr.dom[3]; }
+    TOGGLES.forEach(t => setToggle(t.id, !!(pr.tg && pr.tg[t.id])));
+    buildEq(); changed();
+    fitView(); draw();
+  }
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => loadPreset(+b.dataset.preset)));
+
+  readRange();
+  buildEq();
+  changed();
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(draw, 150); });
+})();
+</script>
+</body>
+</html>

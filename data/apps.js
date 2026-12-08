@@ -18,6 +18,16 @@ const APP_DATA = [
   {
     subject: "数学Ⅰ",
     unit: "2次関数",
+    order: 8,
+    title: "2次関数グラフ作成ツール",
+    description: "式を入れるとグラフがかけます。一般形・平方完成の形のどちらでも入力でき、定義域をつけたり、係数を文字（k など）にして動かしたりできます。頂点・軸、x 軸との共有点、最大値・最小値も確かめられます。",
+    file: "apps/quadratic-grapher.html",
+    added: "2026-12-08",
+    thumb: "apps/thumbs/quadratic-grapher.jpg"
+  },
+  {
+    subject: "数学Ⅰ",
+    unit: "2次関数",
     order: 10,
     title: "2次関数のグラフ演習（頂点を答える）",
     description: "グラフまたは式から頂点の座標を答える5問の演習。得点と時間が記録され、提出用テキストをコピーできます。",
