@@ -108,6 +108,16 @@
   .slider{width:100%;}
   ol.recipe{margin:6px 0;padding-left:1.4em;}
   ol.recipe li{margin:2px 0;}
+
+  /* お手本 ⇔ 自分でやる */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;padding:4px;background:var(--info-bg);border-radius:var(--radius-md);}
+  .seg-btn{border:2px solid transparent;background:transparent;border-radius:6px;padding:8px 6px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--sub);line-height:1.4;}
+  .seg-btn:hover{color:var(--ink);}
+  .seg-btn[aria-pressed="true"]{background:#fff;border-color:var(--orange-800);color:var(--orange-900);}
+  .demo-on .tools, .demo-on .compass-row{pointer-events:none;}
+  .tool.demo-press, .btn.demo-press{box-shadow:0 0 0 4px var(--orange-400);background:var(--orange-100);}
+  .demo-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 8px 4px;align-items:center;}
+  .demo-ctl .grow{flex:1 1 auto;}
 </style>
 </head>
 <body>
@@ -126,7 +136,7 @@
 
   <div class="modes" role="group" aria-label="モード">
     <button class="mode" data-mode="think" aria-pressed="true"><span class="n">1</span><span class="t">考え方</span><span class="s">なぜ接点が見つかる？</span></button>
-    <button class="mode" data-mode="guided" aria-pressed="false"><span class="n">2</span><span class="t">作図（ガイドつき）</span><span class="s">手順を見ながら自分で</span></button>
+    <button class="mode" data-mode="guided" aria-pressed="false"><span class="n">2</span><span class="t">作図（ガイドつき）</span><span class="s">お手本を見て、自分でも</span></button>
     <button class="mode" data-mode="exam" aria-pressed="false"><span class="n">3</span><span class="t">作図（ひとりで）</span><span class="s">手順を見ずに挑戦</span></button>
     <button class="mode" data-mode="explore" aria-pressed="false"><span class="n">4</span><span class="t">動かして確かめる</span><span class="s">P がどこでも接線になる？</span></button>
   </div>
@@ -135,6 +145,12 @@
     <div class="card figure">
       <svg id="fig" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg"></svg>
       <p class="fig-note" id="figNote"></p>
+      <div class="demo-ctl hidden" id="demoCtl">
+        <button class="btn" id="dPrev">◀ 前へ</button>
+        <button class="btn" id="dAgain">↺ もう一度</button>
+        <button class="btn primary grow" id="dNext">次へ ▶</button>
+        <button class="btn" id="dAuto">▶ 通しで自動再生</button>
+      </div>
     </div>
 
     <div>
@@ -150,6 +166,10 @@
 
       <!-- 2・3. 作図 -->
       <div class="card hidden" id="panelBuild">
+        <div class="seg hidden" id="guideSwitch" role="group" aria-label="ガイドの使い方">
+          <button class="seg-btn" data-sub="demo" aria-pressed="true">👀 お手本を見る</button>
+          <button class="seg-btn" data-sub="self" aria-pressed="false">✋ 自分でやる</button>
+        </div>
         <p class="section-title">道具をえらぶ</p>
         <div class="tools">
           <button class="tool" data-tool="ruler" aria-pressed="true"><span class="ic">📏</span><span class="tn">定規</span></button>
@@ -160,7 +180,7 @@
           <span class="w" id="compassWidth">コンパスはまだ開いていません</span>
           <button class="btn keep" id="keepBtn" aria-pressed="false">幅を変えずに針だけ移す</button>
         </div>
-        <div class="sub-actions">
+        <div class="sub-actions" id="buildActions">
           <button class="btn" id="undoBtn">↶ 1つ戻す</button>
           <button class="btn" id="resetBtn">最初から</button>
           <button class="btn hidden" id="newBtn">別の位置で</button>
@@ -509,6 +529,8 @@
         <p>円 M で PO は直径なので、半円の弧に対する円周角 ∠PAO＝∠PBO＝90°。半径 OA・OB に垂直だから、PA・PB は接線です。</p>`;
       if(C.kind === 'exam'){
         html += `<p><b>ミス ${C.mistakes} 回・ヒント ${C.hints} 回</b>　${C.mistakes === 0 && C.hints === 0 ? 'ノーミス・ノーヒント！手順が身についています。' : '「別の位置で」で、ノーミス・ノーヒントを目指そう。'}</p>`;
+      }else if(C.demo){
+        html += `<p>お手本はここまで。次は「✋ 自分でやる」で、同じ作図を自分の手でやってみよう。</p>`;
       }else{
         html += `<p>次は「3 作図（ひとりで）」で、手順を見ずにかけるか試そう。</p>`;
       }
@@ -716,6 +738,11 @@
     }
     if(tool === 'ruler' && ruler.first) s += `<circle cx="${f1(ruler.first.x)}" cy="${f1(ruler.first.y)}" r="9" fill="none" stroke="#64748b" stroke-width="2"/>`;
     if(tool === 'compass' && comp.needle) s += `<path d="M${f1(comp.needle.x)},${f1(comp.needle.y - 16)} l-5,-12 h10 z" fill="#64748b"/>`;
+    // お手本：カーソルとタップの波紋
+    if(demo.on){
+      if(demo.ripple){ const k = demo.ripple.k; s += `<circle cx="${f1(demo.ripple.x)}" cy="${f1(demo.ripple.y)}" r="${f1(6 + 20 * k)}" fill="none" stroke="${COL.hl}" stroke-width="3" opacity="${f1(1 - k)}"/>`; }
+      if(demo.cursor){ const c = demo.cursor; s += `<g transform="translate(${f1(c.x)},${f1(c.y)})"><path d="M0,0 L0,24 L6.5,18 L11,28 L15.5,26 L11,16.5 L19,16.5 Z" fill="#1E293B" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>`; }
+    }
     svg.innerHTML = s;
   }
 
@@ -730,6 +757,13 @@
     $('keepBtn').disabled = !comp.r;
     $('keepBtn').setAttribute('aria-pressed', String(comp.keep));
     $('undoBtn').disabled = C.history.length === 0 || C.done;
+    // お手本 ⇔ 自分でやる
+    $('guideSwitch').classList.toggle('hidden', C.kind !== 'guided');
+    document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sub === (demo.on ? 'demo' : 'self'))));
+    $('panelBuild').classList.toggle('demo-on', demo.on);
+    $('buildActions').classList.toggle('hidden', demo.on);
+    $('demoCtl').classList.toggle('hidden', !demo.on);
+    if(demo.on) renderDemoCtl();
     // パネル
     $('guideBox').classList.toggle('hidden', C.kind !== 'guided');
     $('examBox').classList.toggle('hidden', C.kind !== 'exam');
@@ -743,7 +777,7 @@
       : tool === 'compass' ? (comp.keep ? 'コンパス：幅はそのまま。針を置く点をタップ' : 'コンパス：針を置く点 → 鉛筆を置く位置の順にタップ')
       : '交点に印：名前をつける交点をタップ';
     // ガイドつきでは、いまの手順を図のすぐ下にも出す（スマホでは手順の一覧が図から遠いため）
-    $('figNote').innerHTML = i >= 0 ? `<b>いま：</b>${GSTEPS[i].t.split('<br>')[0]}<br>${how}` : how;
+    $('figNote').innerHTML = demo.on ? demoNote() : i >= 0 ? `<b>いま：</b>${GSTEPS[i].t.split('<br>')[0]}<br>${how}` : how;
   }
 
   function setTool(t){
@@ -818,6 +852,7 @@
       EX.drag = g.dataset.h; svg.setPointerCapture(e.pointerId); e.preventDefault(); return;
     }
     if(mode !== 'guided' && mode !== 'exam') return;
+    if(demo.on) return;
     pressing = true; pointer = toSvg(e);
     svg.setPointerCapture(e.pointerId); e.preventDefault();
     renderBuildFigure();
@@ -836,6 +871,7 @@
       renderExplore(); return;
     }
     if(mode !== 'guided' && mode !== 'exam') return;
+    if(demo.on) return;
     if(e.pointerType !== 'mouse' && !pressing) return;
     pointer = toSvg(e);
     renderBuildFigure();
@@ -843,6 +879,7 @@
   const endPointer = e => {
     if(mode === 'explore'){ EX.drag = null; return; }
     if(mode !== 'guided' && mode !== 'exam') return;
+    if(demo.on) return;
     if(!pressing) return;
     pressing = false;
     const pos = toSvg(e);
@@ -851,13 +888,178 @@
   };
   svg.addEventListener('pointerup', endPointer);
   svg.addEventListener('pointercancel', () => { pressing = false; EX.drag = null; });
-  svg.addEventListener('pointerleave', e => { if(e.pointerType === 'mouse' && !pressing){ pointer = null; if(C && (mode === 'guided' || mode === 'exam')) renderBuildFigure(); } });
+  svg.addEventListener('pointerleave', e => { if(e.pointerType === 'mouse' && !pressing && !demo.on){ pointer = null; if(C && (mode === 'guided' || mode === 'exam')) renderBuildFigure(); } });
+
+
+  /* =====================================================================
+     お手本（作図を1手順ずつやって見せる）
+     本物の道具の処理（onBuildTap など）をそのまま使い、カーソルを動かして見せる
+     ===================================================================== */
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const demo = { on: false, step: 0, playing: false, cur: 0, auto: false, token: 0, cursor: null, ripple: null };
+  let guideSub = 'demo', selfSave = null;
+  const semKey = k => semanticPts().filter(p => p.key === k).sort((a, b) => a.y - b.y)[0];
+  const tap = f => ({ tap: f });
+  const DEMO = [
+    { acts: [{ tool: 'ruler' }, tap(() => C.P), tap(() => C.O)],
+      tip: 'PO を引くのは、あとで PO の<b>まん中の点 M</b> を見つけるためです。' },
+    { acts: [{ tool: 'compass' }, tap(() => C.P), tap(() => polar(C.P, 185, ang(C.P, C.O) - 0.87))],
+      tip: 'コンパスは <b>PO の半分より長く</b>開きます。短いと、反対側からかく弧と交わりません。' },
+    { acts: [{ tool: 'compass' }, { keep: true }, tap(() => C.O)],
+      tip: '<b>幅を変えない</b>のがポイント。P からも O からも同じ距離の点が2つできます。' },
+    { acts: [{ tool: 'ruler' }, tap(() => semKey('X1')), tap(() => semKey('X2'))],
+      tip: 'P と O から等しい距離にある点を結んだ直線＝<b>垂直二等分線</b>。PO をちょうど半分に分けます。' },
+    { acts: [{ tool: 'mark' }, tap(() => mid(C.P, C.O))],
+      tip: 'M は PO のまん中。だから <b>MP＝MO</b> です。' },
+    { acts: [{ tool: 'compass' }, tap(() => C.pts.M), tap(() => C.P)],
+      tip: 'MP＝MO なので、円 M は P と O の両方を通ります。<b>PO が直径</b>の円です。' },
+    { acts: [{ tool: 'mark' }, tap(() => semKey('T')), tap(() => semKey('T'))],
+      tip: '交点では、直径 PO に対する円周角なので <b>∠PAO＝∠PBO＝90°</b>。A・B が接点です。' },
+    { acts: [{ tool: 'ruler' }, tap(() => C.P), tap(() => C.pts.A), tap(() => C.P), tap(() => C.pts.B)],
+      tip: '半径 OA に垂直な直線 PA は円 O の<b>接線</b>。PB も同じです。' }
+  ];
+  const DEMO_INTRO = 'お手本では、作図を<b>1手順ずつ</b>やって見せます。どの道具をえらび、どこをタップしているかに注目しよう。';
+
+  function stopDemo(){
+    demo.token++; demo.auto = false; demo.playing = false; demo.cursor = null; demo.ripple = null; demo.on = false;
+    pointer = null;
+    document.querySelectorAll('.demo-press').forEach(b => b.classList.remove('demo-press'));
+  }
+  const aw = ms => reduceMotion ? 0 : ms;
+  function wait(ms, tk){
+    return new Promise((res, rej) => setTimeout(() => tk === demo.token ? res() : rej('stop'), ms));
+  }
+  function tween(ms, tk, onFrame){
+    return new Promise((res, rej) => {
+      if(ms <= 0){ onFrame(1); return res(); }
+      const t0 = performance.now();
+      const fr = now => {
+        if(tk !== demo.token) return rej('stop');
+        const k = Math.min(1, (now - t0) / ms);
+        onFrame(k);
+        if(k < 1) requestAnimationFrame(fr); else res();
+      };
+      requestAnimationFrame(fr);
+    });
+  }
+  async function moveTo(p, tk){
+    const from = demo.cursor || { x: W - 70, y: H - 40 };
+    const ms = aw(Math.min(1100, 450 + dist(from, p) * 1.3));
+    await tween(ms, tk, k => {
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      demo.cursor = { x: from.x + (p.x - from.x) * e, y: from.y + (p.y - from.y) * e };
+      pointer = demo.cursor;
+      renderBuildFigure();
+    });
+  }
+  async function rippleAt(p, tk){
+    await tween(aw(320), tk, k => { demo.ripple = { x: p.x, y: p.y, k }; renderBuildFigure(); });
+    demo.ripple = null;
+  }
+  function doAct(a){
+    if(a.tool) setTool(a.tool);
+    else if(a.keep){ comp.keep = true; comp.needle = null; renderBuild(); }
+    else onBuildTap(a.tap());
+  }
+  async function runAct(a, tk){
+    if(a.tool || a.keep){
+      const b = a.tool ? document.querySelector(`.tool[data-tool="${a.tool}"]`) : $('keepBtn');
+      if(a.tool && tool === a.tool){ doAct(a); return; }
+      b.classList.add('demo-press');
+      try{ await wait(aw(650), tk); } finally{ b.classList.remove('demo-press'); }
+      doAct(a);
+      await wait(aw(300), tk);
+      return;
+    }
+    const p = a.tap();
+    await moveTo(p, tk);
+    await wait(aw(180), tk);
+    await rippleAt(p, tk);
+    onBuildTap(p);
+    await wait(aw(450), tk);
+  }
+  // k 手順を終えたところの図にする（アニメーションなし）
+  function jumpTo(k){
+    demo.token++; demo.playing = false; demo.cursor = null; demo.ripple = null; pointer = null;
+    newProblem('guided');
+    C.demo = true;
+    for(let i = 0; i < k; i++) DEMO[i].acts.forEach(doAct);
+    demo.step = k;
+    if(k === 0) info(DEMO_INTRO);
+    renderBuild();
+  }
+  async function playStep(k){
+    if(k >= DEMO.length) return;
+    const tk = ++demo.token;
+    demo.playing = true; demo.cur = k;
+    renderBuild();
+    try{
+      for(const a of DEMO[k].acts) await runAct(a, tk);
+    }catch(e){ return; }
+    pointer = null; demo.playing = false; demo.step = k + 1;
+    renderBuild();
+    if(!demo.auto) return;
+    if(demo.step >= DEMO.length){ demo.auto = false; renderBuild(); return; }
+    try{ await wait(1500, tk); }catch(e){ return; }
+    if(demo.auto) playStep(demo.step);
+  }
+  function demoNote(){
+    const head = k => GSTEPS[k].t.split('<br>')[0];
+    if(demo.playing) return `<b>お手本 ${demo.cur + 1} / ${DEMO.length}</b>　${head(demo.cur)}<br>💡 ${DEMO[demo.cur].tip}`;
+    if(demo.step === 0) return '<b>お手本</b>：下の「最初の手順を見る」を押すと、手順を1つずつやって見せます。';
+    const k = demo.step - 1;
+    return `<b>✓ お手本 ${k + 1} / ${DEMO.length}</b>　${head(k)}<br>💡 ${DEMO[k].tip}`;
+  }
+  function renderDemoCtl(){
+    const s = demo.step, end = s >= DEMO.length;
+    $('dPrev').disabled = s === 0 && !demo.playing;
+    $('dAgain').disabled = demo.playing || s === 0;
+    $('dNext').disabled = demo.playing;
+    $('dNext').textContent = end ? '✋ 自分でやってみる ▶' : s === 0 ? '最初の手順を見る ▶' : '次の手順を見る ▶';
+    $('dAuto').textContent = demo.auto ? '⏸ 自動再生を止める' : '▶ 通しで自動再生';
+  }
+  function enterDemo(){ stopDemo(); demo.on = true; jumpTo(demo.step); }
+  function enterSelf(){
+    stopDemo();
+    if(selfSave){
+      C = selfSave.C; comp.r = selfSave.r; selfSave = null;
+      ruler.first = null; comp.needle = null; comp.keep = false;
+      setTool('ruler');
+      info('自分でやる：さっきの続きからです。');
+      renderBuild();
+    }else newProblem('guided');
+  }
+  // 自分でやっていた途中の図は、お手本を見ている間も残しておく
+  function saveSelf(){ if(C && C.kind === 'guided' && !C.demo) selfSave = { C, r: comp.r }; }
+  function setSub(sub, fresh){
+    saveSelf();
+    if(fresh) selfSave = null;
+    guideSub = sub;
+    if(sub === 'demo') enterDemo(); else enterSelf();
+  }
+  document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
+    const cur = demo.on ? 'demo' : 'self';
+    if(b.dataset.sub !== cur) setSub(b.dataset.sub);
+  }));
+  $('dNext').addEventListener('click', () => {
+    if(demo.step >= DEMO.length) return setSub('self', true);
+    demo.auto = false; playStep(demo.step);
+  });
+  $('dPrev').addEventListener('click', () => { demo.auto = false; jumpTo(demo.playing ? demo.step : Math.max(0, demo.step - 1)); });
+  $('dAgain').addEventListener('click', () => { if(demo.step === 0) return; demo.auto = false; const k = demo.step - 1; jumpTo(k); playStep(k); });
+  $('dAuto').addEventListener('click', () => {
+    if(demo.auto){ demo.auto = false; renderBuild(); return; }
+    demo.auto = true;
+    if(demo.step >= DEMO.length) jumpTo(0);
+    if(demo.playing) renderBuild(); else playStep(demo.step);
+  });
 
   /* =====================================================================
      モード切り替え
      ===================================================================== */
   let mode = 'think';
   function setMode(m){
+    saveSelf(); stopDemo();
     mode = m;
     document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
     $('panelThink').classList.toggle('hidden', m !== 'think');
@@ -867,6 +1069,7 @@
     pointer = null; pressing = false;
     if(m === 'think') renderThink();
     else if(m === 'explore') renderExplore();
+    else if(m === 'guided'){ if(guideSub === 'demo') enterDemo(); else enterSelf(); }
     else if(!C || C.kind !== m) newProblem(m);
     else renderBuild();
   }
