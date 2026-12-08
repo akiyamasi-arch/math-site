@@ -169,7 +169,8 @@
       </a>` : '';
     return `<div class="video-card slide-card">
       <a class="video-thumb slide-thumb slide-link" href="${esc(encodeURI(sl.file))}" aria-label="スライドを開く：${esc(sl.title)}">
-        <span class="slide-cover" aria-hidden="true"><span class="slide-kicker">授業スライド</span><span class="slide-title">${esc(sl.title)}</span></span>
+        ${sl.cover ? `<img class="slide-cover-img" src="${esc(encodeURI(sl.cover))}" alt="" loading="lazy">`
+          : `<span class="slide-cover" aria-hidden="true"><span class="slide-kicker">授業スライド</span><span class="slide-title">${esc(sl.title)}</span></span>`}
         <span class="play-badge" aria-hidden="true"><span>▶</span></span>
       </a>
       <h3>${esc(sl.title)}</h3>
