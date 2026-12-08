@@ -175,6 +175,7 @@ const APP_DATA = [
     title: "どこに集合する？",
     description: "Aさん・Bさん・Cさんの3人が待ち合わせをします。3人にとって公平な集合場所はどこでしょう。地図をタップすると、そこから3人の家までの距離が出ます。何度でも場所を動かしてさがしてください。町を変えたり、家そのものを動かしたりもできます。",
     file: "apps/meeting-point-search.html",
+    thumb: "apps/thumbs/meeting-point-search.jpg",
     added: "2026-09-15"
   },
   {
@@ -184,6 +185,7 @@ const APP_DATA = [
     title: "公平な待ち合わせ場所の見つけ方",
     description: "自分で集合場所をさがしたあとに使います。「2軒から同じ距離」と思う点を打っていくところから始めて、公平な場所が決まるしくみを1段階ずつ確かめます。",
     file: "apps/equidistant-point.html",
+    thumb: "apps/thumbs/equidistant-point.jpg",
     added: "2026-09-15"
   },
   {
@@ -193,6 +195,7 @@ const APP_DATA = [
     title: "外接円・内接円の作図",
     description: "コンパスと定規で外心・内心を見つけ、外接円・内接円をかく手順を1段階ずつ進めます。頂点を動かすと作図もいっしょに動くので、鋭角・直角・鈍角三角形で外心の位置がどう変わるかも確かめられます。おまけの「農場クエスト」では、梨の木への水やりや円形の花壇づくりのなやみを、正しい考え方を選びながら部屋を進んで解決します。",
     file: "apps/circumcircle-construction.html",
+    thumb: "apps/thumbs/circumcircle-construction.jpg",
     added: "2026-12-02"
   },
   {
@@ -202,6 +205,7 @@ const APP_DATA = [
     title: "円の接線の作図",
     description: "サイロ P から円形の牧草地にぎりぎり接するフェンスを引くには？ 「接線⊥半径」と「半円の弧に対する円周角は90°」から作図の考え方を確かめたあと、定規・コンパス・交点の印を自分で使って作図します。ガイドつきで練習し、最後は手順を見ずに作図できるか挑戦します。",
     file: "apps/tangent-construction.html",
+    thumb: "apps/thumbs/tangent-construction.jpg",
     added: "2026-12-08"
   },
   {
@@ -211,6 +215,7 @@ const APP_DATA = [
     title: "図形の性質マスター",
     description: "角の二等分線・外心・内心・重心・円周角・内接四角形・接線・方べきの定理・2つの円。10個の性質を1つずつ、図を見ながら5〜6題ずつ解いて身につけます。問題の数値は開くたびに変わります。1つの性質を全部 ★ にするとマスターカードが1枚もらえ、10枚集めると「図形の性質マスター」の賞状が出ます。",
     file: "apps/zukei-master.html",
+    thumb: "apps/thumbs/zukei-master.jpg",
     added: "2026-11-11"
   },
   {

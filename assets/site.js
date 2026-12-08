@@ -81,6 +81,16 @@
 
   // ---- カードの描画 ----
   function appCard(a){
+    // thumb（中身の絵）があるアプリは、絵つきカード。説明はカーソルを合わせると絵の上に浮かび上がる
+    // （スマホ・タブレットなど、カーソルの無い端末では、題名の下に2行だけ見せる）
+    if(a.thumb) return `<a class="card app-thumb-card" href="${esc(a.file)}">
+      <span class="thumb"><img src="${esc(a.thumb)}" alt="" loading="lazy" width="640" height="400"></span>
+      <span class="body">
+        <span class="tag">${esc(a.tag || 'アプリ')}</span>
+        <h3>${esc(a.title)}</h3>
+        ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ''}
+      </span>
+    </a>`;
     return `<a class="card" href="${esc(a.file)}">
       <span class="tag">${esc(a.tag || 'アプリ')}</span>
       <h3>${esc(a.title)}</h3>
@@ -509,7 +519,9 @@
     breadcrumb(crumb, [{ name:'トップ', url:'index.html' }, { name:s.name, url:subjectUrl(s) }, { name:u.name }]);
     label.innerHTML = `<a href="${subjectUrl(s)}">${esc(s.name)}</a>`;
     setTitle(title, u.name, titleFigure(s, u));
-    secA.innerHTML = gridOr(itemsFor(D.apps,   s, u), appCard,   'この単元のアプリは準備中です。');
+    const apps = itemsFor(D.apps, s, u);
+    secA.innerHTML = (apps.some(a => a.thumb) ? '<p class="thumb-hint">カードにカーソルを合わせると、どんなアプリか説明が出ます。</p>' : '')
+      + gridOr(apps, appCard, 'この単元のアプリは準備中です。');
     secP.innerHTML = printListOr(itemsFor(D.prints, s, u), 'この単元のプリントは準備中です。');
     secV.innerHTML = gridOr(itemsFor(D.videos, s, u), videoCard, 'この単元の参考動画は準備中です。');
     bindVideoThumbs(secV);
