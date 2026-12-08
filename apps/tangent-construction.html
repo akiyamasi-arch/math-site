@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>円の接線の作図｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+  :root{
+    --orange-50:#FFEEE2; --orange-100:#FFDFCA; --orange-400:#FF8D44;
+    --orange-700:#E25100; --orange-800:#C74700; --orange-900:#AC3E00;
+    --ink:#1E293B; --sub:#475569; --line:#D9DEE6; --line-strong:#B9C2CF;
+    --bg:#FBFBFA; --card:#FFFFFF; --focus:#FFD866;
+    --ok:#047857; --ok-bg:#ECFDF5; --ok-line:#A7F3D0;
+    --ng:#B42318; --ng-bg:#FEF3F2; --ng-line:#FECDCA;
+    --info-bg:#F1F5F9;
+    --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-6:48px;
+    --radius-sm:4px; --radius-md:8px; --radius-pill:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;}
+  a{color:var(--orange-800);}
+  a:focus-visible, button:focus-visible, input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .hidden{display:none !important;}
+  .brand-bar{height:6px;background:var(--orange-700);}
+  .site-header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--sp-2);}
+  .site-header .inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;}
+  .site-title{margin:0;font-size:18px;font-weight:700;}
+  .site-title a{color:var(--ink);text-decoration:none;}
+  .back-link{font-size:14px;font-weight:700;}
+  .wrap{max-width:1100px;margin:0 auto;padding:var(--sp-3) var(--sp-2) var(--sp-6);}
+  h1{margin:0 0 4px;font-size:26px;line-height:1.4;}
+  .lead{margin:0 0 var(--sp-2);color:var(--sub);font-size:15px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-2);}
+  .section-title{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 var(--sp-1);}
+
+  .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-1);margin-bottom:var(--sp-2);}
+  @media (max-width:760px){ .modes{grid-template-columns:1fr 1fr;} }
+  .mode{border:2px solid var(--line);background:var(--card);border-radius:var(--radius-md);padding:8px 12px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);}
+  .mode .n{font-size:12px;font-weight:700;color:var(--sub);}
+  .mode .t{display:block;font-size:16px;font-weight:700;line-height:1.4;}
+  .mode .s{display:block;font-size:12px;color:var(--sub);line-height:1.5;}
+  .mode[aria-pressed="true"]{border-color:var(--orange-800);background:var(--orange-50);}
+  .mode[aria-pressed="true"] .t{color:var(--orange-900);}
+
+  .btn{border:1px solid var(--line-strong);background:#f8fafc;color:var(--ink);padding:8px 14px;border-radius:var(--radius-md);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.4;}
+  .btn:hover{border-color:var(--orange-800);background:var(--orange-50);}
+  .btn:disabled{opacity:.35;cursor:default;}
+  .btn.primary{background:var(--orange-800);border-color:var(--orange-800);color:#fff;}
+  .btn.primary:hover{background:var(--orange-900);}
+  .btn.primary:disabled{background:#94a3b8;border-color:#94a3b8;}
+
+  .main-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:var(--sp-2);align-items:start;}
+  @media (max-width:900px){ .main-grid{grid-template-columns:1fr;} }
+  .figure{padding:var(--sp-1);}
+  .figure svg{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;border-radius:var(--radius-sm);}
+  .figure svg.touch{touch-action:none;}
+  .fig-note{font-size:13px;color:var(--sub);margin:6px 8px 0;}
+
+  /* 道具 */
+  .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+  .tool{border:2px solid var(--line);background:#fff;border-radius:var(--radius-md);padding:8px 4px;font-family:inherit;cursor:pointer;color:var(--ink);text-align:center;}
+  .tool .ic{display:block;font-size:22px;line-height:1.2;}
+  .tool .tn{display:block;font-size:14px;font-weight:700;}
+  .tool[aria-pressed="true"]{border-color:var(--orange-800);background:var(--orange-50);}
+  .tool.suggest{box-shadow:0 0 0 3px var(--focus);}
+  .compass-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin-bottom:10px;}
+  .compass-row .w{color:var(--sub);}
+  .keep[aria-pressed="true"]{background:#FDF4FF;border-color:#A21CAF;color:#86198F;}
+  .sub-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+  .msg{border-radius:var(--radius-md);padding:10px 14px;font-size:15px;margin-top:10px;border:1px solid var(--line);background:var(--info-bg);}
+  .msg.ok{background:var(--ok-bg);border-color:var(--ok-line);color:#065f46;}
+  .msg.ng{background:var(--ng-bg);border-color:var(--ng-line);color:#912018;}
+
+  .steps{display:flex;flex-direction:column;gap:4px;}
+  .ghead{font-size:14px;font-weight:700;margin-top:8px;color:var(--ink);}
+  .ghead:first-child{margin-top:0;}
+  .step{display:flex;gap:8px;padding:6px 8px;border-radius:var(--radius-md);font-size:15px;line-height:1.6;}
+  .step .mk{flex:none;width:22px;height:22px;border-radius:50%;background:#cbd5e1;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+  .step.done{color:var(--sub);}
+  .step.done .mk{background:var(--ok);}
+  .step.cur{background:var(--orange-50);outline:2px solid var(--orange-400);}
+  .step.cur .mk{background:var(--orange-800);}
+  .step.todo{opacity:.45;}
+  .step small{color:var(--sub);}
+
+  .problem{font-weight:700;margin:0 0 8px;}
+  .stat{display:flex;gap:16px;font-size:14px;color:var(--sub);margin:6px 0;}
+  .stat b{color:var(--ink);font-size:16px;}
+  .done-box{margin-top:12px;padding:12px 14px;border:1.5px solid var(--orange-800);border-radius:var(--radius-md);background:linear-gradient(135deg,#fff3ea,#fff);}
+  .done-box .ttl{font-weight:700;color:var(--orange-900);font-size:17px;}
+  .done-box p{margin:6px 0 0;font-size:15px;}
+
+  /* 考え方 */
+  .think-title{font-size:18px;font-weight:700;margin:0 0 6px;}
+  .think-body{font-size:16px;}
+  .think-body p{margin:6px 0;}
+  .blank{display:inline-block;min-width:4.5em;padding:0 8px;border-bottom:2px solid var(--orange-800);text-align:center;font-weight:700;color:var(--orange-900);}
+  .blank.empty{color:#94a3b8;}
+  .choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+  .choices .btn{font-size:16px;padding:8px 18px;}
+  .after{border-left:4px solid var(--orange-400);padding:4px 10px;margin:8px 0;background:#fffaf6;}
+  .stepper{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);}
+  .stepper .progress{font-size:13px;font-weight:700;color:var(--sub);}
+  .slider{width:100%;}
+  ol.recipe{margin:6px 0;padding-left:1.4em;}
+  ol.recipe li{margin:2px 0;}
+</style>
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=mathA&u=zukei-seishitsu">← 単元ページに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>円の接線の作図</h1>
+  <p class="lead">サイロ P から、円形の牧草地 O にぎりぎり接するまっすぐなフェンスを引きたい。目分量ではなく、コンパスと定規だけで接点を見つけます。考え方を確かめたら、自分で道具を使って作図し、最後はヒントなしで作図できるか試します。</p>
+
+  <div class="modes" role="group" aria-label="モード">
+    <button class="mode" data-mode="think" aria-pressed="true"><span class="n">1</span><span class="t">考え方</span><span class="s">なぜ接点が見つかる？</span></button>
+    <button class="mode" data-mode="guided" aria-pressed="false"><span class="n">2</span><span class="t">作図（ガイドつき）</span><span class="s">手順を見ながら自分で</span></button>
+    <button class="mode" data-mode="exam" aria-pressed="false"><span class="n">3</span><span class="t">作図（ひとりで）</span><span class="s">手順を見ずに挑戦</span></button>
+    <button class="mode" data-mode="explore" aria-pressed="false"><span class="n">4</span><span class="t">動かして確かめる</span><span class="s">P がどこでも接線になる？</span></button>
+  </div>
+
+  <div class="main-grid">
+    <div class="card figure">
+      <svg id="fig" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg"></svg>
+      <p class="fig-note" id="figNote"></p>
+    </div>
+
+    <div>
+      <!-- 1. 考え方 -->
+      <div class="card" id="panelThink">
+        <div id="thinkContent"></div>
+        <div class="stepper">
+          <button class="btn" id="thinkPrev">◀ 前へ</button>
+          <span class="progress" id="thinkProgress"></span>
+          <button class="btn primary" id="thinkNext">次へ ▶</button>
+        </div>
+      </div>
+
+      <!-- 2・3. 作図 -->
+      <div class="card hidden" id="panelBuild">
+        <p class="section-title">道具をえらぶ</p>
+        <div class="tools">
+          <button class="tool" data-tool="ruler" aria-pressed="true"><span class="ic">📏</span><span class="tn">定規</span></button>
+          <button class="tool" data-tool="compass" aria-pressed="false"><span class="ic">🧭</span><span class="tn">コンパス</span></button>
+          <button class="tool" data-tool="mark" aria-pressed="false"><span class="ic">✏️</span><span class="tn">交点に印</span></button>
+        </div>
+        <div class="compass-row hidden" id="compassRow">
+          <span class="w" id="compassWidth">コンパスはまだ開いていません</span>
+          <button class="btn keep" id="keepBtn" aria-pressed="false">幅を変えずに針だけ移す</button>
+        </div>
+        <div class="sub-actions">
+          <button class="btn" id="undoBtn">↶ 1つ戻す</button>
+          <button class="btn" id="resetBtn">最初から</button>
+          <button class="btn hidden" id="newBtn">別の位置で</button>
+        </div>
+        <div class="msg" id="msg"></div>
+
+        <div id="guideBox" style="margin-top:14px;">
+          <p class="section-title">作図の手順（プリント 1 と同じ）</p>
+          <div class="steps" id="steps"></div>
+        </div>
+        <div id="examBox" class="hidden" style="margin-top:14px;">
+          <p class="problem">問題：点 P を通る円 O の接線を作図しなさい。</p>
+          <div class="stat"><span>ミス <b id="examMiss">0</b> 回</span><span>ヒント <b id="examHint">0</b> 回</span></div>
+          <button class="btn" id="hintBtn">💡 次にすることを見る（ヒント）</button>
+          <div class="msg hidden" id="hintText"></div>
+        </div>
+        <div class="done-box hidden" id="doneBox"></div>
+      </div>
+
+      <!-- 4. 動かして確かめる -->
+      <div class="card hidden" id="panelExplore">
+        <p class="think-title">P や O を動かしてみよう</p>
+        <p style="margin:0 0 8px;">点 P（サイロ）と円 O（牧草地）は、指やマウスで動かせます。どこに動かしても、PO を直径とする円 M と円 O の交点が接点になっているか確かめましょう。</p>
+        <label style="display:flex;gap:8px;align-items:center;font-size:15px;"><input type="checkbox" id="showM" checked> 円 M（PO が直径）を表示</label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:15px;"><input type="checkbox" id="showRight" checked> 半径 OA・OB と直角の印を表示</label>
+        <div class="msg" id="exploreMsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const W = 640, H = 440;
+  const svg = $('fig');
+
+  /* ---------------- ベクトルと交点 ---------------- */
+  const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
+  const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+  const mul = (a, k) => ({ x: a.x * k, y: a.y * k });
+  const len = a => Math.hypot(a.x, a.y);
+  const dist = (a, b) => len(sub(a, b));
+  const unit = a => { const l = len(a) || 1; return mul(a, 1 / l); };
+  const mid = (a, b) => mul(add(a, b), 0.5);
+  const ang = (c, p) => Math.atan2(p.y - c.y, p.x - c.x);
+  const polar = (c, r, t) => ({ x: c.x + r * Math.cos(t), y: c.y + r * Math.sin(t) });
+  const normA = t => { while(t > Math.PI) t -= 2 * Math.PI; while(t < -Math.PI) t += 2 * Math.PI; return t; };
+  const f1 = v => Math.round(v * 10) / 10;
+
+  function circleInt(c1, r1, c2, r2){
+    const d = dist(c1, c2);
+    if(d < 1e-9 || d > r1 + r2 + 1e-9 || d < Math.abs(r1 - r2) - 1e-9) return [];
+    const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+    const u = unit(sub(c2, c1)), m = add(c1, mul(u, a)), n = { x: -u.y, y: u.x };
+    return h < 1e-9 ? [m] : [add(m, mul(n, h)), sub(m, mul(n, h))];
+  }
+  function segCircle(a, b, c, r){
+    const d = sub(b, a), f = sub(a, c);
+    const A = d.x * d.x + d.y * d.y, B = 2 * (f.x * d.x + f.y * d.y), Cc = f.x * f.x + f.y * f.y - r * r;
+    const disc = B * B - 4 * A * Cc;
+    if(disc < 0 || A < 1e-9) return [];
+    const s = Math.sqrt(disc);
+    return [(-B - s) / (2 * A), (-B + s) / (2 * A)].filter(t => t >= -1e-6 && t <= 1 + 1e-6).map(t => add(a, mul(d, t)));
+  }
+  function segSeg(a, b, c, d){
+    const r = sub(b, a), s = sub(d, c), den = r.x * s.y - r.y * s.x;
+    if(Math.abs(den) < 1e-9) return [];
+    const q = sub(c, a), t = (q.x * s.y - q.y * s.x) / den, u = (q.x * r.y - q.y * r.x) / den;
+    if(t < -1e-6 || t > 1 + 1e-6 || u < -1e-6 || u > 1 + 1e-6) return [];
+    return [add(a, mul(r, t))];
+  }
+  function onCurve(o, p){
+    if(o.kind !== 'arc') return true;
+    const t = ang(o.c, p);
+    return o.ranges.some(([m, h]) => Math.abs(normA(t - m)) <= h + 1e-3);
+  }
+  function intersect(o1, o2){
+    const isC = o => o.kind === 'arc' || o.kind === 'circle';
+    let pts;
+    if(o1.kind === 'seg' && o2.kind === 'seg') pts = segSeg(o1.a, o1.b, o2.a, o2.b);
+    else if(o1.kind === 'seg' && isC(o2)) pts = segCircle(o1.a, o1.b, o2.c, o2.r);
+    else if(isC(o1) && o2.kind === 'seg') pts = segCircle(o2.a, o2.b, o1.c, o1.r);
+    else pts = circleInt(o1.c, o1.r, o2.c, o2.r);
+    return pts.filter(p => onCurve(o1, p) && onCurve(o2, p));
+  }
+  // 円 O の外の点 P から引いた接線の接点（円 M との交点）
+  function tangentPoints(P, O, r){ return circleInt(O, r, mid(P, O), dist(P, O) / 2); }
+
+  /* ---------------- SVG 部品 ---------------- */
+  const COL = { ink: '#334155', green: '#059669', build: '#C026D3', tan: '#E25100', err: '#DC2626', hl: '#FF8D44', blue: '#1D4ED8' };
+  const lineS = (a, b, col, w, extra = '') => `<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+  const circleS = (c, r, col, w, extra = '') => `<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="${f1(r)}" fill="none" stroke="${col}" stroke-width="${w}" ${extra}/>`;
+  const dot = (p, r, col, extra = '') => `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${r}" fill="${col}" ${extra}/>`;
+  const text = (p, s, col, size = 18, anchor = 'middle', weight = 700) =>
+    `<text x="${f1(p.x)}" y="${f1(p.y)}" fill="${col}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="middle" stroke="#fff" stroke-width="4" paint-order="stroke" style="font-family:inherit">${s}</text>`;
+  function arcPath(c, r, m, h, col, w, extra = ''){
+    const a = polar(c, r, m - h), b = polar(c, r, m + h);
+    return `<path d="M${f1(a.x)},${f1(a.y)} A${f1(r)},${f1(r)} 0 0 1 ${f1(b.x)},${f1(b.y)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+  }
+  function rightMark(V, A, B, s = 12, col = COL.ink){
+    const u = unit(sub(A, V)), v = unit(sub(B, V));
+    const p1 = add(V, mul(u, s)), p2 = add(p1, mul(v, s)), p3 = add(V, mul(v, s));
+    return `<polyline points="${f1(p1.x)},${f1(p1.y)} ${f1(p2.x)},${f1(p2.y)} ${f1(p3.x)},${f1(p3.y)}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
+  }
+  const grid = () => `<defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20,0 L0,0 0,20" fill="none" stroke="#EEF1F5" stroke-width="1"/></pattern></defs><rect width="${W}" height="${H}" fill="#FCFCFB"/><rect width="${W}" height="${H}" fill="url(#gp)"/>`;
+  const pasture = (O, r, label = true) => `<circle cx="${f1(O.x)}" cy="${f1(O.y)}" r="${f1(r)}" fill="rgba(16,185,129,.10)" stroke="${COL.green}" stroke-width="2.5"/>${dot(O, 4, COL.green)}${label ? text(add(O, { x: 12, y: 16 }), 'O', COL.green) : ''}`;
+  function silo(P){
+    return `<g transform="translate(${f1(P.x)},${f1(P.y)})" opacity=".35"><rect x="-9" y="-30" width="18" height="24" fill="#cbd5e1" stroke="#475569"/><path d="M-9,-30 L0,-40 L9,-30 Z" fill="#cbd5e1" stroke="#475569"/></g>`;
+  }
+  const labelAway = (p, from, s, col, d = 18) => text(add(p, mul(unit(sub(p, from)), d)), s, col);
+
+  /* =====================================================================
+     1. 考え方（プリント左側の流れ）
+     ===================================================================== */
+  const TP = { x: 140, y: 230 }, TO = { x: 430, y: 230 }, TR = 88;
+  const [TA, TB] = (() => { const t = tangentPoints(TP, TO, TR); return t[0].y < t[1].y ? t : [t[1], t[0]]; })();
+  let thinkLevel = 0, diamDeg = 120;
+  const thinkAns = {};
+  const THINK = [
+    {
+      title: 'ミッション：ぎりぎり接するフェンス',
+      body: () => `<p>サイロ P から、円形の牧草地 O に<b>ぎりぎり接する</b>まっすぐなフェンスを引きたい。</p>
+        <p>定規を目分量で当てると、牧草地の中に入ってしまったり、すき間があいたりします。</p>
+        <div class="after">「ちょうど接する点（接点）」を、コンパスと定規で正確に見つける方法を考えよう。</div>`,
+      fig: () => {
+        const cut = polar(TO, TR * 0.55, -Math.PI * 0.62), gap = add(TA, { x: -6, y: -26 });
+        const ext = (a, b, k) => add(a, mul(sub(b, a), k));
+        return pasture(TO, TR) + text(add(TO, { x: 0, y: -14 }), '牧草地', COL.green, 15, 'middle', 400) + silo(TP) +
+          lineS(TP, ext(TP, cut, 1.45), COL.err, 2) + text(add(ext(TP, cut, 1.45), { x: 4, y: -12 }), '中に入る', COL.err, 15, 'start') +
+          lineS(TP, ext(TP, gap, 1.5), COL.err, 2, 'stroke-dasharray="7 5"') + text(add(ext(TP, gap, 1.5), { x: 4, y: -12 }), 'すき間があく', COL.err, 15, 'start') +
+          dot(TP, 6, COL.tan) + text(add(TP, { x: -16, y: 0 }), 'P', COL.tan);
+      }
+    },
+    {
+      title: '[1] 接線と半径の関係',
+      blank: { key: 'b1', choices: ['垂直', '平行', '同じ長さ'], correct: '垂直',
+        wrong: { '平行': '半径 OA と接線は点 A で交わっています。交わる2直線は平行ではありません。', '同じ長さ': '長さではなく、半径と接線のつくる角度に注目しましょう。' } },
+      body: b => `<p>円の接線は、接点を通る半径に ${b} である。</p>`,
+      after: '→ ∠PAO＝90° になる点 A を見つければ、PA が接線になる。つまり<b>直角をつくればよい</b>。',
+      fig: () => {
+        const ext = add(TA, mul(sub(TA, TP), 0.45));
+        return pasture(TO, TR) + lineS(TP, ext, COL.tan, 3) + lineS(TO, TA, COL.green, 2) +
+          (thinkAns.b1 ? rightMark(TA, TO, TP, 13) + text(add(TA, { x: 22, y: 30 }), '90°', COL.ink, 15) : text(add(TA, { x: 26, y: 26 }), '？', COL.err, 22)) +
+          dot(TA, 5, COL.ink) + labelAway(TA, TO, 'A', COL.ink) + text(mid(TO, TA), '', COL.green) +
+          dot(TP, 6, COL.tan) + text(add(TP, { x: -16, y: 0 }), 'P', COL.tan) + text(add(mid(TP, TA), { x: -8, y: -18 }), '接線', COL.tan, 15);
+      }
+    },
+    {
+      title: '[2] 直角をつくる道具',
+      blank: { key: 'b2', choices: ['45', '90', '180'], correct: '90',
+        wrong: { '45': '下のスライダーで点 A を動かして、角の大きさを確かめましょう。', '180': '180° は一直線です。下のスライダーで角の大きさを確かめましょう。' } },
+      body: b => `<p>点 A を円周上で動かしてみよう（スライダー）。PO が直径のとき、∠PAO はいつも同じ大きさになる。</p>
+        <input type="range" class="slider" id="diamSlider" min="15" max="165" value="${diamDeg}" aria-label="点Aの位置">
+        <p>「半円の弧に対する円周角は ${b}°」</p>`,
+      after: '→ 直径の両端 P・O と円周上の点 A を結ぶと、∠PAO は必ず 90° になる。',
+      fig: () => {
+        const C0 = { x: 320, y: 250 }, R = 160, P = { x: C0.x - R, y: C0.y }, O = { x: C0.x + R, y: C0.y };
+        const A = polar(C0, R, -diamDeg * Math.PI / 180);
+        const v1 = sub(P, A), v2 = sub(O, A);
+        const deg = Math.acos((v1.x * v2.x + v1.y * v2.y) / (len(v1) * len(v2))) * 180 / Math.PI;
+        return circleS(C0, R, '#94a3b8', 2, 'stroke-dasharray="6 5"') + lineS(P, O, COL.ink, 2) + text(add(C0, { x: 0, y: 18 }), '直径', COL.ink, 15, 'middle', 400) +
+          `<polygon points="${f1(P.x)},${f1(P.y)} ${f1(A.x)},${f1(A.y)} ${f1(O.x)},${f1(O.y)}" fill="rgba(29,78,216,.07)"/>` +
+          lineS(P, A, COL.blue, 2.5) + lineS(O, A, COL.blue, 2.5) + rightMark(A, P, O, 14, COL.blue) +
+          dot(P, 5, COL.ink) + text(add(P, { x: -16, y: 0 }), 'P', COL.ink) + dot(O, 5, COL.ink) + text(add(O, { x: 16, y: 0 }), 'O', COL.ink) +
+          dot(A, 6, COL.blue) + labelAway(A, C0, 'A', COL.blue) +
+          text({ x: 320, y: 410 }, `∠PAO ＝ ${Math.round(deg)}°`, COL.blue, 20);
+      }
+    },
+    {
+      title: '2つを組み合わせる',
+      blank: { key: 'b3', choices: ['中心角', '円周角'], correct: '円周角',
+        wrong: { '中心角': '∠PAO の頂点 A は円 M の中心ではなく、円周上にあります。' } },
+      body: b => `<p>[1] の直角 ∠PAO が ${b} となるような円をかけばよい。</p>`,
+      after: '→ <b>PO を直径とする円 M</b> をかく。円 M と円 O の交点 A では ∠PAO＝90° なので、PA は接線。交点はもう1つ（B）あるので、接線は2本引ける。',
+      fig: () => {
+        const M = mid(TP, TO), R = dist(TP, TO) / 2;
+        const show = !!thinkAns.b3;
+        return pasture(TO, TR) + circleS(M, R, COL.build, 2, 'stroke-dasharray="7 5"') + lineS(TP, TO, COL.ink, 1.5, 'stroke-dasharray="4 4"') +
+          dot(M, 4, COL.build) + text(add(M, { x: 0, y: 18 }), 'M', COL.build) +
+          lineS(TP, TA, COL.tan, 3) + lineS(TO, TA, COL.green, 2) + (show ? rightMark(TA, TO, TP, 13) : '') +
+          (show ? lineS(TP, TB, COL.tan, 3) + lineS(TO, TB, COL.green, 2) + rightMark(TB, TO, TP, 13) + dot(TB, 5, COL.ink) + labelAway(TB, TO, 'B', COL.ink) : '') +
+          dot(TA, 5, COL.ink) + labelAway(TA, TO, 'A', COL.ink) +
+          dot(TP, 6, COL.tan) + text(add(TP, { x: -16, y: 0 }), 'P', COL.tan) + text(add(M, { x: 0, y: -R - 14 }), '円 M（PO が直径）', COL.build, 15);
+      }
+    },
+    {
+      title: 'まとめ：作図の手順',
+      body: () => `<p>円 O の外部の点 P を通る接線は、次の手順でかける（教科書 p.85）。</p>
+        <ol class="recipe">
+          <li>線分 PO の<b>垂直二等分線</b>を引く。</li>
+          <li>①と PO の交点を M として、M を中心とする<b>半径 MP の円</b>をかく。</li>
+          <li>円 O と円 M の2つの交点を A, B として、直線 PA, PB を引く。</li>
+        </ol>
+        <div class="after">M は PO のまん中なので、円 M は「PO を直径とする円」。①は M を見つけるための作図です。</div>
+        <p>次は、コンパスと定規を自分で使って作図してみよう。</p>
+        <button class="btn primary" id="goGuided">作図（ガイドつき）へ ▶</button>`,
+      fig: () => fullFigure(TP, TO, TR, 150, true)
+    }
+  ];
+
+  // 完成図（まとめ・お手本用）
+  function fullFigure(P, O, r, arcR, labels){
+    const d = dist(P, O), M = mid(P, O), base = ang(P, O), t0 = Math.acos((d / 2) / arcR), h = 0.28;
+    const X = circleInt(P, arcR, O, arcR), ext = (a, b, k) => add(a, mul(sub(b, a), k));
+    const T = tangentPoints(P, O, r).sort((a, b) => a.y - b.y);
+    let s = pasture(O, r) + lineS(P, O, COL.ink, 1.8);
+    s += arcPath(P, arcR, base + t0, h, COL.build, 2) + arcPath(P, arcR, base - t0, h, COL.build, 2);
+    s += arcPath(O, arcR, base + Math.PI - t0, h, COL.build, 2) + arcPath(O, arcR, base + Math.PI + t0, h, COL.build, 2);
+    s += lineS(ext(X[1], X[0], 1.2), ext(X[0], X[1], 1.2), COL.build, 2);
+    s += circleS(M, d / 2, COL.build, 2);
+    s += lineS(P, ext(P, T[0], 1.45), COL.tan, 3) + lineS(P, ext(P, T[1], 1.45), COL.tan, 3);
+    s += dot(M, 4, COL.build) + text(add(M, { x: -14, y: 16 }), 'M', COL.build);
+    T.forEach((p, i) => { s += dot(p, 5, COL.ink) + labelAway(p, O, 'AB'[i], COL.ink); });
+    s += dot(P, 6, COL.tan) + text(add(P, { x: -16, y: 0 }), 'P', COL.tan);
+    if(labels){
+      s += text(add(X[0], { x: 18, y: 0 }), '①', COL.build, 16) + text(add(M, { x: 0, y: -d / 2 - 14 }), '②', COL.build, 16);
+      s += text(add(ext(P, T[0], 1.45), { x: 12, y: 0 }), '③', COL.tan, 16) + text(add(ext(P, T[1], 1.45), { x: 12, y: 0 }), '③', COL.tan, 16);
+    }
+    return s;
+  }
+
+  function renderThink(){
+    const st = THINK[thinkLevel];
+    let bHTML = '';
+    if(st.blank){
+      const a = thinkAns[st.blank.key];
+      bHTML = a ? `<span class="blank">${a}</span>` : `<span class="blank empty">？</span>`;
+    }
+    let html = `<p class="think-title">${st.title}</p><div class="think-body">${st.body(bHTML)}</div>`;
+    if(st.blank){
+      const a = thinkAns[st.blank.key];
+      if(!a){
+        html += `<div class="choices">${st.blank.choices.map(c => `<button class="btn" data-choice="${c}">${c}</button>`).join('')}</div><div id="thinkFb"></div>`;
+      }else{
+        html += `<div class="after">${st.after}</div>`;
+      }
+    }
+    $('thinkContent').innerHTML = html;
+    $('thinkContent').querySelectorAll('[data-choice]').forEach(b => b.addEventListener('click', () => {
+      const c = b.dataset.choice;
+      if(c === st.blank.correct){ thinkAns[st.blank.key] = c; renderThink(); }
+      else $('thinkFb').innerHTML = `<div class="msg ng">${st.blank.wrong[c] || 'もう一度考えてみよう。'}</div>`;
+    }));
+    const sl = $('diamSlider');
+    if(sl) sl.addEventListener('input', () => { diamDeg = +sl.value; svg.innerHTML = grid() + THINK[thinkLevel].fig(); });
+    const go = $('goGuided');
+    if(go) go.addEventListener('click', () => setMode('guided'));
+    $('thinkProgress').textContent = `${thinkLevel + 1} / ${THINK.length}`;
+    $('thinkPrev').disabled = thinkLevel === 0;
+    $('thinkNext').disabled = thinkLevel === THINK.length - 1 || (st.blank && !thinkAns[st.blank.key]);
+    $('thinkNext').textContent = st.blank && !thinkAns[st.blank.key] ? '□ をうめると次へ' : '次へ ▶';
+    svg.innerHTML = grid() + st.fig();
+    $('figNote').textContent = '';
+  }
+  $('thinkPrev').addEventListener('click', () => { thinkLevel = Math.max(0, thinkLevel - 1); renderThink(); });
+  $('thinkNext').addEventListener('click', () => { thinkLevel = Math.min(THINK.length - 1, thinkLevel + 1); renderThink(); });
+
+  /* =====================================================================
+     2・3. 作図（コンパス・定規・印を自分で使う）
+     ===================================================================== */
+  let C = null;                                       // 作図の状態
+  let tool = 'ruler';
+  const ruler = { first: null };
+  const comp = { needle: null, r: null, keep: false };
+  let pointer = null, pressing = false;
+
+  function newProblem(kind){
+    let P, O, rO;
+    if(kind === 'guided'){ P = { x: 150, y: 225 }; O = { x: 440, y: 225 }; rO = 85; }
+    else{
+      for(let k = 0; k < 500; k++){
+        rO = 66 + Math.random() * 22;
+        const d = rO * (2.3 + Math.random() * 0.8), th = Math.random() * 2 * Math.PI;
+        const m = { x: W / 2 + (Math.random() - 0.5) * 80, y: H / 2 + (Math.random() - 0.5) * 30 };
+        const u = { x: Math.cos(th), y: Math.sin(th) };
+        O = add(m, mul(u, d / 2)); P = sub(m, mul(u, d / 2));
+        const inside = (p, mg) => p.x > mg && p.x < W - mg && p.y > mg && p.y < H - mg;
+        if(inside(O, rO + 14) && inside(P, 36) && m.y - d / 2 > 10 && m.y + d / 2 < H - 10 && m.x - d / 2 > 10 && m.x + d / 2 < W - 10) break;
+      }
+    }
+    C = { kind, P, O, rO, objs: [], pts: { P, O }, history: [], mistakes: 0, hints: 0, done: false, err: null };
+    ruler.first = null; comp.needle = null; comp.r = null; comp.keep = false;
+    setTool('ruler');
+    $('hintText').classList.add('hidden');
+    say('info', kind === 'guided'
+      ? '手順にそって、道具をえらんで図をタップしていきます。まずは<b>定規</b>で P と O を結びましょう。'
+      : '手順は表示されません。道具をえらんで作図しましょう。困ったら「ヒント」。');
+    renderBuild();
+  }
+
+  const get = role => C.objs.find(o => o.role === role);
+  const has = role => !!get(role);
+  const circleO = () => ({ kind: 'circle', c: C.O, r: C.rO, role: 'O' });
+
+  function arcObj(c, other, r, role){
+    const base = ang(c, other), t0 = Math.acos(Math.min(1, (dist(c, other) / 2) / r)), h = 0.3;
+    return { kind: 'arc', c, r, ranges: [[base + t0, h], [base - t0, h]], role };
+  }
+
+  // 意味のある交点（プリントの手順で使う点）
+  function semanticPts(){
+    const s = [];
+    const aP = get('arcP'), aO = get('arcO');
+    if(aP && aO){ const X = circleInt(C.P, aP.r, C.O, aO.r); X.forEach((p, i) => s.push({ key: 'X' + (i + 1), x: p.x, y: p.y })); }
+    if(has('bis') && has('PO') && !C.pts.M){ const m = mid(C.P, C.O); s.push({ key: 'Mpos', x: m.x, y: m.y }); }
+    const cm = get('circM');
+    if(cm) circleInt(C.O, C.rO, cm.c, cm.r).forEach(p => {
+      if(['A', 'B'].some(n => C.pts[n] && dist(C.pts[n], p) < 2)) return;
+      s.push({ key: 'T', x: p.x, y: p.y });
+    });
+    return s;
+  }
+  function candidates(){
+    const list = Object.keys(C.pts).map(k => ({ key: k, named: true, x: C.pts[k].x, y: C.pts[k].y }));
+    const push = q => { if(!list.some(p => dist(p, q) < 2.5)) list.push(q); };
+    semanticPts().forEach(push);
+    const objs = [circleO(), ...C.objs];
+    for(let i = 0; i < objs.length; i++) for(let j = i + 1; j < objs.length; j++)
+      intersect(objs[i], objs[j]).forEach(p => {
+        if(p.x < 0 || p.x > W || p.y < 0 || p.y > H) return;
+        push({ key: 'misc', x: p.x, y: p.y });
+      });
+    return list;
+  }
+  function snapRadius(){ const m = svg.getScreenCTM(); const sc = m ? m.a : 1; return Math.max(14, 22 / sc); }
+  function snap(pos){
+    let best = null, bd = snapRadius();
+    candidates().forEach(c => { const d = dist(c, pos); if(d < bd){ bd = d; best = c; } });
+    return best;
+  }
+  const nameOf = s => s.named ? s.key : '交点';
+
+  function say(type, html){ const m = $('msg'); m.className = 'msg' + (type === 'ok' ? ' ok' : type === 'ng' ? ' ng' : ''); m.innerHTML = html; }
+  function info(html){ say('info', html); }
+  function mistake(html, errObj){ C.mistakes++; C.err = errObj || null; say('ng', html); }
+  function pushHistory(){ C.history.push(JSON.stringify({ objs: C.objs, pts: C.pts })); }
+  function addObj(o, msg){ pushHistory(); C.objs.push(o); say('ok', msg); checkDone(); }
+
+  function checkDone(){
+    if(has('tanA') && has('tanB') && !C.done){
+      C.done = true;
+      say('ok', '作図できました！');
+      let html = `<div class="ttl">🎉 完成！ 直線 PA・PB が円 O の接線です</div>
+        <p>円 M で PO は直径なので、半円の弧に対する円周角 ∠PAO＝∠PBO＝90°。半径 OA・OB に垂直だから、PA・PB は接線です。</p>`;
+      if(C.kind === 'exam'){
+        html += `<p><b>ミス ${C.mistakes} 回・ヒント ${C.hints} 回</b>　${C.mistakes === 0 && C.hints === 0 ? 'ノーミス・ノーヒント！手順が身についています。' : '「別の位置で」で、ノーミス・ノーヒントを目指そう。'}</p>`;
+      }else{
+        html += `<p>次は「3 作図（ひとりで）」で、手順を見ずにかけるか試そう。</p>`;
+      }
+      $('doneBox').innerHTML = html;
+    }
+  }
+
+  /* ---- 定規 ---- */
+  function rulerTap(s, pos){
+    if(!ruler.first){
+      if(!s) return info('定規は<b>2つの点を結ぶ</b>道具です。まず点の上をタップしてください。');
+      ruler.first = s;
+      return info(`${nameOf(s)} を選びました。結ぶもう1つの点をタップしてください。`);
+    }
+    const a = ruler.first; ruler.first = null;
+    if(!s){
+      if(a.key === 'P' && Math.abs(dist(pos, C.O) - C.rO) < 26){
+        const end = add(C.P, mul(sub(pos, C.P), 1.4));
+        return mistake('目分量で円に定規を当てた線は、ぴったり接しているとは限りません。接点は<b>作図で</b>見つけましょう。', { kind: 'seg', a: C.P, b: end });
+      }
+      return info('2つめも<b>点の上</b>をタップしてください（もう一度1つめから）。');
+    }
+    if(dist(a, s) < 1) return info('同じ点です。ちがう2つの点を結びます。');
+    const keys = [a.key, s.key].sort().join('|');
+    const ext = (p, q, k) => add(p, mul(sub(q, p), k));
+    if(keys === 'O|P'){
+      if(has('PO')) return info('線分 PO はもう引いてあります。');
+      return addObj({ kind: 'seg', a: C.P, b: C.O, role: 'PO' }, '線分 PO を引きました。');
+    }
+    if(keys === 'X1|X2'){
+      if(has('bis')) return info('垂直二等分線はもう引いてあります。');
+      const p = ext(a, s, 1.25), q = ext(s, a, 1.25);
+      return addObj({ kind: 'seg', a: q, b: p, role: 'bis' }, '2つの弧の交点を結んで、PO の<b>垂直二等分線</b>が引けました。');
+    }
+    if(keys === 'A|P' || keys === 'B|P'){
+      const n = keys[0], role = 'tan' + n;
+      if(has(role)) return info(`直線 P${n} はもう引いてあります。`);
+      return addObj({ kind: 'seg', a: C.P, b: ext(C.P, C.pts[n], 1.5), role }, `直線 P${n} を引きました。`);
+    }
+    if(keys.includes('T')) return info('先に「交点に印」で、その交点に名前（A・B）をつけてから結びましょう。');
+    if(keys.includes('Mpos')) return info('その交点には、まず「交点に印」で名前（M）をつけましょう。');
+    if((keys.includes('X1') || keys.includes('X2')) && (keys.includes('P') || keys.includes('O')))
+      return mistake('垂直二等分線は、<b>2つの弧の交点どうし</b>を結んだ直線です。');
+    if(keys === 'A|O' || keys === 'B|O') return info('半径 OA・OB は確かめ用の線なので、ここでは引きません。完成すると自動で表示されます。');
+    return info('その2点を結ぶ線は、この作図では使いません。');
+  }
+
+  /* ---- コンパス ---- */
+  function compassTap(s, pos){
+    if(!comp.needle){
+      if(!s) return info('コンパスの<b>針は点の上</b>に置きます。点をタップしてください。');
+      if(!s.named){
+        if(s.key === 'Mpos') return info('その交点にはまだ名前がありません。「交点に印」で M にしてから針を置きましょう。');
+        if(s.key === 'T') return info('先に「交点に印」で名前をつけましょう。');
+        return info('今回の作図では、その交点に針は置きません。');
+      }
+      if(comp.keep && comp.r){ comp.keep = false; return drawCompass(s, comp.r); }
+      comp.needle = s;
+      return info(`針を <b>${s.key}</b> に置きました。次に<b>鉛筆を置く位置</b>をタップ（押したまま動かすと幅を調整できます）。`);
+    }
+    const c = comp.needle; comp.needle = null;
+    const r = s ? dist(c, s) : dist(c, pos);
+    if(r < 10) return info('幅が小さすぎます。もう一度、針を置くところから。');
+    drawCompass(c, r);
+  }
+  function drawCompass(c, r){
+    const key = c.key, d = dist(C.P, C.O);
+    if(key === 'P' || key === 'O'){
+      const role = key === 'P' ? 'arcP' : 'arcO', otherRole = key === 'P' ? 'arcO' : 'arcP';
+      const center = key === 'P' ? C.P : C.O, other = key === 'P' ? C.O : C.P;
+      if(has(role)) return info(`${key} を中心にした弧はもうかいてあります。`);
+      if(key === 'O' && Math.abs(r - C.rO) < 3) return info('それは円 O（牧草地）そのものです。');
+      if(r <= d / 2 + 2)
+        return mistake('コンパスの開きが <b>PO の半分以下</b>です。これでは反対側からかく弧と交わりません。<b>PO の半分より長く</b>開きましょう。', { kind: 'circle', c: center, r });
+      const oth = get(otherRole);
+      if(oth && Math.abs(oth.r - r) > 1)
+        return mistake('2つめの弧は、1つめと<b>同じ幅</b>でかきます。幅がちがうと、交点を結んだ線が PO のまん中を通りません。<br>「<b>幅を変えずに針だけ移す</b>」を押してから針を置きましょう。', arcObj(center, other, r, 'err'));
+      const X = circleInt(C.P, r, C.O, r);
+      if(X.some(p => p.x < 8 || p.x > W - 8 || p.y < 8 || p.y > H - 8))
+        return info('開きすぎて、交点が図の外に出てしまいます。もう少しせまく開きましょう。');
+      comp.r = r;   // うまくかけたときだけ、コンパスの幅として残す
+      return addObj(arcObj(center, other, r, role), oth
+        ? '同じ幅で2つめの弧がかけました。2つの弧が2点で交わっています。'
+        : `${key} を中心に弧をかきました。<b>幅を変えずに</b>、もう一方の点を中心に弧をかきます。`);
+    }
+    if(key === 'M'){
+      if(has('circM')) return info('円 M はもうかいてあります。');
+      const M = C.pts.M, mp = dist(M, C.P);
+      if(Math.abs(r - mp) > 3)
+        return mistake('円 M の半径は <b>MP</b>（M から P まで）です。針を M に置き、鉛筆を <b>P</b> に合わせましょう。', { kind: 'circle', c: M, r });
+      comp.r = mp;
+      return addObj({ kind: 'circle', c: M, r: mp, role: 'circM' }, '半径 MP の円 M がかけました。円 O と2点で交わっています。');
+    }
+    if(key === 'A' || key === 'B') return info('接点 A・B にコンパスの針を置く必要はありません。');
+  }
+
+  /* ---- 交点に印 ---- */
+  function markTap(s){
+    if(!s) return info('<b>交点の上</b>をタップしてください。');
+    if(s.named) return info(`${s.key} にはもう名前がついています。`);
+    if(s.key === 'Mpos'){
+      pushHistory(); C.pts.M = { x: s.x, y: s.y };
+      return say('ok', '垂直二等分線と PO の交点を <b>M</b> としました。M は PO のまん中の点です。');
+    }
+    if(s.key === 'T'){
+      pushHistory();
+      const n = C.pts.A ? 'B' : 'A';
+      C.pts[n] = { x: s.x, y: s.y };
+      return say('ok', n === 'A' ? '交点を <b>A</b> としました。もう1つの交点にも印をつけましょう。' : '交点を <b>B</b> としました。A・B が接点です。');
+    }
+    if(s.key === 'X1' || s.key === 'X2') return info('この交点は垂直二等分線を引くための点です。名前はいりません。<b>定規</b>で2つを結びましょう。');
+    if(get('circM') && Math.abs(dist(s, get('circM').c) - get('circM').r) < 1 && Math.abs(dist(s, C.O) - C.rO) > 1)
+      return mistake('接点は、円 M と<b>円 O（牧草地）</b>の交点です。');
+    return info('この交点は今回の作図では使いません。');
+  }
+
+  function onBuildTap(pos){
+    if(C.done) return;
+    C.err = null;
+    const s = snap(pos);
+    if(tool === 'ruler') rulerTap(s, pos);
+    else if(tool === 'compass') compassTap(s, pos);
+    else markTap(s);
+    renderBuild();
+  }
+
+  /* ---- ガイドの手順（プリント 1 の ①②③） ---- */
+  const GHEAD = { 1: '① 線分 PO の垂直二等分線を引く', 2: '② 点 M を中心とする半径 MP の円をかく', 3: '③ 円 O と円 M の交点 A, B をとり、直線 PA, PB を引く' };
+  const GSTEPS = [
+    { g: 1, tool: 'ruler', t: '<b>定規</b>で P と O を結び、線分 PO を引く。', done: () => has('PO'), hl: () => ['P', 'O'] },
+    { g: 1, tool: 'compass', t: '<b>コンパス</b>を <b>PO の半分より長く</b>開き、P を中心に弧をかく。<br><small>針を P にタップ → 鉛筆を置く位置をタップ</small>', done: () => has('arcP') || has('arcO'), hl: () => comp.needle ? [] : ['P'] },
+    { g: 1, tool: 'compass', t: '<b>幅を変えずに</b>、O を中心に弧をかく。<br><small>「幅を変えずに針だけ移す」を押して O をタップ</small>', done: () => has('arcP') && has('arcO'), hl: () => [has('arcP') ? 'O' : 'P'] },
+    { g: 1, tool: 'ruler', t: '2つの弧の交点どうしを<b>定規</b>で結ぶ。これが PO の垂直二等分線。', done: () => has('bis'), hl: () => ['X1', 'X2'] },
+    { g: 2, tool: 'mark', t: '垂直二等分線と PO の交点に<b>印</b>をつけ、M とする。', done: () => !!C.pts.M, hl: () => ['Mpos'] },
+    { g: 2, tool: 'compass', t: '<b>コンパス</b>の針を M、鉛筆を P に合わせて、半径 MP の円をかく。', done: () => has('circM'), hl: () => comp.needle ? ['P'] : ['M'] },
+    { g: 3, tool: 'mark', t: '円 O と円 M の2つの交点に<b>印</b>をつけ、A・B とする（接点）。', done: () => !!(C.pts.A && C.pts.B), hl: () => ['T'] },
+    { g: 3, tool: 'ruler', t: '<b>定規</b>で P と A、P と B を結ぶ。', done: () => has('tanA') && has('tanB'), hl: () => ['P', ...['A', 'B'].filter(n => C.pts[n] && !has('tan' + n))] }
+  ];
+  const curStep = () => GSTEPS.findIndex(s => !s.done());
+
+  function renderSteps(){
+    const cur = curStep();
+    let html = '', g = 0;
+    GSTEPS.forEach((s, i) => {
+      if(s.g !== g){ g = s.g; html += `<div class="ghead">${GHEAD[g]}</div>`; }
+      const cls = s.done() ? 'done' : i === cur ? 'cur' : 'todo';
+      html += `<div class="step ${cls}"><span class="mk">${s.done() ? '✓' : i + 1}</span><span>${s.t}</span></div>`;
+    });
+    $('steps').innerHTML = html;
+  }
+
+  /* ---- 作図の図 ---- */
+  function renderBuildFigure(){
+    const P = C.P, O = C.O;
+    let s = grid() + pasture(O, C.rO, false) + silo(P);
+    C.objs.forEach(o => {
+      if(o.role === 'PO') s += lineS(o.a, o.b, COL.ink, 2);
+      else if(o.kind === 'arc') o.ranges.forEach(([m, h]) => { s += arcPath(o.c, o.r, m, h, COL.build, 2.2); });
+      else if(o.role === 'bis') s += lineS(o.a, o.b, COL.build, 2.2);
+      else if(o.role === 'circM') s += circleS(o.c, o.r, COL.build, 2.2);
+      else if(o.role === 'tanA' || o.role === 'tanB') s += lineS(o.a, o.b, COL.tan, 3.2);
+    });
+    // まちがいの線（赤い点線）
+    if(C.err){
+      const e = C.err, da = 'stroke-dasharray="6 5"';
+      if(e.kind === 'seg') s += lineS(e.a, e.b, COL.err, 2, da);
+      else if(e.kind === 'circle') s += circleS(e.c, e.r, COL.err, 2, da);
+      else if(e.kind === 'arc') e.ranges.forEach(([m, h]) => { s += arcPath(e.c, e.r, m, h, COL.err, 2, da); });
+    }
+    // 完成：半径と直角
+    if(C.done){
+      ['A', 'B'].forEach(n => { s += lineS(O, C.pts[n], COL.green, 1.8, 'stroke-dasharray="4 4"') + rightMark(C.pts[n], O, P, 12); });
+    }
+    // 交点の目印（小さな白丸）
+    const cands = candidates();
+    cands.filter(c => !c.named).forEach(c => { s += `<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="3.5" fill="#fff" stroke="#64748b" stroke-width="1.3"/>`; });
+    // ガイドの強調
+    if(C.kind === 'guided' && !C.done){
+      const i = curStep();
+      if(i >= 0){
+        const keys = GSTEPS[i].hl();
+        cands.filter(c => keys.includes(c.key)).forEach(c => {
+          s += `<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="15" fill="none" stroke="${COL.hl}" stroke-width="3"><animate attributeName="r" values="11;17;11" dur="1.4s" repeatCount="indefinite"/></circle>`;
+        });
+      }
+    }
+    // 名前のついた点
+    Object.keys(C.pts).forEach(k => {
+      const p = C.pts[k];
+      if(k === 'P'){ s += dot(p, 6, COL.tan) + labelAway(p, O, 'P', COL.tan, 18); }
+      else if(k === 'O'){ s += dot(p, 4.5, COL.green) + text(add(p, { x: 12, y: 16 }), 'O', COL.green); }
+      else if(k === 'M'){ s += dot(p, 5, COL.build) + text(add(p, mul(unit({ x: -(O.y - P.y), y: O.x - P.x }), 18)), 'M', COL.build); }
+      else{ s += dot(p, 5, COL.ink) + labelAway(p, O, k, COL.ink, 18); }
+    });
+    // 操作中のプレビュー
+    if(pointer && !C.done){
+      const sp = snap(pointer), tgt = sp || pointer;
+      if(sp) s += `<circle cx="${f1(sp.x)}" cy="${f1(sp.y)}" r="10" fill="rgba(255,141,68,.18)" stroke="${COL.hl}" stroke-width="1.5"/>`;
+      if(tool === 'ruler' && ruler.first) s += lineS(ruler.first, tgt, '#64748b', 1.6, 'stroke-dasharray="5 4"');
+      if(tool === 'compass' && comp.needle){
+        const r = dist(comp.needle, tgt);
+        s += circleS(comp.needle, r, '#64748b', 1.4, 'stroke-dasharray="5 4"') + lineS(comp.needle, tgt, '#64748b', 1.4);
+      }
+      if(tool === 'compass' && !comp.needle && comp.keep && comp.r && sp && sp.named) s += circleS(sp, comp.r, '#A21CAF', 1.4, 'stroke-dasharray="5 4"');
+    }
+    if(tool === 'ruler' && ruler.first) s += `<circle cx="${f1(ruler.first.x)}" cy="${f1(ruler.first.y)}" r="9" fill="none" stroke="#64748b" stroke-width="2"/>`;
+    if(tool === 'compass' && comp.needle) s += `<path d="M${f1(comp.needle.x)},${f1(comp.needle.y - 16)} l-5,-12 h10 z" fill="#64748b"/>`;
+    svg.innerHTML = s;
+  }
+
+  function renderBuild(){
+    renderBuildFigure();
+    // 道具まわり
+    document.querySelectorAll('.tool').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+    const i = C.kind === 'guided' && !C.done ? curStep() : -1;
+    document.querySelectorAll('.tool').forEach(b => b.classList.toggle('suggest', i >= 0 && GSTEPS[i].tool === b.dataset.tool && b.dataset.tool !== tool));
+    $('compassRow').classList.toggle('hidden', tool !== 'compass');
+    $('compassWidth').textContent = comp.r ? 'コンパスは前にかいた幅で開いています' : 'コンパスはまだ開いていません';
+    $('keepBtn').disabled = !comp.r;
+    $('keepBtn').setAttribute('aria-pressed', String(comp.keep));
+    $('undoBtn').disabled = C.history.length === 0 || C.done;
+    // パネル
+    $('guideBox').classList.toggle('hidden', C.kind !== 'guided');
+    $('examBox').classList.toggle('hidden', C.kind !== 'exam');
+    $('newBtn').classList.toggle('hidden', C.kind !== 'exam');
+    $('doneBox').classList.toggle('hidden', !C.done);
+    if(C.kind === 'guided') renderSteps();
+    $('examMiss').textContent = C.mistakes;
+    $('examHint').textContent = C.hints;
+    $('hintBtn').disabled = C.done;
+    const how = tool === 'ruler' ? '定規：結ぶ2つの点を順にタップ'
+      : tool === 'compass' ? (comp.keep ? 'コンパス：幅はそのまま。針を置く点をタップ' : 'コンパス：針を置く点 → 鉛筆を置く位置の順にタップ')
+      : '交点に印：名前をつける交点をタップ';
+    // ガイドつきでは、いまの手順を図のすぐ下にも出す（スマホでは手順の一覧が図から遠いため）
+    $('figNote').innerHTML = i >= 0 ? `<b>いま：</b>${GSTEPS[i].t.split('<br>')[0]}<br>${how}` : how;
+  }
+
+  function setTool(t){
+    tool = t; ruler.first = null; comp.needle = null;
+    if(t !== 'compass') comp.keep = false;
+    if(C) renderBuild();
+  }
+  document.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+  $('keepBtn').addEventListener('click', () => { if(!comp.r) return; comp.keep = !comp.keep; comp.needle = null; renderBuild(); });
+  $('undoBtn').addEventListener('click', () => {
+    if(!C.history.length) return;
+    const h = JSON.parse(C.history.pop());
+    C.objs = h.objs; C.pts = h.pts; C.err = null;
+    ruler.first = null; comp.needle = null;
+    info('1つ前に戻しました。');
+    renderBuild();
+  });
+  $('resetBtn').addEventListener('click', () => {
+    if(C.kind === 'exam'){ const keep = { P: C.P, O: C.O, rO: C.rO }; newProblem('exam'); Object.assign(C, keep); C.pts = { P: keep.P, O: keep.O }; renderBuild(); }
+    else newProblem(C.kind);
+  });
+  $('newBtn').addEventListener('click', () => newProblem('exam'));
+  $('hintBtn').addEventListener('click', () => {
+    const i = curStep();
+    if(i < 0) return;
+    C.hints++;
+    const h = $('hintText');
+    h.classList.remove('hidden');
+    h.innerHTML = `<b>${GHEAD[GSTEPS[i].g]}</b><br>${GSTEPS[i].t}`;
+    renderBuild();
+  });
+
+  /* =====================================================================
+     4. 動かして確かめる
+     ===================================================================== */
+  const EX = { P: { x: 150, y: 250 }, O: { x: 420, y: 220 }, r: 85, drag: null };
+  function renderExplore(){
+    const { P, O, r } = EX, M = mid(P, O), d = dist(P, O);
+    let s = grid() + pasture(O, r, false);
+    const T = tangentPoints(P, O, r);
+    if($('showM').checked) s += circleS(M, d / 2, COL.build, 2, 'stroke-dasharray="7 5"') + dot(M, 4, COL.build) + text(add(M, { x: 0, y: 18 }), 'M', COL.build) + lineS(P, O, COL.ink, 1.4, 'stroke-dasharray="4 4"');
+    T.forEach((p, i) => {
+      s += lineS(P, add(P, mul(sub(p, P), 1.6)), COL.tan, 3);
+      if($('showRight').checked) s += lineS(O, p, COL.green, 1.8) + rightMark(p, O, P, 12);
+      s += dot(p, 5, COL.ink) + labelAway(p, O, 'AB'[i], COL.ink);
+    });
+    s += `<g class="drag" data-h="O" style="cursor:grab"><circle cx="${f1(O.x)}" cy="${f1(O.y)}" r="${r}" fill="transparent"/>${dot(O, 6, COL.green)}${text(add(O, { x: 14, y: 16 }), 'O', COL.green)}</g>`;
+    s += `<g class="drag" data-h="P" style="cursor:grab"><circle cx="${f1(P.x)}" cy="${f1(P.y)}" r="26" fill="transparent"/>${dot(P, 8, COL.tan, 'stroke="#fff" stroke-width="2"')}${labelAway(P, O, 'P', COL.tan, 20)}</g>`;
+    if(T.length === 2){
+      const v1 = sub(P, T[0]), v2 = sub(O, T[0]);
+      const deg = Math.acos((v1.x * v2.x + v1.y * v2.y) / (len(v1) * len(v2))) * 180 / Math.PI;
+      s += text({ x: 320, y: 420 }, `∠PAO ＝ ${Math.round(deg)}°　∠PBO ＝ ${Math.round(deg)}°`, COL.ink, 18);
+    }
+    svg.innerHTML = s;
+    $('figNote').textContent = '点 P・円 O はドラッグで動かせます';
+    $('exploreMsg').innerHTML = 'P をどこに動かしても、円 M（PO が直径）と円 O の交点 A・B では ∠PAO＝∠PBO＝90°。だから PA・PB はいつも接線になります。P を円に近づけると、2本の接線の開きはどうなるかな？';
+  }
+  $('showM').addEventListener('change', renderExplore);
+  $('showRight').addEventListener('change', renderExplore);
+
+  /* =====================================================================
+     ポインタ操作
+     ===================================================================== */
+  function toSvg(e){
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return { x: p.x, y: p.y };
+  }
+  svg.addEventListener('pointerdown', e => {
+    if(mode === 'explore'){
+      const g = e.target.closest('.drag'); if(!g) return;
+      EX.drag = g.dataset.h; svg.setPointerCapture(e.pointerId); e.preventDefault(); return;
+    }
+    if(mode !== 'guided' && mode !== 'exam') return;
+    pressing = true; pointer = toSvg(e);
+    svg.setPointerCapture(e.pointerId); e.preventDefault();
+    renderBuildFigure();
+  });
+  svg.addEventListener('pointermove', e => {
+    if(mode === 'explore'){
+      if(!EX.drag) return;
+      const p = toSvg(e), q = { x: Math.min(W - 20, Math.max(20, p.x)), y: Math.min(H - 20, Math.max(20, p.y)) };
+      if(EX.drag === 'P'){
+        const d = dist(q, EX.O);
+        EX.P = d < EX.r + 12 ? add(EX.O, mul(unit(sub(q, EX.O)), EX.r + 12)) : q;
+      }else{
+        if(dist(q, EX.P) < EX.r + 12) return;
+        EX.O = q;
+      }
+      renderExplore(); return;
+    }
+    if(mode !== 'guided' && mode !== 'exam') return;
+    if(e.pointerType !== 'mouse' && !pressing) return;
+    pointer = toSvg(e);
+    renderBuildFigure();
+  });
+  const endPointer = e => {
+    if(mode === 'explore'){ EX.drag = null; return; }
+    if(mode !== 'guided' && mode !== 'exam') return;
+    if(!pressing) return;
+    pressing = false;
+    const pos = toSvg(e);
+    if(e.pointerType !== 'mouse') pointer = null;
+    onBuildTap(pos);
+  };
+  svg.addEventListener('pointerup', endPointer);
+  svg.addEventListener('pointercancel', () => { pressing = false; EX.drag = null; });
+  svg.addEventListener('pointerleave', e => { if(e.pointerType === 'mouse' && !pressing){ pointer = null; if(C && (mode === 'guided' || mode === 'exam')) renderBuildFigure(); } });
+
+  /* =====================================================================
+     モード切り替え
+     ===================================================================== */
+  let mode = 'think';
+  function setMode(m){
+    mode = m;
+    document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+    $('panelThink').classList.toggle('hidden', m !== 'think');
+    $('panelBuild').classList.toggle('hidden', m !== 'guided' && m !== 'exam');
+    $('panelExplore').classList.toggle('hidden', m !== 'explore');
+    svg.classList.toggle('touch', m !== 'think');
+    pointer = null; pressing = false;
+    if(m === 'think') renderThink();
+    else if(m === 'explore') renderExplore();
+    else if(!C || C.kind !== m) newProblem(m);
+    else renderBuild();
+  }
+  document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  setMode('think');
+})();
+</script>
+</body>
+</html>
