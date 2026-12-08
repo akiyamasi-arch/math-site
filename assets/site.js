@@ -148,8 +148,10 @@
   // 授業スライド
   //  ・url（Googleスライド）… 表紙 → クリックでページ内に埋め込み表示
   //  ・images＋pages（PowerPointから書き出した画像）… 1枚目を最初から表示し、◀ ▶ でページ送り
+  //  ・file（このサイトに置いたHTMLのスライド）… 表紙をクリックでスライドを開く。pdf があれば下に「まとめPDF」ボタン
   function slideCard(sl){
     if(sl.images) return imageSlideCard(sl);
+    if(sl.file) return htmlSlideCard(sl);
     const u = slideUrls(sl.url);
     return `<div class="video-card slide-card">
       <div class="video-thumb slide-thumb" data-embed="${esc(u.embed)}" data-title="${esc(sl.title)}" role="button" tabindex="0" aria-label="スライドを表示：${esc(sl.title)}">
@@ -159,6 +161,21 @@
       <h3>${esc(sl.title)}</h3>
       ${sl.description ? `<p>${esc(sl.description)}</p>` : ''}
       <p class="slide-open"><a href="${esc(u.open)}" target="_blank" rel="noopener">全画面で見る（新しいタブで開きます）</a></p>
+    </div>`;
+  }
+  function htmlSlideCard(sl){
+    const pdf = sl.pdf ? `<a class="pr-row slide-pdf" href="${esc(encodeURI(sl.pdf))}" target="_blank" rel="noopener" aria-label="${esc((sl.pdfTitle || 'まとめ') + '（PDFファイル、新しいタブで開きます）')}">
+        <span class="pr-main"><span class="pr-tag">PDF</span><span class="pr-text"><span class="pr-title">${esc(sl.pdfTitle || 'まとめPDF')}</span>${sl.pdfNote ? `<span class="pr-note">${esc(sl.pdfNote)}</span>` : ''}</span></span>
+      </a>` : '';
+    return `<div class="video-card slide-card">
+      <a class="video-thumb slide-thumb slide-link" href="${esc(encodeURI(sl.file))}" aria-label="スライドを開く：${esc(sl.title)}">
+        <span class="slide-cover" aria-hidden="true"><span class="slide-kicker">授業スライド</span><span class="slide-title">${esc(sl.title)}</span></span>
+        <span class="play-badge" aria-hidden="true"><span>▶</span></span>
+      </a>
+      <h3>${esc(sl.title)}</h3>
+      ${sl.description ? `<p>${esc(sl.description)}</p>` : ''}
+      <p class="slide-open"><a href="${esc(encodeURI(sl.file))}">スライドを開く</a>（← → キーでページ送り、F キーで全画面）</p>
+      ${pdf}
     </div>`;
   }
   // images は画像を入れたフォルダ（例 "slides/div-by-zero/"）。中身は 01.png, 02.png … と連番にしておく

@@ -522,6 +522,8 @@ a.card h3::after{content:" →";}
 .slide-count{min-width:4.5em;text-align:center;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
 .slide-viewer:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;}
 .slide-viewer:fullscreen .slide-stage{flex:1;aspect-ratio:auto;min-height:0;}
+.slide-link{display:block;text-decoration:none;color:inherit;}
+.slide-pdf{text-decoration:none;margin-top:var(--sp-1);}
 .slide-open{font-size:15px;}
 .slide-open a{color:var(--orange-800);}
 
