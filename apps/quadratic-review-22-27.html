@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2次関数のふり返り No.22〜27｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+  :root{
+    --o50:#FFF4EC; --o100:#FFE3D0; --o300:#FFB27F; --o600:#F06A1A; --o700:#E25100; --o800:#C74700; --o900:#8A3200;
+    --ink:#1E293B; --sub:#5B6779; --line:#E3E7ED; --bg:#F6F4F1; --card:#FFFFFF;
+    --blue:#2563EB; --blue50:#EAF1FE; --ghost:#94A3B8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:#2B2F36;overflow:hidden;}
+  body{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:var(--ink);}
+  button{font-family:inherit;}
+
+  /* 16:9 の舞台を画面に合わせて拡大縮小 */
+  #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:var(--bg);overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35);}
+  .slide{position:absolute;inset:0;padding:48px 64px 70px;display:none;flex-direction:column;}
+  .slide.active{display:flex;}
+
+  /* 見出し */
+  .head{display:flex;align-items:center;gap:18px;margin-bottom:26px;}
+  .no{flex:none;background:var(--o700);color:#fff;font-weight:900;font-size:22px;letter-spacing:.04em;padding:6px 16px;border-radius:999px;}
+  .no.sum{background:var(--ink);}
+  .head h2{margin:0;font-size:38px;font-weight:900;letter-spacing:.02em;line-height:1.3;}
+  .head .tag{margin-left:auto;font-size:18px;font-weight:700;color:var(--o800);background:var(--o100);padding:6px 14px;border-radius:8px;}
+
+  .grid2{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px;min-height:0;}
+  .grid2.wide-r{grid-template-columns:1fr 1.08fr;}
+  .card{background:var(--card);border-radius:18px;padding:24px 28px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 20px rgba(30,41,59,.06);}
+
+  /* 問い */
+  .lead{font-size:24px;font-weight:700;margin:0 0 14px;line-height:1.55;}
+  .qs{display:flex;flex-direction:column;gap:12px;}
+  .q{background:var(--card);border-radius:16px;padding:12px 18px;box-shadow:0 4px 14px rgba(30,41,59,.06);border-left:6px solid var(--o300);}
+  .q-top{display:flex;align-items:center;gap:14px;}
+  .q-num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--o50);color:var(--o800);font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;border:2px solid var(--o300);}
+  .q-text{font-size:23px;font-weight:700;line-height:1.5;flex:1;}
+  .reveal{flex:none;border:2px solid var(--o700);background:#fff;color:var(--o800);font-weight:700;font-size:16px;padding:6px 14px;border-radius:999px;cursor:pointer;}
+  .reveal:hover{background:var(--o50);}
+  .q-ans{display:none;margin:8px 0 0 54px;font-size:21px;font-weight:700;color:var(--o900);background:var(--o50);border-radius:10px;padding:8px 14px;line-height:1.55;cursor:pointer;}
+  .q.open .q-ans{display:block;}
+  .q.open{border-left-color:var(--o700);}
+  .q.open .reveal{background:var(--o700);color:#fff;}
+
+  /* 図（動かすパネル） */
+  .fig{display:flex;flex-direction:column;padding:16px 20px 18px;}
+  .fig-title{font-size:16px;font-weight:700;color:var(--sub);margin:0 0 6px;}
+  .fig-title::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--o700);margin-right:8px;vertical-align:1px;}
+  .fig svg{display:block;width:100%;height:auto;}
+  .fig > div[id^=fig] svg{max-height:318px;}
+  .fig > div[id^=sum] svg{max-height:470px;}
+  #fig23b svg{max-height:262px;}
+  #fig25 svg,#fig26 svg,#fig27 svg{max-height:262px;}
+  .pick{display:flex;flex-direction:column;padding:18px 22px;}
+  .pick-eq{font-size:32px;font-weight:700;text-align:center;margin:0 0 8px;}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;}
+  .choice{position:relative;border:3px solid var(--line);border-radius:14px;background:#fff;padding:4px 6px 2px;cursor:pointer;}
+  .choice:hover{border-color:var(--o300);}
+  .choice .cl{position:absolute;left:10px;top:6px;font-size:20px;font-weight:900;color:var(--sub);}
+  .choice svg{display:block;width:100%;height:auto;max-height:168px;}
+  .choice.sel{border-color:var(--o700);background:var(--o50);}
+  .choice .mark{position:absolute;right:10px;top:2px;font-size:34px;font-weight:900;display:none;}
+  .choice.sel .mark{display:block;}
+  .choice.sel.ok .mark{color:var(--o700);} .choice.sel.ng .mark{color:#94A3B8;}
+  .pick.show .choice.ok{border-color:var(--o700);box-shadow:0 0 0 4px var(--o100);}
+  .pick.show .choice.ok .cl{color:var(--o800);}
+  .pick-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+  .pick-msg{font-size:20px;font-weight:700;color:var(--o900);}
+  .pick.show .pick-ans{background:var(--o700);color:#fff;}
+  .vt{border-collapse:collapse;margin:6px auto 0;font-size:20px;font-weight:700;}
+  .vt th,.vt td{border:1.5px solid var(--line);padding:3px 0;width:62px;text-align:center;}
+  .vt th{width:118px;background:#F8FAFC;}
+  .vt td.up{color:var(--o800);background:var(--o50);}
+  .vt td.blank{color:#CBD5E1;cursor:pointer;}
+  .vt td.fill{cursor:pointer;color:var(--o800);background:var(--o50);}
+  .titlebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;}
+  .titlebar .fig-title{margin:0;}
+  .titlebar .chip{font-size:16px;padding:3px 12px;}
+  .animbar{display:flex;gap:8px;margin-top:10px;align-items:center;}
+  .animbtn{flex:1.4;border:2px solid var(--o700);background:var(--o700);color:#fff;font-size:18px;font-weight:900;padding:8px;border-radius:10px;cursor:pointer;}
+  .animbtn.sub{flex:.8;background:#fff;color:var(--o800);}
+  .eqbox{font-size:28px;font-weight:700;text-align:center;padding:0;min-height:48px;line-height:48px;display:block;}
+  .ctrl{display:flex;align-items:center;gap:14px;margin-top:8px;font-size:20px;font-weight:700;}
+  .ctrl label{width:28px;font-style:italic;font-family:"Times New Roman",serif;font-size:26px;}
+  .ctrl input[type=range]{flex:1;accent-color:var(--o700);height:28px;}
+  .ctrl .val{width:56px;text-align:right;font-size:22px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .chip{border:2px solid var(--line);background:#fff;font-size:18px;font-weight:700;padding:5px 14px;border-radius:999px;cursor:pointer;color:var(--ink);}
+  .chip.on{border-color:var(--o700);background:var(--o50);color:var(--o800);}
+  .stepbar{display:flex;gap:8px;margin-top:10px;}
+  .stepbtn{flex:1;border:2px solid var(--line);background:#fff;font-size:15px;white-space:nowrap;font-weight:700;padding:8px 6px;border-radius:10px;cursor:pointer;color:var(--sub);}
+  .stepbtn.done{border-color:var(--o700);background:var(--o700);color:#fff;}
+  .stepbtn.next{border-color:var(--o700);color:var(--o800);}
+
+  /* 数式の文字 */
+  .eq{white-space:nowrap;}
+  .eq i, i.v{font-family:"Times New Roman","Cambria Math",serif;font-style:italic;font-size:1.12em;padding:0 .04em;}
+  .eq sup{font-size:.62em;}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 3px;font-size:.78em;}
+  .frac .bar{display:block;width:100%;height:2px;background:currentColor;margin:2px 0;}
+  .frac span:not(.bar){padding:0 3px;}
+  .hl{background:var(--o100);border-radius:6px;padding:0 4px;color:var(--o900);}
+  .hl-b{background:var(--blue50);border-radius:6px;padding:0 4px;color:var(--blue);}
+
+  /* まとめ */
+  .points{display:flex;flex-direction:column;gap:14px;}
+  .pt{display:flex;align-items:flex-start;gap:16px;background:var(--card);border-radius:16px;padding:16px 20px;box-shadow:0 4px 14px rgba(30,41,59,.06);}
+  .pt .lab{flex:none;min-width:118px;font-size:18px;font-weight:900;color:#fff;background:var(--o700);border-radius:10px;padding:6px 10px;text-align:center;}
+  .pt .lab.ink{background:var(--ink);}
+  .pt .lab.blue{background:var(--blue);}
+  .pt .txt{font-size:24px;font-weight:700;line-height:1.5;padding-top:2px;}
+  .key{margin-top:16px;background:var(--ink);color:#fff;border-radius:16px;padding:16px 22px;font-size:24px;font-weight:700;line-height:1.5;}
+  .key b{color:var(--o300);}
+
+  /* 計算ボード（No.22） */
+  .calc{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:6px 6px;}
+  .calc .row{font-size:36px;font-weight:700;padding:6px 14px;border-radius:12px;transition:background .2s;}
+  .calc .row.hidden{visibility:hidden;}
+  .calc .row.fin{background:var(--o50);color:var(--o900);}
+  .warnbox{background:#FFF7DB;border:2px solid #F5D46B;border-radius:14px;padding:12px 16px;font-size:20px;font-weight:700;line-height:1.6;}
+
+  /* 表紙 */
+  .cover{justify-content:center;padding:0 96px;background:radial-gradient(circle at 85% 20%,#FFE3D0 0,transparent 42%),radial-gradient(circle at 10% 95%,#FFEFE3 0,transparent 40%),var(--bg);}
+  .cover .kicker{font-size:22px;font-weight:700;color:var(--o800);letter-spacing:.1em;}
+  .cover h1{font-size:76px;font-weight:900;margin:10px 0 10px;letter-spacing:.02em;line-height:1.2;}
+  .cover .bar{width:120px;height:8px;border-radius:4px;background:var(--o700);margin:10px 0 24px;}
+  .cover p{font-size:28px;font-weight:700;color:var(--sub);margin:0;}
+  .cover .hint{margin-top:16px;font-size:17px;color:var(--sub);}
+  .jump{margin-top:34px;}
+  .jump .jl{font-size:17px;font-weight:700;color:var(--sub);margin-bottom:10px;}
+  .jump .jb{display:flex;flex-wrap:wrap;gap:8px;max-width:650px;}
+  .jump button{border:2px solid var(--o700);background:#fff;color:var(--o800);font-weight:900;font-size:19px;padding:8px 12px;border-radius:12px;cursor:pointer;box-shadow:0 2px 6px rgba(226,81,0,.12);}
+  .jump button:hover{background:var(--o700);color:#fff;}
+  .jump button.all{border-color:var(--ink);color:var(--ink);}
+  .jump button.all:hover{background:var(--ink);color:#fff;}
+  .cover svg{position:absolute;right:70px;top:120px;width:470px;opacity:.95;}
+
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;flex:1;align-content:center;}
+  .flow .card{padding:28px;min-height:300px;display:flex;flex-direction:column;gap:12px;}
+  .flow .nums{font-size:20px;font-weight:900;color:var(--o800);}
+  .flow h3{margin:0;font-size:30px;line-height:1.35;}
+  .flow p{margin:0;font-size:21px;color:var(--sub);font-weight:700;line-height:1.6;}
+  .flow .card svg{margin-top:auto;}
+
+  .final{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1;}
+  .final .card{display:flex;flex-direction:column;gap:6px;padding:20px 24px;}
+  .final .nums{font-size:19px;font-weight:900;color:var(--o800);}
+  .final h3{margin:0;font-size:32px;}
+  .final p{margin:0;font-size:25px;font-weight:700;color:var(--sub);line-height:1.55;}
+
+  /* ナビ */
+  .nav{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:15px;color:var(--sub);}
+  .nav .bar{position:absolute;left:0;bottom:0;height:5px;background:var(--o700);transition:width .25s;}
+  .nav .navbtns{display:flex;gap:8px;}
+  .nav button{border:none;background:#fff;color:var(--ink);font-weight:700;font-size:16px;padding:6px 14px;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .nav button:disabled{opacity:.35;cursor:default;}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 0 表紙 -->
+<section class="slide cover">
+  <div class="kicker">数学Ⅰ　2次関数</div>
+  <h1>2次関数の<br>ふり返り</h1>
+  <div class="bar"></div>
+  <p>No.22〜27　問いに答えながら、<br>グラフの見方をつなげよう</p>
+  <div class="jump"><div class="jl">プリントを選んで始める</div><div class="jb">
+    <button data-go="3">No.22</button><button data-go="5">No.23</button><button data-go="8">No.24</button><button data-go="10">No.25</button><button data-go="13">No.26</button><button data-go="16">No.27</button><button class="all" data-go="19">まとめ</button>
+  </div></div>
+  <div class="hint">← → キーでページ送り　／　F キーで全画面　／　0 キーでこのページ</div>
+  <div id="coverFig"></div>
+</section>
+
+<!-- 1 流れ -->
+<section class="slide">
+  <div class="head"><span class="no sum">今日の流れ</span><h2>3つのまとまりで、ふり返ります</h2></div>
+  <div class="flow">
+    <div class="card"><div class="nums">No.22・23</div><h3>関数の値と<br>1次関数のグラフ</h3><p>代入のしかた、<br>切片と傾き</p><div id="flow1"></div></div>
+    <div class="card"><div class="nums">No.24</div><h3>2次関数と<br>係数 <i class="v">a</i> のはたらき</h3><p>向き（凸）と<br>開き具合</p><div id="flow2"></div></div>
+    <div class="card"><div class="nums">No.25〜27</div><h3>グラフの<br>平行移動</h3><p>縦・横の移動と<br>頂点の読み取り</p><div id="flow3"></div></div>
+  </div>
+</section>
+
+<!-- 2 No.22 問い -->
+<section class="slide">
+  <div class="head"><span class="no">No.22</span><h2>関数の値を求めよう</h2><span class="tag">考えてみよう</span></div>
+  <div class="grid2">
+    <div>
+      <p class="lead"><i class="v">x</i> の値を代入して、<i class="v">y</i> を求めてみよう。</p>
+      <div class="qs">
+        <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text eq"><i>y</i>＝6<i>x</i>−3 で、<i>x</i>＝2 のとき</span><button class="reveal">答え</button></div><div class="q-ans eq">6×2−3＝<b>9</b></div></div>
+        <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text eq"><i>y</i>＝3<i>x</i><sup>2</sup> で、<i>x</i>＝−3 のとき</span><button class="reveal">答え</button></div><div class="q-ans eq">3×(−3)<sup>2</sup>＝3×9＝<b>27</b></div></div>
+        <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text eq"><i>y</i>＝−<i>x</i><sup>2</sup> で <i>x</i>＝−3 のとき、<br>答えは 9？ −9？</span><button class="reveal">答え</button></div><div class="q-ans eq">−(−3)<sup>2</sup>＝−9　→　<b>−9</b></div></div>
+      </div>
+    </div>
+    <div class="card fig">
+      <p class="fig-title">1段ずつ計算してみよう</p>
+      <div class="chips" id="c22f"></div>
+      <div class="chips" id="c22x"></div>
+      <div class="calc" id="calc22"></div>
+      <div class="stepbar" id="s22"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 No.22 まとめ -->
+<section class="slide">
+  <div class="head"><span class="no sum">No.22</span><h2>まとめ　代入は「かっこ」をつけて</h2></div>
+  <div class="grid2">
+    <div class="points">
+      <div class="pt"><span class="lab">代入とは</span><span class="txt"><i class="v">x</i> に数を入れて、<i class="v">y</i> を計算すること</span></div>
+      <div class="pt"><span class="lab">負の数</span><span class="txt eq">かっこをつけて入れる<br>3<i>x</i><sup>2</sup> → 3×(−3)<sup>2</sup>＝27</span></div>
+      <div class="pt"><span class="lab">計算の順</span><span class="txt">2乗を先に計算してから、<br>係数をかける</span></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:18px;">
+      <div class="fig-title" style="margin:0">いちばん多い間違い</div>
+      <div class="eq" style="font-size:34px;font-weight:700;"><i>y</i>＝−<i>x</i><sup>2</sup>，<i>x</i>＝−3</div>
+      <div class="eq" style="font-size:30px;font-weight:700;color:#B91C1C;">✕　(−(−3))<sup>2</sup>＝9</div>
+      <div class="eq" style="font-size:30px;font-weight:700;color:var(--o800);">○　−(−3)<sup>2</sup>＝−9</div>
+      <div class="warnbox"><span class="eq">−<i>x</i><sup>2</sup></span> は「<span class="eq"><i>x</i><sup>2</sup></span> にマイナスをつけたもの」。<br>2乗されるのは <i class="v">x</i> だけ。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 No.23 問い -->
+<section class="slide">
+  <div class="head"><span class="no">No.23</span><h2>1次関数のグラフ</h2><span class="tag">考えてみよう</span></div>
+  <div class="grid2 wide-r">
+    <div>
+      <p class="lead eq"><i>y</i>＝2<i>x</i>＋3 のグラフをかくには、<br>どこを見ればいい？</p>
+      <div class="qs">
+        <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text">傾きは？　切片は？</span><button class="reveal">答え</button></div><div class="q-ans">傾き 2，切片 3</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text">切片は、グラフのどこに表れる？</span><button class="reveal">答え</button></div><div class="q-ans eq"><i>y</i> 軸との交点（0，3）</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text">傾き 2 を使うと、<br>次の点はどこ？</span><button class="reveal">答え</button></div><div class="q-ans eq">（0，3）から右に 1、上に 2 →（1，5）</div></div>
+      </div>
+    </div>
+    <div class="card fig">
+      <p class="fig-title">ボタンを押して、グラフを組み立てよう</p>
+      <div class="eqbox eq" id="eq23"></div>
+      <div id="fig23"></div>
+      <div class="stepbar" id="s23"></div>
+      <div class="ctrl"><label>a</label><input type="range" id="a23" min="-3" max="3" step="1" value="2"><span class="val" id="va23"></span>
+        <label style="margin-left:10px">b</label><input type="range" id="b23" min="-4" max="5" step="1" value="3"><span class="val" id="vb23"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 No.23 問い（平行移動） -->
+<section class="slide">
+  <div class="head"><span class="no">No.23</span><h2><i class="v">y</i>＝2<i class="v">x</i> と <i class="v">y</i>＝2<i class="v">x</i>＋3 の関係</h2><span class="tag">考えてみよう</span></div>
+  <div class="grid2 wide-r">
+    <div>
+      <p class="lead eq">2つのグラフは、<br>どんな関係になっている？</p>
+      <div class="qs">
+        <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text eq"><i>x</i>＝1 のとき、<i>y</i>＝2<i>x</i> と<br><i>y</i>＝2<i>x</i>＋3 の <i>y</i> はそれぞれ？</span><button class="reveal">答え</button></div><div class="q-ans">2 と 5（3 大きい）</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text">ほかの <i class="v">x</i> でも、<br><i class="v">y</i> は同じだけ増えている？</span><button class="reveal">答え</button></div><div class="q-ans">どの <i class="v">x</i> でも 3 増える → 全部の点が上に 3</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text">2つのグラフは、どんな関係？</span><button class="reveal">答え</button></div><div class="q-ans eq">平行。<i>y</i>＝2<i>x</i> を <i>y</i> 軸方向に 3 平行移動</div></div>
+      </div>
+    </div>
+    <div class="card fig">
+      <div class="titlebar"><p class="fig-title">表をうめてから、グラフを動かそう</p><div class="chips" id="c23" style="margin:0"></div></div>
+      <div id="fig23b"></div>
+      <table class="vt" id="tb23"></table>
+      <div class="animbar"><button class="animbtn sub" id="fill23">① 表をうめる</button><button class="animbtn" id="play23"></button><button class="animbtn sub" id="reset23">↺ もどす</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 No.23 まとめ -->
+<section class="slide">
+  <div class="head"><span class="no sum">No.23</span><h2>まとめ　切片で1点、傾きでもう1点</h2></div>
+  <div class="grid2 wide-r">
+    <div class="points">
+      <div class="pt"><span class="lab ink">一般の形</span><span class="txt eq" style="font-size:28px"><i>y</i>＝<span class="hl"><i>a</i></span><i>x</i>＋<span class="hl-b"><i>b</i></span><span style="font-size:.72em;color:var(--sub);margin-left:14px">（<i>a</i>：傾き，<i>b</i>：切片）</span></span></div>
+      <div class="pt"><span class="lab">傾き <i class="v" style="font-size:1em">a</i></span><span class="txt"><i class="v">x</i> が 1 増えると、<i class="v">y</i> が <i class="v">a</i> 増える</span></div>
+      <div class="pt"><span class="lab">切片 <i class="v" style="font-size:1em">b</i></span><span class="txt"><i class="v">y</i> 軸との交点（0，<i class="v">b</i>）</span></div>
+      <div class="pt"><span class="lab">かき方</span><span class="txt">切片に点 → 傾きで次の点 → 直線</span></div>
+      <div class="pt"><span class="lab blue">平行移動</span><span class="txt eq"><i>y</i>＝2<i>x</i>＋3 は、<i>y</i>＝2<i>x</i> を<br><i>y</i> 軸方向に <b>3</b> 平行移動したもの</span></div>
+    </div>
+    <div class="card fig"><p class="fig-title">y＝2x と y＝2x＋3</p><div id="sum23"></div></div>
+  </div>
+</section>
+
+<!-- 6 No.24 問い -->
+<section class="slide">
+  <div class="head"><span class="no">No.24</span><h2>2次関数と係数 <i class="v">a</i></h2><span class="tag">考えてみよう</span></div>
+  <div class="grid2 wide-r">
+    <div>
+      <p class="lead eq"><i>y</i>＝<i>ax</i><sup>2</sup> の <i>a</i> を変えると、<br>グラフはどう変わる？</p>
+      <div class="qs">
+        <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text">そもそも「2次関数」とは？</span><button class="reveal">答え</button></div><div class="q-ans"><i class="v">y</i> が <i class="v">x</i> の2次式で表される関数</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text"><i class="v">a</i> が負になると、グラフの向きは？</span><button class="reveal">答え</button></div><div class="q-ans">上に凸（山の形）になる</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text eq"><i>y</i>＝3<i>x</i><sup>2</sup> と <i>y</i>＝<span class="frac"><span>1</span><span class="bar"></span><span>3</span></span><i>x</i><sup>2</sup>、<br>開きが広いのは？</span><button class="reveal">答え</button></div><div class="q-ans eq"><i>y</i>＝<span class="frac"><span>1</span><span class="bar"></span><span>3</span></span><i>x</i><sup>2</sup>（<i>a</i> の絶対値が小さいほど広い）</div></div>
+      </div>
+    </div>
+    <div class="card fig">
+      <p class="fig-title"><i class="v">a</i> を動かしてみよう（灰色は <i class="v">y</i>＝<i class="v">x</i>²）</p>
+      <div class="eqbox eq" id="eq24"></div>
+      <div id="fig24"></div>
+      <div class="chips" id="c24"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 No.24 まとめ -->
+<section class="slide">
+  <div class="head"><span class="no sum">No.24</span><h2>まとめ　<i class="v">a</i> は「向き」と「開き具合」を決める</h2></div>
+  <div class="grid2 wide-r">
+    <div class="points">
+      <div class="pt"><span class="lab">2次関数</span><span class="txt"><i class="v">y</i> が <i class="v">x</i> の2次式で表される関数<br><span class="eq" style="color:var(--sub)"><i>y</i>＝<i>ax</i><sup>2</sup>＋<i>bx</i>＋<i>c</i>（<i>a</i>≠0）</span></span></div>
+      <div class="pt"><span class="lab"><i class="v" style="font-size:1em">a</i>＞0</span><span class="txt">下に凸（谷の形）</span></div>
+      <div class="pt"><span class="lab ink"><i class="v" style="font-size:1em">a</i>＜0</span><span class="txt">上に凸（山の形）</span></div>
+      <div class="pt"><span class="lab blue">開き具合</span><span class="txt"><i class="v">a</i> の絶対値が<br>大きいほど狭く、小さいほど広い</span></div>
+    </div>
+    <div class="card fig"><p class="fig-title">a を変えたグラフ</p><div id="sum24"></div></div>
+  </div>
+</section>
+
+<!-- 8 No.25 問い -->
+<section class="slide">
+  <div class="head"><span class="no">No.25</span><h2><i class="v">y</i> 軸方向（縦）の平行移動</h2><span class="tag">考えてみよう</span></div>
+  <div class="grid2 wide-r">
+    <div>
+      <p class="lead eq"><i>y</i>＝<i>x</i><sup>2</sup> と <i>y</i>＝<i>x</i><sup>2</sup>−3、<br>グラフはどう違う？</p>
+      <div class="qs">
+        <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text">同じ <i class="v">x</i> で、<i class="v">y</i> の値はどう変わる？</span><button class="reveal">答え</button></div><div class="q-ans">どれも 3 小さくなる（下に 3 ずれる）</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text">頂点はどこに移った？</span><button class="reveal">答え</button></div><div class="q-ans">（0，0）→（0，−3）</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text eq"><i>y</i>＝−2<i>x</i><sup>2</sup>＋4 の頂点と軸は？</span><button class="reveal">答え</button></div><div class="q-ans eq">頂点（0，4），軸は <i>y</i> 軸（直線 <i>x</i>＝0）</div></div>
+      </div>
+    </div>
+    <div class="card fig">
+      <p class="fig-title"><i class="v">q</i> を動かしてみよう</p>
+      <div class="eqbox eq" id="eq25"></div>
+      <div id="fig25"></div>
+      <div class="ctrl"><label>q</label><input type="range" id="q25" min="-5" max="5" step="1" value="-3"><span class="val" id="vq25"></span></div>
+      <div class="animbar" id="ab25"></div>
+      <div class="chips" id="c25"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 No.25 まとめ -->
+<section class="slide">
+  <div class="head"><span class="no sum">No.25</span><h2>まとめ　縦の移動は、頂点を上下に動かすだけ</h2></div>
+  <div class="grid2 wide-r">
+    <div class="points">
+      <div class="pt"><span class="lab">式</span><span class="txt eq"><i>y</i>＝<i>ax</i><sup>2</sup>＋<span class="hl"><i>q</i></span></span></div>
+      <div class="pt"><span class="lab blue">移動</span><span class="txt eq"><i>y</i>＝<i>ax</i><sup>2</sup> を <i>y</i> 軸方向に <i>q</i> 平行移動</span></div>
+      <div class="pt"><span class="lab">頂点・軸</span><span class="txt eq">頂点（0，<i>q</i>）　軸は <i>y</i> 軸（<i>x</i>＝0）</span></div>
+      <div class="pt"><span class="lab ink">かき方</span><span class="txt eq">頂点を打つ → <i>y</i>＝<i>ax</i><sup>2</sup> と同じ形でかく</span></div>
+    </div>
+    <div class="card fig"><p class="fig-title">y＝x² と y＝x²−3</p><div id="sum25"></div></div>
+  </div>
+</section>
+
+<!-- No.25 確認問題 -->
+<section class="slide">
+  <div class="head"><span class="no">No.25</span><h2>確認　頂点と軸をすばやく答えよう</h2><span class="tag">確認問題</span></div>
+  <div class="grid2">
+    <div>
+      <p class="lead">式を見て、頂点と軸を答えよう。</p>
+      <div class="qs">
+        <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text eq"><i>y</i>＝<i>x</i><sup>2</sup>＋2</span><button class="reveal">答え</button></div><div class="q-ans eq">頂点 （0，2）　軸 <i>y</i> 軸（<i>x</i>＝0）</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text eq"><i>y</i>＝−<i>x</i><sup>2</sup>＋5</span><button class="reveal">答え</button></div><div class="q-ans eq">頂点 （0，5）　軸 <i>y</i> 軸（<i>x</i>＝0）</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text eq"><i>y</i>＝3<i>x</i><sup>2</sup>−4</span><button class="reveal">答え</button></div><div class="q-ans eq">頂点 （0，−4）　軸 <i>y</i> 軸（<i>x</i>＝0）</div></div>
+        </div>
+    </div>
+    <div class="card pick" data-pick="25">
+      <p class="fig-title">グラフはどれ？</p>
+      <div class="pick-eq eq"><i>y</i>＝−2<i>x</i><sup>2</sup>＋3</div>
+      <div class="choices"></div>
+      <div class="pick-foot"><span class="pick-msg"></span><button class="reveal pick-ans">答え</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 No.26 問い -->
+<section class="slide">
+  <div class="head"><span class="no">No.26</span><h2><i class="v">x</i> 軸方向（横）の平行移動</h2><span class="tag">考えてみよう</span></div>
+  <div class="grid2 wide-r">
+    <div>
+      <p class="lead eq"><i>y</i>＝(<i>x</i>−4)<sup>2</sup> の頂点は、<br>右？　それとも左？</p>
+      <div class="qs">
+        <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text eq"><i>y</i>＝(<i>x</i>−4)<sup>2</sup> で、<i>y</i>＝0 になる <i>x</i> は？</span><button class="reveal">答え</button></div><div class="q-ans eq"><i>x</i>＝4（かっこの中が 0）</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text">「−4」なのに、グラフは右？ 左？</span><button class="reveal">答え</button></div><div class="q-ans eq"><i>x</i> 軸方向に 4（右に 4）。頂点は（4，0）</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text eq"><i>y</i>＝2(<i>x</i>＋4)<sup>2</sup> の頂点は？</span><button class="reveal">答え</button></div><div class="q-ans eq">頂点（−4，0），軸は 直線 <i>x</i>＝−4<br><i>x</i> 軸方向に −4（左に 4）</div></div>
+      </div>
+    </div>
+    <div class="card fig">
+      <p class="fig-title"><i class="v">p</i> を動かして、式と頂点を見比べよう</p>
+      <div class="eqbox eq" id="eq26"></div>
+      <div id="fig26"></div>
+      <div class="ctrl"><label>p</label><input type="range" id="p26" min="-5" max="5" step="1" value="4"><span class="val" id="vp26"></span></div>
+      <div class="animbar" id="ab26"></div>
+      <div class="chips" id="c26"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 No.26 まとめ -->
+<section class="slide">
+  <div class="head"><span class="no sum">No.26</span><h2>まとめ　かっこの中が 0 になる <i class="v">x</i> が頂点</h2></div>
+  <div class="grid2 wide-r">
+    <div class="points">
+      <div class="pt"><span class="lab">式</span><span class="txt eq"><i>y</i>＝<i>a</i>(<i>x</i>−<span class="hl"><i>p</i></span>)<sup>2</sup></span></div>
+      <div class="pt"><span class="lab blue">移動</span><span class="txt eq"><i>y</i>＝<i>ax</i><sup>2</sup> を <i>x</i> 軸方向に <i>p</i> 平行移動</span></div>
+      <div class="pt"><span class="lab">頂点・軸</span><span class="txt eq">頂点（<i>p</i>，0）　軸は 直線 <i>x</i>＝<i>p</i></span></div>
+      <div class="pt"><span class="lab ink">読み方</span><span class="txt eq">(<i>x</i>−4)<sup>2</sup> → <i>x</i> 軸方向に 4（右に 4）<br>(<i>x</i>＋4)<sup>2</sup> → <i>x</i> 軸方向に −4（左に 4）</span></div>
+    </div>
+    <div class="card fig"><p class="fig-title">y＝x² と y＝(x−4)²</p><div id="sum26"></div></div>
+  </div>
+</section>
+
+<!-- No.26 確認問題 -->
+<section class="slide">
+  <div class="head"><span class="no">No.26</span><h2>確認　頂点と軸をすばやく答えよう</h2><span class="tag">確認問題</span></div>
+  <div class="grid2">
+    <div>
+      <p class="lead">式を見て、頂点と軸を答えよう。</p>
+      <div class="qs">
+        <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text eq"><i>y</i>＝(<i>x</i>−3)<sup>2</sup></span><button class="reveal">答え</button></div><div class="q-ans eq">頂点 （3，0）　軸 直線 <i>x</i>＝3</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text eq"><i>y</i>＝−(<i>x</i>＋1)<sup>2</sup></span><button class="reveal">答え</button></div><div class="q-ans eq">頂点 （−1，0）　軸 直線 <i>x</i>＝−1</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text eq"><i>y</i>＝2(<i>x</i>＋5)<sup>2</sup></span><button class="reveal">答え</button></div><div class="q-ans eq">頂点 （−5，0）　軸 直線 <i>x</i>＝−5</div></div>
+        </div>
+    </div>
+    <div class="card pick" data-pick="26">
+      <p class="fig-title">グラフはどれ？</p>
+      <div class="pick-eq eq"><i>y</i>＝(<i>x</i>＋2)<sup>2</sup></div>
+      <div class="choices"></div>
+      <div class="pick-foot"><span class="pick-msg"></span><button class="reveal pick-ans">答え</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 No.27 問い -->
+<section class="slide">
+  <div class="head"><span class="no">No.27</span><h2>縦と横、2つの移動を組み合わせる</h2><span class="tag">考えてみよう</span></div>
+  <div class="grid2 wide-r">
+    <div>
+      <p class="lead eq"><i>y</i>＝(<i>x</i>−2)<sup>2</sup>＋3 は、<br>何と何の組み合わせ？</p>
+      <div class="qs">
+        <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text">No.25 の形と No.26 の形は、<br>式のどこに見える？</span><button class="reveal">答え</button></div><div class="q-ans eq"><span class="hl-b">(<i>x</i>−2)<sup>2</sup></span> が No.26（横），<span class="hl">＋3</span> が No.25（縦）</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text eq"><i>x</i> 軸方向・<i>y</i> 軸方向に、<br>それぞれいくつ移動？</span><button class="reveal">答え</button></div><div class="q-ans eq"><i>x</i> 軸方向に 2，<i>y</i> 軸方向に 3</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text">頂点の座標は？　軸は？</span><button class="reveal">答え</button></div><div class="q-ans eq">頂点（2，3），軸は 直線 <i>x</i>＝2</div></div>
+      </div>
+    </div>
+    <div class="card fig">
+      <p class="fig-title"><i class="v">p</i> と <i class="v">q</i> を動かしてみよう</p>
+      <div class="eqbox eq" id="eq27"></div>
+      <div id="fig27"></div>
+      <div class="ctrl"><label>p</label><input type="range" id="p27" min="-4" max="4" step="1" value="2"><span class="val" id="vp27"></span>
+        <label style="margin-left:10px">q</label><input type="range" id="q27" min="-4" max="5" step="1" value="3"><span class="val" id="vq27"></span></div>
+      <div class="animbar" id="ab27"></div>
+      <div class="chips" id="c27"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 No.27 まとめ -->
+<section class="slide">
+  <div class="head"><span class="no sum">No.27</span><h2>まとめ　<i class="v">x</i> 軸方向に <i class="v">p</i>，<i class="v">y</i> 軸方向に <i class="v">q</i></h2></div>
+  <div class="grid2 wide-r">
+    <div class="points">
+      <div class="pt"><span class="lab ink">一般の形</span><span class="txt eq" style="font-size:28px"><i>y</i>＝<i>a</i><span class="hl-b">(<i>x</i>−<i>p</i>)</span><sup>2</sup><span class="hl">＋<i>q</i></span><span style="font-size:.7em;color:var(--sub);margin-left:12px">（平方完成した形）</span></span></div>
+      <div class="pt"><span class="lab blue">No.26 横</span><span class="txt eq"><i>y</i>＝<i>a</i>(<i>x</i>−<i>p</i>)<sup>2</sup>　頂点（<i>p</i>，0）</span></div>
+      <div class="pt"><span class="lab">No.25 縦</span><span class="txt eq"><i>y</i>＝<i>ax</i><sup>2</sup>＋<i>q</i>　頂点（0，<i>q</i>）</span></div>
+      <div class="pt"><span class="lab ink">No.27</span><span class="txt eq">頂点（<i>p</i>，<i>q</i>）　軸は 直線 <i>x</i>＝<i>p</i></span></div>
+      <div class="key eq">例　<i>y</i>＝(<i>x</i>−2)<sup>2</sup>＋3　→　<b>頂点（2，3）</b></div>
+    </div>
+    <div class="card fig"><p class="fig-title">y＝x² → x 軸方向に 2 → y 軸方向に 3</p><div id="sum27"></div></div>
+  </div>
+</section>
+
+<!-- No.27 確認問題 -->
+<section class="slide">
+  <div class="head"><span class="no">No.27</span><h2>確認　頂点と軸をすばやく答えよう</h2><span class="tag">確認問題</span></div>
+  <div class="grid2">
+    <div>
+      <p class="lead">式を見て、頂点と軸を答えよう。</p>
+      <div class="qs">
+        <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text eq"><i>y</i>＝(<i>x</i>−1)<sup>2</sup>＋4</span><button class="reveal">答え</button></div><div class="q-ans eq">頂点 （1，4）　軸 直線 <i>x</i>＝1</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text eq"><i>y</i>＝−(<i>x</i>＋2)<sup>2</sup>＋3</span><button class="reveal">答え</button></div><div class="q-ans eq">頂点 （−2，3）　軸 直線 <i>x</i>＝−2</div></div>
+        <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text eq"><i>y</i>＝2(<i>x</i>−3)<sup>2</sup>−5</span><button class="reveal">答え</button></div><div class="q-ans eq">頂点 （3，−5）　軸 直線 <i>x</i>＝3</div></div>
+        </div>
+    </div>
+    <div class="card pick" data-pick="27">
+      <p class="fig-title">グラフはどれ？</p>
+      <div class="pick-eq eq"><i>y</i>＝−(<i>x</i>−1)<sup>2</sup>−2</div>
+      <div class="choices"></div>
+      <div class="pick-foot"><span class="pick-msg"></span><button class="reveal pick-ans">答え</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 全体まとめ -->
+<section class="slide">
+  <div class="head"><span class="no sum">全体のまとめ</span><h2>頂点を決めて、<i class="v">a</i> の形でかく</h2></div>
+  <div class="final">
+    <div class="card"><div class="nums">No.22</div><h3>代入</h3><p>負の数はかっこをつけて。<br>2乗を先に計算する。</p></div>
+    <div class="card"><div class="nums">No.23</div><h3>1次関数のグラフ</h3><p>切片で1点、傾きでもう1点。<br>＋<i class="v">b</i> は縦の平行移動。</p></div>
+    <div class="card"><div class="nums">No.24</div><h3>係数 <i class="v">a</i> のはたらき</h3><p>符号で向き（凸）、<br>絶対値で開き具合が決まる。</p></div>
+    <div class="card"><div class="nums">No.25〜27</div><h3 class="eq"><i>y</i>＝<i>a</i>(<i>x</i>−<i>p</i>)<sup>2</sup>＋<i>q</i></h3><p><i class="v">x</i> 軸方向に <i class="v">p</i>，<i class="v">y</i> 軸方向に <i class="v">q</i>。<br>頂点（<i class="v">p</i>，<i class="v">q</i>）を打ってから <i class="v">a</i> の形でかく。</p></div>
+  </div>
+</section>
+
+<div class="nav">
+  <span><a id="backLink" href="../unit.html?s=math1&amp;u=nijikansu" style="display:none;color:var(--o800);font-weight:700;text-decoration:none;margin-right:14px">← 単元ページに戻る</a><span id="navTitle">2次関数のふり返り No.22〜27</span></span>
+  <div class="navbtns"><button id="toc">☰ 目次</button><button id="prev">◀ 前へ</button><span id="pageNo" style="align-self:center;min-width:64px;text-align:center;font-weight:700"></span><button id="next">次へ ▶</button></div>
+  <div class="bar" id="progress"></div>
+</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const MINUS = '−';
+
+/* ---------- グラフ描画（SVG） ---------- */
+let uid = 0;
+function plot(o){
+  const W = o.w || 560, H = o.h || 430, pad = 26;
+  const [x0, x1] = o.xr, [y0, y1] = o.yr;
+  const sx = (W - 2*pad) / (x1 - x0), sy = (H - 2*pad) / (y1 - y0);
+  const px = x => pad + (x - x0) * sx, py = y => H - pad - (y - y0) * sy;
+  const id = 'c' + (++uid);
+  const s = [];
+  s.push(`<defs><clipPath id="${id}"><rect x="${pad}" y="${pad}" width="${W-2*pad}" height="${H-2*pad}"/></clipPath></defs>`);
+  s.push(`<rect x="${pad}" y="${pad}" width="${W-2*pad}" height="${H-2*pad}" fill="#FCFCFD" rx="6"/>`);
+  for(let x = Math.ceil(x0); x <= x1; x++) s.push(`<line x1="${px(x)}" y1="${pad}" x2="${px(x)}" y2="${H-pad}" stroke="#E9EDF2" stroke-width="1"/>`);
+  for(let y = Math.ceil(y0); y <= y1; y++) s.push(`<line x1="${pad}" y1="${py(y)}" x2="${W-pad}" y2="${py(y)}" stroke="#E9EDF2" stroke-width="1"/>`);
+  // 軸
+  const ah = (c) => { const m = 'm' + (++uid); s.push(`<defs><marker id="${m}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker></defs>`); return m; };
+  const axm = ah('#334155');
+  s.push(`<line x1="${pad}" y1="${py(0)}" x2="${W-pad+4}" y2="${py(0)}" stroke="#334155" stroke-width="1.8" marker-end="url(#${axm})"/>`);
+  s.push(`<line x1="${px(0)}" y1="${H-pad}" x2="${px(0)}" y2="${pad-4}" stroke="#334155" stroke-width="1.8" marker-end="url(#${axm})"/>`);
+  const T = (x, y, t, opt={}) => `<text x="${x}" y="${y}" font-size="${opt.size||15}" font-weight="${opt.bold?700:400}" fill="${opt.color||'#64748B'}" text-anchor="${opt.anchor||'middle'}" ${opt.italic?'font-style="italic" font-family="Times New Roman,serif"':''} stroke="#fff" stroke-width="${opt.halo===false?0:4}" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+  s.push(T(W-pad-4, py(0)-8, 'x', {size:20, italic:true, color:'#334155'}));
+  s.push(T(px(0)+14, pad+10, 'y', {size:20, italic:true, color:'#334155'}));
+  s.push(T(px(0)-10, py(0)+18, 'O', {size:15, color:'#334155', italic:true}));
+  const tk = o.tick || 2;
+  for(let x = Math.ceil(x0/tk)*tk; x < x1; x += tk) if(x) s.push(T(px(x), py(0)+19, x<0?MINUS+(-x):x, {size:17}));
+  for(let y = Math.ceil(y0/tk)*tk; y < y1; y += tk) if(y) s.push(T(px(0)-8, py(y)+5, y<0?MINUS+(-y):y, {size:17, anchor:'end'}));
+  // 補助線
+  (o.vlines||[]).forEach(v => s.push(`<line x1="${px(v.x)}" y1="${pad}" x2="${px(v.x)}" y2="${H-pad}" stroke="${v.color||'#94A3B8'}" stroke-width="2" stroke-dasharray="7 6"/>`));
+  // 曲線
+  s.push(`<g clip-path="url(#${id})">`);
+  (o.curves||[]).forEach(c => {
+    const n = 240; let d = '';
+    for(let i = 0; i <= n; i++){
+      const x = x0 + (x1 - x0) * i / n; let y = c.f(x);
+      y = Math.max(y0 - 50, Math.min(y1 + 50, y));
+      d += (i ? 'L' : 'M') + px(x).toFixed(1) + ',' + py(y).toFixed(1);
+    }
+    s.push(`<path d="${d}" fill="none" stroke="${c.color}" stroke-width="${c.width||4}" ${c.dash?`stroke-dasharray="${c.dash}"`:''} stroke-linecap="round" opacity="${c.op||1}"/>`);
+  });
+  (o.segs||[]).forEach(g => s.push(`<line x1="${px(g.x1)}" y1="${py(g.y1)}" x2="${px(g.x2)}" y2="${py(g.y2)}" stroke="${g.color}" stroke-width="${g.width||3}" ${g.dash?`stroke-dasharray="${g.dash}"`:''}/>`));
+  s.push(`</g>`);
+  (o.arrows||[]).forEach(a => {
+    if(Math.abs(a.x1-a.x2) + Math.abs(a.y1-a.y2) < 1e-9) return;
+    const m = ah(a.color);
+    s.push(`<line x1="${px(a.x1)}" y1="${py(a.y1)}" x2="${px(a.x2)}" y2="${py(a.y2)}" stroke="${a.color}" stroke-width="${a.width||4}" marker-end="url(#${m})" stroke-linecap="round"/>`);
+  });
+  (o.pts||[]).forEach(p => {
+    s.push(`<circle cx="${px(p.x)}" cy="${py(p.y)}" r="${p.r||7}" fill="${p.color||'#E25100'}" stroke="#fff" stroke-width="2.5"/>`);
+    if(p.label) s.push(T(px(p.x)+(p.dx||0), py(p.y)+(p.dy==null?-14:p.dy), p.label, {size:p.size||22, bold:true, color:p.lc||p.color||'#C74700', anchor:p.anchor||'middle'}));
+  });
+  (o.labels||[]).forEach(l => {
+    s.push(T(px(l.x), py(l.y), l.t, {size:l.size||21, bold:true, color:l.color, anchor:l.anchor||'start'}));
+    if(l.fr){ // 縦組みの分数（ラベルの後ろに付ける）
+      const fx = px(l.x) + (l.frdx||46), fy = py(l.y) - 7, c = l.color;
+      s.push(T(fx, fy-6, l.fr[0], {size:17, bold:true, color:c}));
+      s.push(`<line x1="${fx-8}" y1="${fy}" x2="${fx+8}" y2="${fy}" stroke="${c}" stroke-width="2"/>`);
+      s.push(T(fx, fy+17, l.fr[1], {size:17, bold:true, color:c}));
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>`;
+}
+const OR = '#E25100', BL = '#2563EB', GH = '#94A3B8', INK = '#1E293B';
+const n = v => v < 0 ? MINUS + (-v) : '' + v;
+const frac = (a, b) => `<span class="frac"><span>${a}</span><span class="bar"></span><span>${b}</span></span>`;
+
+/* 係数 a（分数も扱う）{num, den} */
+const A_LIST = [[-3,1],[-2,1],[-1,1],[-1,2],[-1,3],[1,3],[1,2],[1,1],[2,1],[3,1]];
+const aVal = a => a[0] / a[1];
+function aHTML(a){ // 先頭の係数として
+  const [p, q] = a, sg = p < 0 ? MINUS : '', ap = Math.abs(p);
+  if(q === 1) return ap === 1 ? sg : sg + ap;
+  return sg + frac(ap, q);
+}
+function aText(a){ const [p,q]=a; const sg=p<0?'−':''; return q===1 ? sg+Math.abs(p) : sg+Math.abs(p)+'/'+q; }
+const X2 = '<i>x</i><sup>2</sup>';
+const inParen = p => p === 0 ? '<i>x</i>' : `(<i>x</i>${p > 0 ? '−' + p : '＋' + (-p)})`;
+const plusQ = q => q === 0 ? '' : (q > 0 ? '＋' + q : '−' + (-q));
+
+/* ---------- 表紙・流れの図 ---------- */
+$('coverFig').innerHTML = plot({w:470,h:420,xr:[-4,5],yr:[-3,7],tick:2,
+  curves:[{f:x=>x*x,color:GH,width:3,dash:'8 7'},{f:x=>(x-2)**2+3,color:OR,width:5}],
+  arrows:[{x1:0,y1:0,x2:2,y2:0,color:BL},{x1:2,y1:0,x2:2,y2:3,color:OR,width:4}],
+  pts:[{x:2,y:3,label:'頂点',dx:34,dy:6}]});
+$('flow1').innerHTML = plot({w:300,h:180,xr:[-3,3],yr:[-2,5],tick:10,curves:[{f:x=>2*x,color:GH,width:3,dash:'6 6'},{f:x=>2*x+3,color:OR,width:4}]});
+$('flow2').innerHTML = plot({w:300,h:180,xr:[-3,3],yr:[-4,4],tick:10,curves:[{f:x=>x*x,color:OR,width:4},{f:x=>-x*x,color:INK,width:4}]});
+$('flow3').innerHTML = plot({w:300,h:180,xr:[-2,4],yr:[-1,6],tick:10,curves:[{f:x=>x*x,color:GH,width:3,dash:'6 6'},{f:x=>(x-2)**2+2,color:OR,width:4}],pts:[{x:2,y:2,r:6}]});
+
+/* ---------- No.22 計算ボード ---------- */
+(function(){
+  const fs = [
+    {name:'<i>y</i>＝6<i>x</i>−3', rows:x=>[`<i>y</i>＝6×${x<0?`(${n(x)})`:x}−3`, `<i>y</i>＝${n(6*x)}−3`, `<i>y</i>＝${n(6*x-3)}`]},
+    {name:'<i>y</i>＝3'+X2, rows:x=>[`<i>y</i>＝3×${x<0?`(${n(x)})`:x}<sup>2</sup>`, `<i>y</i>＝3×${x*x}`, `<i>y</i>＝${3*x*x}`]},
+    {name:'<i>y</i>＝−'+X2, rows:x=>[`<i>y</i>＝−${x<0?`(${n(x)})`:x}<sup>2</sup>`, `<i>y</i>＝−(${x*x})`+'　<span style="font-size:.6em;color:#64748B">← 2乗を先に</span>', `<i>y</i>＝${n(-x*x)}`]}
+  ];
+  const xs = [-3,-2,-1,1,2,3];
+  let fi = 2, x = -3, lv = 0;
+  const labels = ['① かっこで代入','② 2乗・かけ算','③ 答え'];
+  function render(){
+    $('c22f').innerHTML = fs.map((f,i)=>`<button class="chip eq ${i===fi?'on':''}" data-f="${i}">${f.name}</button>`).join('');
+    $('c22x').innerHTML = xs.map(v=>`<button class="chip eq ${v===x?'on':''}" data-x="${v}"><i>x</i>＝${n(v)}</button>`).join('');
+    const rows = fs[fi].rows(x);
+    $('calc22').innerHTML = rows.map((r,i)=>`<div class="row eq ${i>=lv?'hidden':''} ${i===2?'fin':''}">${r}</div>`).join('');
+    $('s22').innerHTML = labels.map((l,i)=>`<button class="stepbtn ${i<lv?'done':(i===lv?'next':'')}" data-l="${i+1}">${l}</button>`).join('');
+    $('c22f').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{fi=+b.dataset.f;lv=0;render();});
+    $('c22x').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{x=+b.dataset.x;lv=0;render();});
+    $('s22').querySelectorAll('.stepbtn').forEach(b=>b.onclick=()=>{const l=+b.dataset.l; lv = (lv===l? l-1 : l); render();});
+  }
+  render();
+})();
+
+/* ---------- No.23 1次関数を組み立てる ---------- */
+(function(){
+  let lv = 0;
+  const labels = ['① 切片に点','② 傾きで次の点','③ 直線を引く'];
+  function render(){
+    const a = +$('a23').value, b = +$('b23').value;
+    $('va23').textContent = n(a); $('vb23').textContent = n(b);
+    const ax = a===0?'':(a===1?'':a===-1?'−':n(a))+'<i>x</i>';
+    $('eq23').innerHTML = `<i>y</i>＝${ax}${a===0?n(b):(b?(b>0?'＋'+b:'−'+(-b)):'')}`;
+    const o = {xr:[-5,5],yr:[-5,8],tick:2,curves:[],pts:[],segs:[],arrows:[],labels:[]};
+    if(lv>=3) o.curves.push({f:x=>a*x+b,color:OR,width:5});
+    if(lv>=2){ o.segs.push({x1:0,y1:b,x2:1,y2:b,color:BL,width:3,dash:'6 5'},{x1:1,y1:b,x2:1,y2:b+a,color:BL,width:3,dash:'6 5'});
+      o.labels.push({x:0.5,y:b-0.7,t:'1',color:BL,anchor:'middle'},{x:1.2,y:b+a/2,t:n(a),color:BL});
+      o.pts.push({x:1,y:b+a,color:BL,label:`(1, ${n(b+a)})`,dx:44,dy:6,lc:BL}); }
+    if(lv>=1) o.pts.push({x:0,y:b,label:`切片 (0, ${n(b)})`,dx:-70,dy:-12});
+    $('fig23').innerHTML = plot(o);
+    $('s23').innerHTML = labels.map((l,i)=>`<button class="stepbtn ${i<lv?'done':(i===lv?'next':'')}" data-l="${i+1}">${l}</button>`).join('');
+    $('s23').querySelectorAll('.stepbtn').forEach(btn=>btn.onclick=()=>{const l=+btn.dataset.l; lv=(lv===l?l-1:l); render();});
+  }
+  ['a23','b23'].forEach(id=>$(id).addEventListener('input',render));
+  render();
+})();
+
+/* ---------- No.23 平行移動のアニメーション ---------- */
+(function(){
+  const xs = [-2,-1,0,1,2], STAG = 0.14, DUR = 0.55;   // 点ごとに少しずつ遅らせて動かす
+  const END = STAG*(xs.length-1) + DUR;
+  let b = 3, T = 0, raf = null;
+  const shown = new Set();   // 表の y＝2x＋b の行で、値を出したマス（アニメとは別）
+  const prog = k => Math.max(0, Math.min(1, (T - k*STAG) / DUR));
+  const ease = u => u<.5 ? 2*u*u : 1 - (-2*u+2)**2/2;
+  function draw(){
+    const done = T >= END - 1e-9;
+    const o = {xr:[-4,4],yr:[-7,8],tick:2,w:560,h:400,
+      curves:[{f:x=>2*x,color:GH,width:3,dash:'8 7'}], pts:[], arrows:[], labels:[]};
+    if(done) o.curves.push({f:x=>2*x+b,color:OR,width:5});
+    xs.forEach((x,k) => {
+      const p = ease(prog(k)), y0 = 2*x, y = y0 + b*p;
+      o.pts.push({x, y:y0, color:GH, r:6});
+      if(p > 0.02) o.arrows.push({x1:x, y1:y0, x2:x, y2:y - Math.sign(b)*0.25, color:BL, width:3});
+      o.pts.push({x, y, color:OR, r:8});
+      if(prog(k) >= 1 && b) o.labels.push({x:x+0.12, y:y0 + b/2, t:(b>0?'＋':'−')+Math.abs(b), color:BL, size:19});
+    });
+    o.labels.push({x:2.05, y:3.2, t:'y＝2x', color:'#64748B'});
+    if(done) o.labels.push({x:-3.8, y:b>0? 7 : -6.3, t:`y＝2x${b>0?'＋':'−'}${Math.abs(b)}`, color:OR});
+    $('fig23b').innerHTML = plot(o);
+    $('play23').textContent = `② ${b>0?'上':'下'}に ${Math.abs(b)} 動かす`;
+  }
+  // 表：y＝2x＋b の行はマスを押すか「① 表に値を入れる」で値が出る（グラフの動きとは別）
+  function drawTable(){
+    const row = (h, cells) => `<tr><th class="eq">${h}</th>${cells}</tr>`;
+    const bh = b>0 ? '＋'+b : '−'+(-b);
+    $('tb23').innerHTML = row('<i>x</i>', xs.map(x=>`<td>${n(x)}</td>`).join('')) +
+      row('<i>y</i>＝2<i>x</i>', xs.map(x=>`<td>${n(2*x)}</td>`).join('')) +
+      row(`<i>y</i>＝2<i>x</i>${bh}`, xs.map((x,k)=> shown.has(k) ? `<td class="fill" data-k="${k}">${n(2*x+b)}</td>` : `<td class="blank" data-k="${k}">？</td>`).join(''));
+    $('tb23').querySelectorAll('td[data-k]').forEach(td => td.onclick = () => { const k=+td.dataset.k; shown.has(k)?shown.delete(k):shown.add(k); drawTable(); });
+    $('fill23').textContent = shown.size === xs.length ? '① 表を隠す' : '① 表をうめる';
+  }
+  function play(){
+    cancelAnimationFrame(raf); T = 0;
+    const start = performance.now(), total = 2000 * END / 1.1;
+    const step = now => { T = Math.min(END, (now - start) / total * END); draw(); if(T < END) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  }
+  function reset(){ cancelAnimationFrame(raf); T = 0; shown.clear(); draw(); drawTable(); }
+  const chips = () => {
+    $('c23').innerHTML = [3,1,-2].map(v=>`<button class="chip ${v===b?'on':''}" data-b="${v}">${v>0?'＋'+v:'−'+(-v)}</button>`).join('');
+    $('c23').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ b=+c.dataset.b; chips(); reset(); });
+  };
+  $('play23').onclick = play; $('reset23').onclick = reset;
+  $('fill23').onclick = () => { if(shown.size === xs.length) shown.clear(); else xs.forEach((_,k)=>shown.add(k)); drawTable(); };
+  chips(); draw(); drawTable();
+})();
+
+/* ---------- No.24 a を動かす ---------- */
+(function(){
+  let ai = 8; // a=2
+  function render(){
+    const a = A_LIST[ai], v = aVal(a);
+    $('eq24').innerHTML = `<i>y</i>＝${aHTML(a)}${X2}<span style="font-size:.62em;color:${v>0?OR:INK};margin-left:18px">${v>0?'下に凸':'上に凸'}</span>`;
+    $('fig24').innerHTML = plot({xr:[-5,5],yr:[-7,7],tick:2,
+      curves:[{f:x=>x*x,color:GH,width:3,dash:'8 7'},{f:x=>v*x*x,color:v>0?OR:INK,width:5}],pts:[{x:0,y:0,r:6,color:v>0?OR:INK}]});
+    $('c24').innerHTML = A_LIST.map((x,i)=>`<button class="chip eq ${i===ai?'on':''}" data-i="${i}"><i>a</i>＝${aHTML(x)||'1'}</button>`).join('')
+      .replace('<i>a</i>＝−</button>','<i>a</i>＝−1</button>');
+    $('c24').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ai=+b.dataset.i;render();});
+  }
+  render();
+})();
+
+/* a の選択チップ（No.25〜27 共通） */
+function aChips(el, list, get, set){
+  const draw = () => {
+    el.innerHTML = list.map((a,i)=>`<button class="chip eq ${i===get()?'on':''}" data-i="${i}"><i>a</i>＝${a[0]===1&&a[1]===1?'1':a[0]===-1&&a[1]===1?'−1':aHTML(a)}</button>`).join('');
+    el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{set(+b.dataset.i);});
+  };
+  return draw;
+}
+const A_SMALL = [[1,1],[2,1],[1,2],[-1,1],[-2,1]];
+
+/* ---------- No.25〜27 共通：アニメーション ---------- */
+// T = 0 で y＝ax² のまま、T = 1 で移動後。▶ を押すと T を 0 → 1 に動かす
+function animator(draw){
+  let raf = null;
+  return {
+    play(ms){ cancelAnimationFrame(raf); const s = performance.now();
+      const step = now => { const T = Math.min(1, (now - s) / ms); draw(T); if(T < 1) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step); },
+    stop(){ cancelAnimationFrame(raf); }
+  };
+}
+const ease = u => u<.5 ? 2*u*u : 1 - (-2*u+2)**2/2;
+// グラフ上の代表点（はみ出さないものだけ）
+const basePts = v => [-2,-1,0,1,2].filter(x => Math.abs(v*x*x) <= 5);
+function animBar(el, label, onPlay, onReset){
+  el.innerHTML = `<button class="animbtn">▶ ${label}</button><button class="animbtn sub">↺ もどす</button>`;
+  const [p, r] = el.querySelectorAll('button'); p.onclick = onPlay; r.onclick = onReset;
+  return t => { p.textContent = '▶ ' + t; };
+}
+
+/* ---------- No.25 縦移動 ---------- */
+(function(){
+  let ai = 0, T = 1, chips, setLabel;
+  const an = animator(t => { T = t; render(); });
+  function render(){
+    const a = A_SMALL[ai], v = aVal(a), q = +$('q25').value, e = ease(T), qe = q*e;
+    $('vq25').textContent = n(q);
+    $('eq25').innerHTML = `<i>y</i>＝${aHTML(a)}${X2}<span class="hl">${plusQ(q)||'＋0'}</span>`;
+    const o = {xr:[-5,5],yr:[-7,7],tick:2, curves:[{f:x=>v*x*x,color:GH,width:3,dash:'8 7'}], arrows:[], pts:[]};
+    if(T > 0) o.curves.push({f:x=>v*x*x+qe,color:OR,width:5,op:T<1?.55:1});
+    basePts(v).forEach(x => {
+      const y0 = v*x*x;
+      o.pts.push({x, y:y0, color:GH, r:5});
+      if(Math.abs(qe) > .15) o.arrows.push({x1:x,y1:y0,x2:x,y2:y0+qe-Math.sign(q)*.3,color:BL,width:3});
+      if(x !== 0) o.pts.push({x, y:y0+qe, color:OR, r:6});
+    });
+    o.pts.push({x:0,y:qe,r:8,label:T>=1?`頂点 (0, ${n(q)})`:'',dx:78,dy:q>=0?-12:24});
+    $('fig25').innerHTML = plot(o);
+    setLabel('グラフを動かしてみる');
+    chips();
+  }
+  setLabel = animBar($('ab25'), '', () => an.play(1600), () => { an.stop(); T = 0; render(); });
+  chips = aChips($('c25'), A_SMALL, ()=>ai, i=>{ai=i; an.stop(); T=0; render();});
+  $('q25').addEventListener('input', () => { an.stop(); T = 0; render(); });
+  T = 0; render();
+})();
+
+/* ---------- No.26 横移動 ---------- */
+(function(){
+  let ai = 0, T = 1, chips, setLabel;
+  const an = animator(t => { T = t; render(); });
+  function render(){
+    const a = A_SMALL[ai], v = aVal(a), p = +$('p26').value, e = ease(T), pe = p*e;
+    $('vp26').textContent = n(p);
+    const inner = p===0 ? '<i>x</i>' : `(<i>x</i>${p>0?'−'+p:'＋'+(-p)})`;
+    $('eq26').innerHTML = `<i>y</i>＝${aHTML(a)}<span class="hl-b">${inner}</span><sup>2</sup>` +
+      `<span style="font-size:.6em;color:#475569;margin-left:16px">${T<1?'':p===0?'移動なし':`<i>x</i> 軸方向に ${n(p)}（${p>0?'右':'左'}に ${Math.abs(p)}）`}</span>`;
+    const o = {xr:[-6,6],yr:[-6,8],tick:2, vlines:T>=1?[{x:p,color:'#93B4F5'}]:[],
+      curves:[{f:x=>v*x*x,color:GH,width:3,dash:'8 7'}], arrows:[], pts:[], labels:[]};
+    if(T > 0) o.curves.push({f:x=>v*(x-pe)**2,color:OR,width:5,op:T<1?.55:1});
+    basePts(v).forEach(x => {
+      const y0 = v*x*x;
+      o.pts.push({x, y:y0, color:GH, r:5});
+      if(Math.abs(pe) > .15) o.arrows.push({x1:x,y1:y0,x2:x+pe-Math.sign(p)*.3,y2:y0,color:BL,width:3});
+      if(x !== 0) o.pts.push({x:x+pe, y:y0, color:OR, r:6});
+    });
+    o.pts.push({x:pe,y:0,r:8,label:T>=1?`頂点 (${n(p)}, 0)`:'',dx:0,dy:v>0?30:-16});
+    if(T>=1) o.labels.push({x:p+0.2,y:v>0?-5.2:7.2,t:`軸 x＝${n(p)}`,color:BL});
+    $('fig26').innerHTML = plot(o);
+    setLabel('グラフを動かしてみる');
+    chips();
+  }
+  setLabel = animBar($('ab26'), '', () => an.play(1600), () => { an.stop(); T = 0; render(); });
+  chips = aChips($('c26'), A_SMALL, ()=>ai, i=>{ai=i; an.stop(); T=0; render();});
+  $('p26').addEventListener('input', () => { an.stop(); T = 0; render(); });
+  T = 0; render();
+})();
+
+/* ---------- No.27 横＋縦（横に動いてから縦に動く） ---------- */
+(function(){
+  let ai = 0, T = 1, chips, setLabel;
+  const an = animator(t => { T = t; render(); });
+  function render(){
+    const a = A_SMALL[ai], v = aVal(a), p = +$('p27').value, q = +$('q27').value;
+    const th = ease(Math.min(1, T*2)), tv = ease(Math.max(0, T*2-1)), pe = p*th, qe = q*tv;
+    $('vp27').textContent = n(p); $('vq27').textContent = n(q);
+    const inner = p===0 ? '<i>x</i>' : `(<i>x</i>${p>0?'−'+p:'＋'+(-p)})`;
+    $('eq27').innerHTML = `<i>y</i>＝${aHTML(a)}<span class="hl-b">${inner}</span><sup>2</sup><span class="hl">${plusQ(q)||'＋0'}</span>` +
+      `<span style="font-size:.62em;margin-left:16px;color:#C74700">${T>=1?`頂点 (${n(p)}, ${n(q)})`:''}</span>`;
+    const o = {xr:[-6,6],yr:[-6,8],tick:2, vlines:T>=1?[{x:p,color:'#93B4F5'}]:[],
+      curves:[{f:x=>v*x*x,color:GH,width:3,dash:'8 7'}], arrows:[], pts:[], segs:[]};
+    if(T > 0) o.curves.push({f:x=>v*(x-pe)**2+qe,color:OR,width:5,op:T<1?.55:1});
+    basePts(v).forEach(x => {
+      const y0 = v*x*x, last = x===0;
+      o.pts.push({x, y:y0, color:GH, r:5});
+      if(Math.abs(pe) > .15) o.arrows.push({x1:x,y1:y0,x2:x+pe-(tv>0?0:Math.sign(p)*.3),y2:y0,color:BL,width:last?4:2.5});
+      if(Math.abs(qe) > .15) o.arrows.push({x1:x+pe,y1:y0,x2:x+pe,y2:y0+qe-Math.sign(q)*.3,color:OR,width:last?4:2.5});
+      if(!last) o.pts.push({x:x+pe, y:y0+qe, color:OR, r:6});
+    });
+    o.pts.push({x:pe,y:qe,r:8,label:T>=1?`(${n(p)}, ${n(q)})`:'',dx:44,dy:q>=0?-10:24});
+    $('fig27').innerHTML = plot(o);
+    setLabel('グラフを動かしてみる');
+    chips();
+  }
+  setLabel = animBar($('ab27'), '', () => an.play(2600), () => { an.stop(); T = 0; render(); });
+  chips = aChips($('c27'), A_SMALL, ()=>ai, i=>{ai=i; an.stop(); T=0; render();});
+  ['p27','q27'].forEach(id => $(id).addEventListener('input', () => { an.stop(); T = 0; render(); }));
+  T = 0; render();
+})();
+
+/* ---------- まとめの図 ---------- */
+$('sum23').innerHTML = plot({xr:[-5,5],yr:[-5,8],tick:2,
+  curves:[{f:x=>2*x,color:GH,width:3,dash:'8 7'},{f:x=>2*x+3,color:OR,width:5}],
+  segs:[{x1:0,y1:3,x2:1,y2:3,color:BL,dash:'6 5'},{x1:1,y1:3,x2:1,y2:5,color:BL,dash:'6 5'}],
+  arrows:[{x1:0,y1:0,x2:0,y2:3,color:BL}],
+  pts:[{x:0,y:3,label:'切片 (0, 3)',dx:-62,dy:-10},{x:1,y:5,color:BL,label:'(1, 5)',dx:36,dy:8,lc:BL}],
+  labels:[{x:2.6,y:6.8,t:'y＝2x＋3',color:OR},{x:2.4,y:3.2,t:'y＝2x',color:'#64748B'},{x:1.2,y:4.1,t:'＋2',color:BL}]});
+$('sum24').innerHTML = plot({xr:[-5,5],yr:[-7,7],tick:2,
+  curves:[{f:x=>3*x*x,color:OR,width:4},{f:x=>x*x,color:OR,width:4,op:.6},{f:x=>x*x/3,color:OR,width:4,op:.35},{f:x=>-x*x,color:INK,width:4}],
+  labels:[{x:1.55,y:6.6,t:'a＝3',color:OR},{x:2.65,y:6.6,t:'a＝1',color:OR},{x:3.2,y:3.0,t:'a＝',fr:[1,3],color:OR},{x:2.35,y:-6.4,t:'a＝−1',color:INK}]});
+$('sum25').innerHTML = plot({xr:[-5,5],yr:[-5,8],tick:2,
+  curves:[{f:x=>x*x,color:GH,width:3,dash:'8 7'},{f:x=>x*x-3,color:OR,width:5}],
+  arrows:[{x1:0,y1:0,x2:0,y2:-3,color:BL},{x1:2,y1:4,x2:2,y2:1,color:BL,width:3},{x1:-2,y1:4,x2:-2,y2:1,color:BL,width:3}],
+  pts:[{x:0,y:-3,label:'頂点 (0, −3)',dx:72,dy:8}],
+  labels:[{x:2.5,y:6.6,t:'y＝x²',color:'#64748B'},{x:2.9,y:3.4,t:'y＝x²−3',color:OR}]});
+$('sum26').innerHTML = plot({xr:[-4,7],yr:[-2,8],tick:2,
+  vlines:[{x:4,color:'#93B4F5'}],
+  curves:[{f:x=>x*x,color:GH,width:3,dash:'8 7'},{f:x=>(x-4)**2,color:OR,width:5}],
+  arrows:[{x1:0,y1:0,x2:4,y2:0,color:BL},{x1:-2,y1:4,x2:2,y2:4,color:BL,width:3}],
+  pts:[{x:4,y:0,label:'頂点 (4, 0)',dx:0,dy:30}],
+  labels:[{x:-3.6,y:7.2,t:'y＝x²',color:'#64748B'},{x:4.3,y:7.2,t:'y＝(x−4)²',color:OR},{x:4.15,y:-1.4,t:'軸 x＝4',color:BL}]});
+$('sum27').innerHTML = plot({xr:[-4,6],yr:[-2,9],tick:2,
+  vlines:[{x:2,color:'#93B4F5'}],
+  curves:[{f:x=>x*x,color:GH,width:3,dash:'8 7'},{f:x=>(x-2)**2,color:'#93B4F5',width:3,dash:'4 6'},{f:x=>(x-2)**2+3,color:OR,width:5}],
+  arrows:[{x1:0,y1:0,x2:2,y2:0,color:BL},{x1:2,y1:0,x2:2,y2:3,color:OR}],
+  pts:[{x:2,y:3,label:'頂点 (2, 3)',dx:-70,dy:-8}],
+  labels:[{x:0.4,y:-1.2,t:'x軸方向に 2',color:BL},{x:2.2,y:1.3,t:'y軸方向に 3',color:OR},{x:3.6,y:8.4,t:'y＝(x−2)²＋3',color:OR}]});
+
+/* ---------- 確認問題：グラフの外形を選ぶ ---------- */
+// [上下の向き(1=下に凸,-1=上に凸), 頂点x, 頂点y]。先頭が正解、ok で並び順を指定
+const PICKS = {
+  '25': {ok:0, opts:[[-1,0,3],[1,0,3],[-1,0,-3],[1,0,-3]], ans:'上に凸、頂点（0，3）'},
+  '26': {ok:2, opts:[[1,-2,0],[1,2,0],[-1,-2,0],[1,0,2]], ans:'下に凸、頂点（−2，0）'},
+  '27': {ok:1, opts:[[-1,1,-2],[-1,-1,-2],[1,1,-2],[-1,1,2]], ans:'上に凸、頂点（1，−2）'}
+};
+document.querySelectorAll('.pick').forEach(card => {
+  const d = PICKS[card.dataset.pick];
+  // 正解（opts[0]）を ok 番目に置く
+  const order = d.opts.slice(1); order.splice(d.ok, 0, d.opts[0]);
+  const box = card.querySelector('.choices'), msg = card.querySelector('.pick-msg'), ansBtn = card.querySelector('.pick-ans');
+  box.innerHTML = order.map((o,i) => {
+    const [s, h, k] = o, A = d === PICKS['25'] ? 2 : 1;
+    const svg = plot({w:300,h:200,xr:[-5,5],yr:[-6,6],tick:10,
+      curves:[{f:x=>s*A*(x-h)**2+k,color:OR,width:5}],
+      pts:[{x:h,y:k,r:6,label:`(${n(h)}, ${n(k)})`,dx:h>2?-46:46,dy:s>0?20:-10,size:20}]});
+    return `<button class="choice ${i===d.ok?'ok':'ng'}"><span class="cl">${'アイウエ'[i]}</span><span class="mark">${i===d.ok?'○':'✕'}</span>${svg}</button>`;
+  }).join('');
+  box.querySelectorAll('.choice').forEach(c => c.onclick = () => {
+    const was = c.classList.contains('sel');
+    box.querySelectorAll('.choice').forEach(x => x.classList.remove('sel'));
+    if(!was) c.classList.add('sel');
+    msg.textContent = !was ? (c.classList.contains('ok') ? '正解！' : 'もう一度考えよう') : '';
+  });
+  ansBtn.onclick = () => {
+    const o = card.classList.toggle('show');
+    ansBtn.textContent = o ? '隠す' : '答え';
+    msg.textContent = o ? `答え：${'アイウエ'[d.ok]}（${d.ans}）` : '';
+  };
+});
+
+/* ---------- 問いの「答え」ボタン ---------- */
+document.querySelectorAll('.q').forEach(q => {
+  const btn = q.querySelector('.reveal');
+  const toggle = () => { const o = q.classList.toggle('open'); btn.textContent = o ? '隠す' : '答え'; };
+  btn.onclick = toggle;
+  q.querySelector('.q-ans').onclick = toggle;   // 答えの部分を押しても閉じる
+});
+
+/* ---------- ページ送り ---------- */
+const slides = [...document.querySelectorAll('.slide')];
+let cur = Math.min(slides.length-1, Math.max(0, (parseInt(location.hash.slice(1),10)||1)-1));
+function show(i){
+  cur = Math.max(0, Math.min(slides.length-1, i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  $('pageNo').textContent = `${cur+1} / ${slides.length}`;
+  $('progress').style.width = ((cur+1)/slides.length*100)+'%';
+  $('prev').disabled = cur===0; $('next').disabled = cur===slides.length-1;
+  history.replaceState(null,'','#'+(cur+1));
+}
+$('prev').onclick = () => show(cur-1);
+$('next').onclick = () => show(cur+1);
+$('toc').onclick = () => show(0);
+// 数学学習サイトに載せたとき（http で開いたとき）だけ、単元ページへ戻るリンクを出す
+if(location.protocol.startsWith('http')) $('backLink').style.display = 'inline';
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(+b.dataset.go - 1));
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT') return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); show(cur+1); }
+  else if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); show(cur-1); }
+  else if(e.key === '0' || e.key === 'Home'){ show(0); }
+  else if(e.key === 'f' || e.key === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+});
+function fit(){ const s = Math.min(innerWidth/1280, innerHeight/720); $('stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit(); show(cur);
+})();
+</script>
+</body>
+</html>

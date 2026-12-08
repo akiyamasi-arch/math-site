@@ -4,6 +4,14 @@ const PRINT_DATA = [
   {
     subject: "数学Ⅰ",
     unit: "2次関数",
+    title: "ふり返りまとめ（No.22〜27）",
+    file: "2次関数/ふり返りまとめ_No22-27_A4.pdf",
+    note: "A4・1枚。ふり返りスライドのまとめ",
+    added: "2026-12-08"
+  },
+  {
+    subject: "数学Ⅰ",
+    unit: "2次関数",
     title: "2次不等式 類題集（No.30）",
     file: "2次関数/30_2次不等式_類題集.pdf",
     added: "2026-09-08"
