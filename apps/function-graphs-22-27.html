@@ -90,6 +90,20 @@
   .howbox.on{visibility:visible;}
   .howbox b{color:var(--o300);}
   #fig25s svg,#fig26s svg{max-height:470px;}
+  .setrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:20px;font-weight:700;}
+  .setrow .sl{font-size:15px;color:var(--sub);margin-right:4px;}
+  .setrow input{width:64px;font:inherit;font-size:20px;text-align:center;padding:2px 4px;border:2px solid var(--o300);border-radius:8px;background:#fff;color:var(--ink);}
+  .setrow input.err{border-color:#DC2626;background:#FEF2F2;}
+  .setrow .go{border:2px solid var(--o700);background:var(--o700);color:#fff;font-size:16px;font-weight:700;padding:4px 12px;border-radius:999px;cursor:pointer;margin-left:4px;}
+  .setrow .msg{font-size:15px;color:#B91C1C;width:100%;}
+  .vt2.many th,.vt2.many td{width:48px;font-size:19px;}
+  .vt2.many th{width:auto;padding:5px 8px;}
+  .vt2 tr.gap th,.vt2 tr.gap td{border:none;height:46px;padding:0;background:transparent;}
+  .vt2 td.diff.seq{opacity:0;animation:arIn .4s ease-out forwards;}
+  .tblwrap{position:relative;display:inline-block;}
+  .tarrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;}
+  .tarrows g.anim{opacity:0;animation:arIn .45s ease-out forwards;}
+  @keyframes arIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
   .titlebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;}
   .titlebar .fig-title{margin:0;}
   .titlebar .chip{font-size:16px;padding:3px 12px;}
@@ -342,6 +356,24 @@
   </div>
 </section>
 
+<!-- No.25 しくみ（表 → 変化 → 点 → グラフ） -->
+<section class="slide">
+  <div class="head"><span class="no">No.25</span><h2>しくみ　表の <i class="v">y</i> の変化から、グラフをかこう</h2><span class="tag">しくみ</span></div>
+  <div class="grid2">
+    <div class="tblside">
+      <p class="lead eq" id="lead25"></p>
+      <div class="setrow" id="set25"></div>
+      <div class="tblwrap" id="tw25"><table class="vt vt2" id="tb25"></table></div>
+      <div class="howbox" id="how25"></div>
+    </div>
+    <div class="card fig">
+      <div class="titlebar"><p class="fig-title">表の点をグラフに打とう</p><div class="chips" id="c25s" style="margin:0"></div></div>
+      <div id="fig25s"></div>
+      <div class="stepbar" id="s25s"></div>
+    </div>
+  </div>
+</section>
+
 <!-- 8 No.25 問い -->
 <section class="slide">
   <div class="head"><span class="no">No.25</span><h2><i class="v">y</i> 軸方向（縦）の平行移動</h2><span class="tag">考えてみよう</span></div>
@@ -400,19 +432,20 @@
   </div>
 </section>
 
-<!-- No.25 しくみ（表 → 変化 → 点 → グラフ） -->
+<!-- No.26 しくみ（表 → 変化 → 点 → グラフ） -->
 <section class="slide">
-  <div class="head"><span class="no">No.25</span><h2>しくみ　表の <i class="v">y</i> の変化から、グラフをかこう</h2><span class="tag">しくみ</span></div>
+  <div class="head"><span class="no">No.26</span><h2>しくみ　表の値の「ずれ」から、グラフをかこう</h2><span class="tag">しくみ</span></div>
   <div class="grid2">
     <div class="tblside">
-      <p class="lead eq"><i>y</i>＝<i>x</i><sup>2</sup> の表をもとに、<br>下の段をうめてみよう。</p>
-      <table class="vt vt2" id="tb25"></table>
-      <div class="howbox" id="how25"></div>
+      <p class="lead eq" id="lead26"></p>
+      <div class="setrow" id="set26"></div>
+      <div class="tblwrap" id="tw26"><table class="vt vt2" id="tb26"></table></div>
+      <div class="howbox" id="how26"></div>
     </div>
     <div class="card fig">
-      <div class="titlebar"><p class="fig-title">表の点をグラフに打とう</p><div class="chips" id="c25s" style="margin:0"></div></div>
-      <div id="fig25s"></div>
-      <div class="stepbar" id="s25s"></div>
+      <div class="titlebar"><p class="fig-title">表の点をグラフに打とう</p><div class="chips" id="c26s" style="margin:0"></div></div>
+      <div id="fig26s"></div>
+      <div class="stepbar" id="s26s"></div>
     </div>
   </div>
 </section>
@@ -471,23 +504,6 @@
       <div class="pick-eq eq"><i>y</i>＝(<i>x</i>＋2)<sup>2</sup></div>
       <div class="choices"></div>
       <div class="pick-foot"><span class="pick-msg"></span><button class="reveal pick-ans">答え</button></div>
-    </div>
-  </div>
-</section>
-
-<!-- No.26 しくみ（表 → 変化 → 点 → グラフ） -->
-<section class="slide">
-  <div class="head"><span class="no">No.26</span><h2>しくみ　表の値の「ずれ」から、グラフをかこう</h2><span class="tag">しくみ</span></div>
-  <div class="grid2">
-    <div class="tblside">
-      <p class="lead eq"><i>y</i>＝<i>x</i><sup>2</sup> の表をもとに、<br>下の段をうめてみよう。</p>
-      <table class="vt vt2" id="tb26"></table>
-      <div class="howbox" id="how26"></div>
-    </div>
-    <div class="card fig">
-      <div class="titlebar"><p class="fig-title">表の点をグラフに打とう</p><div class="chips" id="c26s" style="margin:0"></div></div>
-      <div id="fig26s"></div>
-      <div class="stepbar" id="s26s"></div>
     </div>
   </div>
 </section>
@@ -894,65 +910,125 @@ function animBar(el, label, onPlay, onReset){
   T = 0; render();
 })();
 
-/* ---------- No.25・26 しくみ：表 → 変化 → 点 → グラフ ---------- */
+/* ---------- No.25・26 しくみ：表 → 変化 → 点 → グラフ（式は自分で設定できる） ---------- */
+// 分数も出せる値の表示
+function fv(v){
+  if(Math.abs(v - Math.round(v)) < 1e-9) return n(Math.round(v));
+  for(let d = 2; d <= 12; d++){ const m = v*d; if(Math.abs(m - Math.round(m)) < 1e-9){ const k = Math.round(m); return (k<0?MINUS:'') + frac(Math.abs(k), d); } }
+  return n(Math.round(v*100)/100);
+}
+// "2", "-1/2", "−3" などを [分子, 分母] に
+function readA(str){
+  const t = String(str).trim().replace(/[−ー－]/g,'-').replace(/[０-９]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/／/g,'/');
+  const m = /^(-?\d+)(?:\/(\d+))?$/.exec(t);
+  if(!m) return null;
+  let a = +m[1], b = m[2] ? +m[2] : 1;
+  if(!a || !b) return null;
+  const g = (x,y)=>y?g(y,x%y):Math.abs(x), k = g(a,b); return [a/k, b/k];
+}
+const readInt = str => { const t = String(str).trim().replace(/[−ー－]/g,'-').replace(/[０-９]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)); return /^-?\d+$/.test(t) ? +t : null; };
 function shiftSlide(cfg){
-  // cfg.kind 'y'：y 軸方向に d（No.25）、'x'：x 軸方向に d（No.26）
-  const key = cfg.key, xs = cfg.xs;
-  let d = cfg.vals[0], lv = 0;
+  // cfg.kind 'y'：y＝ax²＋q（No.25）、'x'：y＝a(x−p)²（No.26）
+  const key = cfg.key, isY = cfg.kind === 'y';
+  let a = cfg.presets[0].a, d = cfg.presets[0].d, lv = 0, prevLv = 0;
   const shown = new Set();
   const PAL = ['#FDE68A','#FED7AA','#FBCFE8','#C7D2FE','#BBF7D0','#E2E8F0'];
-  const f0 = x => x*x;
-  const f1 = x => cfg.kind === 'y' ? x*x + d : (x-d)**2;
-  const eqNew = () => cfg.kind === 'y' ? `<i>y</i>＝${X2}${plusQ(d)}` : `<i>y</i>＝${inParen(d)}<sup>2</sup>`;
   const labels = ['① 表をうめる','② 変化を見る','③ 点を打つ','④ グラフにする'];
+  const baseH = A => `<i>y</i>＝${aHTML(A)}${X2}`;
+  const newH = (A, D) => isY ? `<i>y</i>＝${aHTML(A)}${X2}${plusQ(D)}` : `<i>y</i>＝${aHTML(A)}${inParen(D)}<sup>2</sup>`;
+  function xsNow(){ if(isY) return [-3,-2,-1,0,1,2,3]; const r = []; for(let x = Math.min(0,d)-2; x <= Math.max(0,d)+2; x++) r.push(x); return r; }
+  function setForm(msg){
+    $('set'+key).innerHTML = `<span class="sl">式を変える</span><span class="eq"><i>y</i>＝</span><input id="ia${key}" value="${aText(a)}" aria-label="a">` +
+      (isY ? `<span class="eq">${X2}＋</span><input id="id${key}" value="${d}" aria-label="q">`
+           : `<span class="eq">(<i>x</i>−</span><input id="id${key}" value="${d}" aria-label="p"><span class="eq">)<sup>2</sup></span>`) +
+      `<button class="go">作る</button>` + (msg ? `<span class="msg">${msg}</span>` : '');
+    const go = () => {
+      const A = readA($('ia'+key).value), D = readInt($('id'+key).value);
+      const lim = isY ? 6 : 4;
+      let err = '';
+      if(!A) err = '先頭の係数は 0 以外の整数か分数（1/2 など）で入れてください。';
+      else if(D === null || Math.abs(D) > lim) err = `${isY?'q':'p'} は −${lim} から ${lim} までの整数で入れてください。`;
+      if(err){ setForm(err); return; }
+      a = A; d = D; lv = 0; shown.clear(); render();
+    };
+    $('set'+key).querySelector('.go').onclick = go;
+    $('set'+key).querySelectorAll('input').forEach(i => i.onkeydown = e => { if(e.key === 'Enter') go(); e.stopPropagation(); });
+  }
+  // ② 変化を見る：No.26 は y＝ax² のマスから、ずれた先のマスへ矢印を1本ずつ出す
+  function tableArrows(xs, animate){
+    const wrap = $('tw'+key); const old = wrap.querySelector('.tarrows'); if(old) old.remove();
+    if(isY || lv < 2 || !d) return;
+    const tb = $('tb'+key), rows = tb.rows, W = wrap.offsetWidth, H = wrap.offsetHeight;
+    if(!W) return;
+    const sc = wrap.getBoundingClientRect().width / W, wr = wrap.getBoundingClientRect();
+    const box = el => { const r = el.getBoundingClientRect(); return {l:(r.left-wr.left)/sc, t:(r.top-wr.top)/sc, w:r.width/sc, h:r.height/sc}; };
+    let g = '', i = 0;
+    const order = d > 0 ? xs.slice() : xs.slice().reverse();
+    order.forEach(x => {
+      const j = xs.indexOf(x), j2 = xs.indexOf(x + d);
+      if(j2 < 0) return;
+      const c1 = box(rows[1].cells[j+1]), c2 = box(rows[3].cells[j2+1]);
+      const x1 = c1.l + c1.w/2, y1 = c1.t + c1.h + 3, x2 = c2.l + c2.w/2, y2 = c2.t - 3;
+      g += `<g class="${animate?'anim':''}" style="animation-delay:${(i++)*0.45}s"><path d="M${x1},${y1} L${x2},${y2}" fill="none" stroke="${BL}" stroke-width="3.5" marker-end="url(#tah${key})"/></g>`;
+    });
+    wrap.insertAdjacentHTML('beforeend', `<svg class="tarrows" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><marker id="tah${key}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${BL}"/></marker></defs>${g}</svg>`);
+  }
   function render(){
-    const full = lv >= 1, col = lv >= 2 && cfg.kind === 'x';
-    const bg = (x, v) => col ? ` style="background:${PAL[Math.min(5, Math.abs(v))]}"` : '';
+    const v = aVal(a), xs = xsNow();
+    const f0 = x => v*x*x, f1 = x => isY ? v*x*x + d : v*(x-d)**2;
+    const full = lv >= 1, col = false;
+    $('lead'+key).innerHTML = `${baseH(a)} の表をもとに、<br>下の段をうめてみよう。`;
+    const bg = t => col ? ` style="background:${PAL[Math.min(5, Math.abs(t))]}"` : '';
     const row = (h, cells, cls='') => `<tr class="${cls}"><th class="eq">${h}</th>${cells}</tr>`;
     let h = row('<i>x</i>', xs.map(x=>`<td>${n(x)}</td>`).join('')) +
-      row(`<i>y</i>＝${X2}`, xs.map(x=>`<td${bg(x, x)}>${n(f0(x))}</td>`).join('')) +
-      row(eqNew(), xs.map((x,k)=> (full || shown.has(k)) ? `<td class="fill" data-k="${k}"${bg(x, x-d)}>${n(f1(x))}</td>` : `<td class="blank" data-k="${k}">？</td>`).join(''));
-    if(cfg.kind === 'y') h += row('<i>y</i> の変化', xs.map(()=>`<td class="diff">${d>0?'＋':'−'}${Math.abs(d)}</td>`).join(''), lv >= 2 ? '' : 'hide');
-    $('tb'+key).innerHTML = h;
-    $('tb'+key).querySelectorAll('td[data-k]').forEach(td => td.onclick = () => { if(lv >= 1) return; const k=+td.dataset.k; shown.has(k)?shown.delete(k):shown.add(k); render(); });
+      row(baseH(a), xs.map(x=>`<td${bg(x)}>${fv(f0(x))}</td>`).join('')) +
+      (isY ? '' : `<tr class="gap"><th></th>${xs.map(()=>'<td></td>').join('')}</tr>`) +
+      row(newH(a, d), xs.map((x,k)=> (full || shown.has(k)) ? `<td class="fill" data-k="${k}"${bg(x-d)}>${fv(f1(x))}</td>` : `<td class="blank" data-k="${k}">？</td>`).join(''));
+    const anim25 = lv >= 2 && prevLv < 2;
+    if(isY) h += row('<i>y</i> の変化', xs.map((_,k)=>`<td class="diff${anim25?' seq':''}" style="animation-delay:${k*0.3}s">${d>0?'＋':d<0?'−':'±'}${Math.abs(d)}</td>`).join(''), lv >= 2 ? '' : 'hide');
+    const tb = $('tb'+key); tb.innerHTML = h; tb.classList.toggle('many', xs.length > 7);
+    tableArrows(xs, lv >= 2 && lv !== prevLv);
+    prevLv = lv;
+    tb.querySelectorAll('td[data-k]').forEach(td => td.onclick = () => { if(lv >= 1) return; const k=+td.dataset.k; shown.has(k)?shown.delete(k):shown.add(k); render(); });
     // 気づき
-    const m = Math.abs(d);
-    let how = cfg.kind === 'y'
-      ? `どの <i class="v">x</i> でも、<i class="v">y</i> が ${m} ${d<0?'小さい':'大きい'}<br>→ グラフ全体が <b><i class="v">y</i> 軸方向に ${n(d)}</b>（${d<0?'下':'上'}に ${m}）`
-      : `<i class="v">y</i>＝<i class="v">x</i>² の値が、そのまま ${m} つ${d>0?'右':'左'}にずれている<br>→ グラフ全体が <b><i class="v">x</i> 軸方向に ${n(d)}</b>（${d>0?'右':'左'}に ${m}）`;
-    if(lv >= 4) how += `<br>頂点は <b>${cfg.kind==='y' ? `(0, ${n(d)})` : `(${n(d)}, 0)`}</b>`;
+    const m = Math.abs(d), dir = isY ? (d<0?'下':'上') : (d>0?'右':'左');
+    let how;
+    if(d === 0) how = '値は変わらない → 移動なし';
+    else if(isY) how = `どの <i class="v">x</i> でも、<i class="v">y</i> が ${m} ${d<0?'小さい':'大きい'}<br>→ グラフ全体が <b><i class="v">y</i> 軸方向に ${n(d)}</b>（${dir}に ${m}）`;
+    else how = `${baseH(a)} の値が、そのまま ${m} つ${dir}にずれている<br>→ グラフ全体が <b><i class="v">x</i> 軸方向に ${n(d)}</b>（${dir}に ${m}）`;
+    if(lv >= 4) how += `<br>頂点は <b>${isY ? `(0, ${n(d)})` : `(${n(d)}, 0)`}</b>`;
     $('how'+key).innerHTML = how;
     $('how'+key).classList.toggle('on', lv >= 2);
-    // グラフ
-    const o = {xr:cfg.xr, yr:cfg.yr, tick:2, w:560, h:470, curves:[{f:f0,color:GH,width:3,dash:'8 7'}], pts:[], arrows:[], labels:[]};
-    const inY = y => y >= cfg.yr[0] + .3 && y <= cfg.yr[1] - .3;
+    // 表示範囲（頂点のまわりが見えるように自動で決める）
+    const vy = isY ? d : 0, span = 14;
+    const yr = v > 0 ? [Math.min(0,vy)-2.5, Math.min(0,vy)-2.5+span] : [Math.max(0,vy)+2.5-span, Math.max(0,vy)+2.5];
+    const xr = isY ? [-4,4] : [Math.min(0,d)-4, Math.max(0,d)+4];
+    const o = {xr, yr, tick:2, w:560, h:470, curves:[{f:f0,color:GH,width:3,dash:'8 7'}], pts:[], arrows:[], labels:[]};
+    const inY = y => y >= yr[0] + .3 && y <= yr[1] - .3;
     if(lv >= 4) o.curves.push({f:f1,color:OR,width:5});
     xs.forEach(x => { if(inY(f0(x))) o.pts.push({x, y:f0(x), color:GH, r:6}); });
     if(lv >= 3) xs.forEach(x => {
       const y = f1(x); if(!inY(y)) return;
-      const sx = cfg.kind === 'y' ? x : x - d, sy = f0(sx);
-      if(inY(sy) && xs.includes(sx)) o.arrows.push(cfg.kind === 'y'
+      const sx = isY ? x : x - d, sy = f0(sx);
+      if(d && inY(sy) && xs.includes(sx)) o.arrows.push(isY
         ? {x1:x, y1:sy, x2:x, y2:y - Math.sign(d)*.35, color:BL, width:3}
         : {x1:sx, y1:sy, x2:x - Math.sign(d)*.3, y2:y, color:BL, width:3});
       o.pts.push({x, y, color:OR, r:8});
     });
     if(lv >= 4){
-      const vx = cfg.kind === 'y' ? 0 : d, vy = cfg.kind === 'y' ? d : 0;
-      o.pts.push({x:vx, y:vy, r:9, label:`頂点 (${n(vx)}, ${n(vy)})`, dx:cfg.kind==='y'?86:0, dy:cfg.kind==='y'?(d<0?26:-12):30});
+      const vx = isY ? 0 : d;
+      o.pts.push({x:vx, y:vy, r:9, label:`頂点 (${n(vx)}, ${n(vy)})`, dx:isY?86:0, dy:v>0?28:-14});
     }
-    o.labels.push({x:cfg.lab0[0], y:cfg.lab0[1], t:'y＝x²', color:'#64748B'});
     $('fig'+key+'s').innerHTML = plot(o);
     $('s'+key+'s').innerHTML = labels.map((l,i)=>`<button class="stepbtn ${i<lv?'done':(i===lv?'next':'')}" data-l="${i+1}">${l}</button>`).join('');
     $('s'+key+'s').querySelectorAll('.stepbtn').forEach(b => b.onclick = () => { const l=+b.dataset.l; lv=(lv===l?l-1:l); if(lv===0) shown.clear(); render(); });
-    $('c'+key+'s').innerHTML = cfg.vals.map(v=>`<button class="chip eq ${v===d?'on':''}" data-v="${v}">${cfg.chip(v)}</button>`).join('');
-    $('c'+key+'s').querySelectorAll('.chip').forEach(c => c.onclick = () => { d=+c.dataset.v; lv=0; shown.clear(); render(); });
+    $('c'+key+'s').innerHTML = cfg.presets.map((pr,i)=>`<button class="chip eq ${pr.d===d&&aVal(pr.a)===v?'on':''}" data-i="${i}">${newH(pr.a, pr.d)}</button>`).join('');
+    $('c'+key+'s').querySelectorAll('.chip').forEach(c => c.onclick = () => { const pr = cfg.presets[+c.dataset.i]; a = pr.a; d = pr.d; lv=0; shown.clear(); setForm(); render(); });
   }
-  render();
+  setForm(); render();
 }
-shiftSlide({key:'25', kind:'y', xs:[-3,-2,-1,0,1,2,3], vals:[-3,2], xr:[-4,4], yr:[-5,10], lab0:[2.3,8.6],
-  chip:v=>`<i>y</i>＝${X2}${plusQ(v)}`});
-shiftSlide({key:'26', kind:'x', xs:[-2,-1,0,1,2,3,4], vals:[2,-1], xr:[-4,6], yr:[-1,10], lab0:[-3.7,9.2],
-  chip:v=>`<i>y</i>＝${inParen(v)}<sup>2</sup>`});
+shiftSlide({key:'25', kind:'y', presets:[{a:[1,1],d:-3},{a:[1,1],d:2}]});
+shiftSlide({key:'26', kind:'x', presets:[{a:[1,1],d:2},{a:[1,1],d:-1}]});
 
 /* ---------- まとめの図 ---------- */
 $('sum23').innerHTML = plot({xr:[-5,5],yr:[-5,8],tick:2,
