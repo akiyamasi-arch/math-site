@@ -487,6 +487,36 @@
   }
   document.addEventListener('DOMContentLoaded', initReveal);
 
+  // ---- ヘッダーの「科目から探す」：マウスを合わせると、科目と単元の一覧が出る ----
+  // スマホ（マウスがない端末）では今までどおり、押すとトップの科目一覧へ移動する。
+  function initSubjectMenu(){
+    if(!D.curriculum.length) return;
+    const link = [...document.querySelectorAll('.site-nav a')].find(a => /#subjects$/.test(a.getAttribute('href') || ''));
+    if(!link) return;
+    const curS = param('s'), curU = param('u');
+    const cols = D.curriculum.map(s => {
+      const units = s.units.map(u => {
+        const n = total(counts(s, u));
+        const cur = (curS === s.id && curU === u.id) ? ' aria-current="page"' : '';
+        return `<li><a href="${unitUrl(s, u)}"${cur}${n ? '' : ' class="empty"'}>${esc(u.name)}${n ? '' : '<small>準備中</small>'}</a></li>`;
+      }).join('');
+      return `<div class="mega-col"><a class="mega-subj" href="${subjectUrl(s)}">${esc(s.name)}</a><ul>${units}</ul></div>`;
+    }).join('');
+    const wrap = document.createElement('span');
+    wrap.className = 'nav-menu';
+    link.parentNode.insertBefore(wrap, link);
+    wrap.appendChild(link);
+    wrap.insertAdjacentHTML('beforeend',
+      `<nav class="nav-mega" aria-label="科目・単元の一覧"><div class="mega-inner">${cols}</div></nav>`);
+    // Esc で閉じる（マウスが離れる・フォーカスが外れると元に戻る）
+    wrap.addEventListener('keydown', e => {
+      if(e.key === 'Escape'){ wrap.classList.add('shut'); link.focus(); }
+    });
+    wrap.addEventListener('mouseleave', () => wrap.classList.remove('shut'));
+    wrap.addEventListener('focusout', e => { if(!wrap.contains(e.relatedTarget)) wrap.classList.remove('shut'); });
+  }
+  document.addEventListener('DOMContentLoaded', initSubjectMenu);
+
   // ---- 科目ページ・単元ページ ----
   function renderSubjectPage(){
     const s = findSubject(param('s'));

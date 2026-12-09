@@ -87,6 +87,49 @@ a:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
 .site-nav a:hover{color:var(--orange-800);text-decoration:underline;}
 .site-nav a[aria-current="page"]{color:var(--ink);}
 
+/* 「科目から探す」の一覧メニュー（マウスを合わせる／Tabキーで開く） */
+.site-header .inner, .hero-top{position:relative;}
+.hero-top{z-index:20;}
+.nav-mega{
+  position:absolute;left:0;right:0;top:100%;
+  padding-top:10px;z-index:60;
+  visibility:hidden;opacity:0;transform:translateY(-6px);
+  transition:opacity .15s, transform .15s, visibility 0s linear .25s;
+}
+.nav-menu:has(:focus-visible) .nav-mega{visibility:visible;opacity:1;transform:none;transition-delay:0s;}
+@media (hover:hover) and (pointer:fine){
+  .nav-menu:hover .nav-mega{visibility:visible;opacity:1;transform:none;transition-delay:0s;}
+}
+.nav-menu.shut .nav-mega{visibility:hidden;opacity:0;transition:none;}
+.mega-inner{
+  display:grid;grid-template-columns:repeat(3, 1fr);gap:var(--sp-2) var(--sp-3);
+  background:#fff;color:var(--ink);text-align:left;
+  border:1px solid var(--line);border-top:4px solid var(--orange-700);border-radius:var(--radius-md);
+  box-shadow:0 12px 32px rgba(15,23,42,.18);
+  padding:var(--sp-3);
+  max-height:calc(100vh - 120px);overflow:auto;
+}
+.site-nav .mega-subj{
+  display:block;color:var(--orange-900);font-size:16px;
+  border-bottom:2px solid var(--orange-50);padding-bottom:4px;margin-bottom:4px;
+}
+.mega-col ul{list-style:none;margin:0;padding:0;}
+.site-nav .mega-col li a{
+  display:flex;align-items:baseline;gap:8px;
+  padding:5px 8px;margin:0 -8px;border-radius:6px;
+  color:var(--ink);font-weight:500;font-size:14px;line-height:1.5;
+}
+.site-nav .mega-col li a:hover{background:var(--orange-50);color:var(--orange-900);text-decoration:none;}
+.site-nav .mega-col li a[aria-current="page"]{background:var(--orange-50);font-weight:700;}
+.site-nav .mega-col li a.empty{color:var(--sub);}
+.mega-col small{margin-left:auto;font-size:11px;color:var(--sub);font-weight:500;white-space:nowrap;}
+.hero-top .site-nav .mega-subj{color:var(--orange-900);}
+.hero-top .site-nav .mega-col li a{color:var(--ink);}
+.hero-top .site-nav .mega-col li a.empty{color:var(--sub);}
+.hero-top .site-nav .mega-col li a:hover{color:var(--orange-900);}
+@media (max-width:700px){ .mega-inner{grid-template-columns:repeat(2, 1fr);} }
+@media (prefers-reduced-motion: reduce){ .nav-mega{transition:none;transform:none;} }
+
 /* トップページ：青い星雲の中から科目を選ぶ */
 .hero-sky{
   position:relative;
