@@ -81,6 +81,15 @@
   .vt td.up{color:var(--o800);background:var(--o50);}
   .vt td.blank{color:#CBD5E1;cursor:pointer;}
   .vt td.fill{cursor:pointer;color:var(--o800);background:var(--o50);}
+  .vt2{margin:4px 0 0;font-size:22px;}
+  .vt2 th,.vt2 td{width:58px;padding:5px 0;}
+  .vt2 th{width:150px;white-space:nowrap;}
+  .vt2 td.diff{color:var(--blue);background:var(--blue50);font-size:19px;}
+  .vt2 tr.hide td,.vt2 tr.hide th{visibility:hidden;}
+  .howbox{margin-top:16px;background:var(--ink);color:#fff;border-radius:16px;padding:14px 20px;font-size:23px;font-weight:700;line-height:1.55;visibility:hidden;}
+  .howbox.on{visibility:visible;}
+  .howbox b{color:var(--o300);}
+  #fig25s svg,#fig26s svg{max-height:470px;}
   .titlebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;}
   .titlebar .fig-title{margin:0;}
   .titlebar .chip{font-size:16px;padding:3px 12px;}
@@ -180,9 +189,9 @@
     <button data-go="5"><span class="jn">No.23</span><span>1次関数のグラフ</span></button>
     <button data-go="8"><span class="jn">No.24</span><span><i class="v">y</i>＝<i class="v">ax</i>² のグラフ</span></button>
     <button data-go="10"><span class="jn">No.25</span><span><i class="v">y</i> 軸方向の平行移動</span></button>
-    <button data-go="13"><span class="jn">No.26</span><span><i class="v">x</i> 軸方向の平行移動</span></button>
-    <button data-go="16"><span class="jn">No.27</span><span><i class="v">x</i>・<i class="v">y</i> 軸方向の平行移動</span></button>
-    <button class="all" data-go="19"><span class="jn">全体</span><span>まとめ</span></button>
+    <button data-go="14"><span class="jn">No.26</span><span><i class="v">x</i> 軸方向の平行移動</span></button>
+    <button data-go="18"><span class="jn">No.27</span><span><i class="v">x</i>・<i class="v">y</i> 軸方向の平行移動</span></button>
+    <button class="all" data-go="21"><span class="jn">全体</span><span>まとめ</span></button>
   </div></div>
   <div class="hint">← → キーでページ送り　／　F キーで全画面　／　0 キーでこのページ</div>
   <div id="coverFig"></div>
@@ -391,6 +400,23 @@
   </div>
 </section>
 
+<!-- No.25 しくみ（表 → 変化 → 点 → グラフ） -->
+<section class="slide">
+  <div class="head"><span class="no">No.25</span><h2>しくみ　表の <i class="v">y</i> の変化から、グラフをかこう</h2><span class="tag">しくみ</span></div>
+  <div class="grid2">
+    <div class="tblside">
+      <p class="lead eq"><i>y</i>＝<i>x</i><sup>2</sup> の表をもとに、<br>下の段をうめてみよう。</p>
+      <table class="vt vt2" id="tb25"></table>
+      <div class="howbox" id="how25"></div>
+    </div>
+    <div class="card fig">
+      <div class="titlebar"><p class="fig-title">表の点をグラフに打とう</p><div class="chips" id="c25s" style="margin:0"></div></div>
+      <div id="fig25s"></div>
+      <div class="stepbar" id="s25s"></div>
+    </div>
+  </div>
+</section>
+
 <!-- 10 No.26 問い -->
 <section class="slide">
   <div class="head"><span class="no">No.26</span><h2><i class="v">x</i> 軸方向（横）の平行移動</h2><span class="tag">考えてみよう</span></div>
@@ -445,6 +471,23 @@
       <div class="pick-eq eq"><i>y</i>＝(<i>x</i>＋2)<sup>2</sup></div>
       <div class="choices"></div>
       <div class="pick-foot"><span class="pick-msg"></span><button class="reveal pick-ans">答え</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- No.26 しくみ（表 → 変化 → 点 → グラフ） -->
+<section class="slide">
+  <div class="head"><span class="no">No.26</span><h2>しくみ　表の値の「ずれ」から、グラフをかこう</h2><span class="tag">しくみ</span></div>
+  <div class="grid2">
+    <div class="tblside">
+      <p class="lead eq"><i>y</i>＝<i>x</i><sup>2</sup> の表をもとに、<br>下の段をうめてみよう。</p>
+      <table class="vt vt2" id="tb26"></table>
+      <div class="howbox" id="how26"></div>
+    </div>
+    <div class="card fig">
+      <div class="titlebar"><p class="fig-title">表の点をグラフに打とう</p><div class="chips" id="c26s" style="margin:0"></div></div>
+      <div id="fig26s"></div>
+      <div class="stepbar" id="s26s"></div>
     </div>
   </div>
 </section>
@@ -850,6 +893,66 @@ function animBar(el, label, onPlay, onReset){
   ['p27','q27'].forEach(id => $(id).addEventListener('input', () => { an.stop(); T = 0; render(); }));
   T = 0; render();
 })();
+
+/* ---------- No.25・26 しくみ：表 → 変化 → 点 → グラフ ---------- */
+function shiftSlide(cfg){
+  // cfg.kind 'y'：y 軸方向に d（No.25）、'x'：x 軸方向に d（No.26）
+  const key = cfg.key, xs = cfg.xs;
+  let d = cfg.vals[0], lv = 0;
+  const shown = new Set();
+  const PAL = ['#FDE68A','#FED7AA','#FBCFE8','#C7D2FE','#BBF7D0','#E2E8F0'];
+  const f0 = x => x*x;
+  const f1 = x => cfg.kind === 'y' ? x*x + d : (x-d)**2;
+  const eqNew = () => cfg.kind === 'y' ? `<i>y</i>＝${X2}${plusQ(d)}` : `<i>y</i>＝${inParen(d)}<sup>2</sup>`;
+  const labels = ['① 表をうめる','② 変化を見る','③ 点を打つ','④ グラフにする'];
+  function render(){
+    const full = lv >= 1, col = lv >= 2 && cfg.kind === 'x';
+    const bg = (x, v) => col ? ` style="background:${PAL[Math.min(5, Math.abs(v))]}"` : '';
+    const row = (h, cells, cls='') => `<tr class="${cls}"><th class="eq">${h}</th>${cells}</tr>`;
+    let h = row('<i>x</i>', xs.map(x=>`<td>${n(x)}</td>`).join('')) +
+      row(`<i>y</i>＝${X2}`, xs.map(x=>`<td${bg(x, x)}>${n(f0(x))}</td>`).join('')) +
+      row(eqNew(), xs.map((x,k)=> (full || shown.has(k)) ? `<td class="fill" data-k="${k}"${bg(x, x-d)}>${n(f1(x))}</td>` : `<td class="blank" data-k="${k}">？</td>`).join(''));
+    if(cfg.kind === 'y') h += row('<i>y</i> の変化', xs.map(()=>`<td class="diff">${d>0?'＋':'−'}${Math.abs(d)}</td>`).join(''), lv >= 2 ? '' : 'hide');
+    $('tb'+key).innerHTML = h;
+    $('tb'+key).querySelectorAll('td[data-k]').forEach(td => td.onclick = () => { if(lv >= 1) return; const k=+td.dataset.k; shown.has(k)?shown.delete(k):shown.add(k); render(); });
+    // 気づき
+    const m = Math.abs(d);
+    let how = cfg.kind === 'y'
+      ? `どの <i class="v">x</i> でも、<i class="v">y</i> が ${m} ${d<0?'小さい':'大きい'}<br>→ グラフ全体が <b><i class="v">y</i> 軸方向に ${n(d)}</b>（${d<0?'下':'上'}に ${m}）`
+      : `<i class="v">y</i>＝<i class="v">x</i>² の値が、そのまま ${m} つ${d>0?'右':'左'}にずれている<br>→ グラフ全体が <b><i class="v">x</i> 軸方向に ${n(d)}</b>（${d>0?'右':'左'}に ${m}）`;
+    if(lv >= 4) how += `<br>頂点は <b>${cfg.kind==='y' ? `(0, ${n(d)})` : `(${n(d)}, 0)`}</b>`;
+    $('how'+key).innerHTML = how;
+    $('how'+key).classList.toggle('on', lv >= 2);
+    // グラフ
+    const o = {xr:cfg.xr, yr:cfg.yr, tick:2, w:560, h:470, curves:[{f:f0,color:GH,width:3,dash:'8 7'}], pts:[], arrows:[], labels:[]};
+    const inY = y => y >= cfg.yr[0] + .3 && y <= cfg.yr[1] - .3;
+    if(lv >= 4) o.curves.push({f:f1,color:OR,width:5});
+    xs.forEach(x => { if(inY(f0(x))) o.pts.push({x, y:f0(x), color:GH, r:6}); });
+    if(lv >= 3) xs.forEach(x => {
+      const y = f1(x); if(!inY(y)) return;
+      const sx = cfg.kind === 'y' ? x : x - d, sy = f0(sx);
+      if(inY(sy) && xs.includes(sx)) o.arrows.push(cfg.kind === 'y'
+        ? {x1:x, y1:sy, x2:x, y2:y - Math.sign(d)*.35, color:BL, width:3}
+        : {x1:sx, y1:sy, x2:x - Math.sign(d)*.3, y2:y, color:BL, width:3});
+      o.pts.push({x, y, color:OR, r:8});
+    });
+    if(lv >= 4){
+      const vx = cfg.kind === 'y' ? 0 : d, vy = cfg.kind === 'y' ? d : 0;
+      o.pts.push({x:vx, y:vy, r:9, label:`頂点 (${n(vx)}, ${n(vy)})`, dx:cfg.kind==='y'?86:0, dy:cfg.kind==='y'?(d<0?26:-12):30});
+    }
+    o.labels.push({x:cfg.lab0[0], y:cfg.lab0[1], t:'y＝x²', color:'#64748B'});
+    $('fig'+key+'s').innerHTML = plot(o);
+    $('s'+key+'s').innerHTML = labels.map((l,i)=>`<button class="stepbtn ${i<lv?'done':(i===lv?'next':'')}" data-l="${i+1}">${l}</button>`).join('');
+    $('s'+key+'s').querySelectorAll('.stepbtn').forEach(b => b.onclick = () => { const l=+b.dataset.l; lv=(lv===l?l-1:l); if(lv===0) shown.clear(); render(); });
+    $('c'+key+'s').innerHTML = cfg.vals.map(v=>`<button class="chip eq ${v===d?'on':''}" data-v="${v}">${cfg.chip(v)}</button>`).join('');
+    $('c'+key+'s').querySelectorAll('.chip').forEach(c => c.onclick = () => { d=+c.dataset.v; lv=0; shown.clear(); render(); });
+  }
+  render();
+}
+shiftSlide({key:'25', kind:'y', xs:[-3,-2,-1,0,1,2,3], vals:[-3,2], xr:[-4,4], yr:[-5,10], lab0:[2.3,8.6],
+  chip:v=>`<i>y</i>＝${X2}${plusQ(v)}`});
+shiftSlide({key:'26', kind:'x', xs:[-2,-1,0,1,2,3,4], vals:[2,-1], xr:[-4,6], yr:[-1,10], lab0:[-3.7,9.2],
+  chip:v=>`<i>y</i>＝${inParen(v)}<sup>2</sup>`});
 
 /* ---------- まとめの図 ---------- */
 $('sum23').innerHTML = plot({xr:[-5,5],yr:[-5,8],tick:2,
