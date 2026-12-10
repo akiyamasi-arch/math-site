@@ -128,10 +128,19 @@
       ${g.description ? `<p>${esc(g.description)}</p>` : ''}
     </a>`;
   }
+  // 参考動画
+  //  ・youtubeId … YouTubeを埋め込み再生
+  //  ・file（＋poster）… サイトに置いた短い動画ファイル（videos/ フォルダ）をそのまま再生
   function videoCard(v){
+    const src = v.file
+      ? `data-file="${esc(encodeURI(v.file))}"`
+      : `data-yid="${esc(v.youtubeId)}"`;
+    const img = v.file
+      ? (v.poster ? `<img class="contain" src="${esc(encodeURI(v.poster))}" alt="" loading="lazy">` : '')
+      : `<img src="https://img.youtube.com/vi/${esc(v.youtubeId)}/hqdefault.jpg" alt="" loading="lazy">`;
     return `<div class="video-card">
-      <div class="video-thumb" data-yid="${esc(v.youtubeId)}" data-title="${esc(v.title)}" role="button" tabindex="0" aria-label="動画を再生：${esc(v.title)}">
-        <img src="https://img.youtube.com/vi/${esc(v.youtubeId)}/hqdefault.jpg" alt="" loading="lazy">
+      <div class="video-thumb" ${src} data-title="${esc(v.title)}" role="button" tabindex="0" aria-label="動画を再生：${esc(v.title)}">
+        ${img}
         <span class="play-badge" aria-hidden="true"><span>▶</span></span>
       </div>
       <h3>${esc(v.title)}</h3>
@@ -246,6 +255,10 @@
   function bindVideoThumbs(root){
     root.querySelectorAll('.video-thumb:not(.slide-thumb)').forEach(el => {
       const play = () => {
+        if(el.dataset.file){
+          el.innerHTML = `<video src="${esc(el.dataset.file)}" controls autoplay playsinline preload="auto" title="${esc(el.dataset.title)}"></video>`;
+          return;
+        }
         el.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(el.dataset.yid)}?autoplay=1" title="${esc(el.dataset.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
       };
       el.addEventListener('click', play);

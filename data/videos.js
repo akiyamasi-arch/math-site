@@ -1,5 +1,6 @@
 // 参考動画の一覧データ（教材リスト.xlsx の「動画」シートから反映）。
 // youtubeId は動画URLの末尾のID部分（例: https://youtu.be/xxxxxxxxxxx → xxxxxxxxxxx）。
+// サイトに直接置く短い動画は youtubeId の代わりに file（videos/…mp4）と poster（表紙画像）を書く。
 // added（追加日）は「更新情報」に自動で載ります。
 const VIDEO_DATA = [
   {
@@ -62,5 +63,14 @@ const VIDEO_DATA = [
     youtubeId: "nmZoousLt2s",
     note: "プリント⑤と対応",
     added: "2026-10-21"
+  },
+  {
+    subject: "数学A",
+    unit: "場合の数と確率",
+    title: "組み合わせの計算で「割り算」をする本当の理由",
+    file: "videos/組み合わせの計算で「割り算」をする本当の理由.mp4",
+    poster: "videos/組み合わせの計算で「割り算」をする本当の理由.jpg",
+    note: "ショート動画（1分16秒）",
+    added: "2026-12-10"
   }
 ];
