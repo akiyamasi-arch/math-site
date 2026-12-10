@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重複順列と円順列</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161d);--ink:light-dark(#18212b,#e7edf3);--sub:light-dark(#5a6774,#9aa8b6);--line:light-dark(#d5dee7,#2a3846);--panel:light-dark(#f3f7fb,#17212b);--c0:light-dark(#d9342b,#ff6a5c);--c1:light-dark(#1f56b8,#7fb0ff);--c2:light-dark(#11804a,#4fd28e);--c3:light-dark(#8a4fc0,#c49bff);--c4:light-dark(#c06a00,#ffb44f);--c5:light-dark(#0a7c86,#4fd2dc);--hi:light-dark(#fff1b8,#4a3f12);--ok:light-dark(#11804a,#4fd28e);--ng:light-dark(#d9342b,#ff6a5c)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "BIZ UDPGothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 4px}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:18px;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 18px}
+.card{border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.card .f{font-size:28px;font-weight:700;line-height:1.3}
+.card.a{border-color:var(--c1)} .card.a .f{color:var(--c1)}
+.card.b{border-color:var(--c0)} .card.b .f{color:var(--c0)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin:0 0 20px}
+.tabs button{border:none;border-bottom:4px solid transparent;border-radius:0;background:none;font-size:18px;padding:6px 14px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--ink)}
+section[hidden]{display:none}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:1fr}}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+#qzType button.pri:disabled{opacity:1}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.pre button{min-height:36px;padding:0 10px;font-size:15px}
+.pre button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.q{font-size:18px;font-weight:700;background:var(--panel);border-left:5px solid var(--ink);border-radius:6px;padding:10px 14px;margin:0 0 12px;min-height:3em}
+.ctrl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:0 0 6px}
+.stp{display:flex;align-items:center;gap:6px;font-weight:700}
+.stp button{width:44px;padding:0;font-size:22px}
+.stp output{font-size:24px;min-width:1.6em;text-align:center}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin-top:14px}
+.box.warn{background:none;border:2px dashed var(--c4)}
+.big{font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.35}
+sup{font-size:.62em}
+.note{color:var(--sub);font-size:14px}
+.cap{font-weight:700;margin:0 0 6px}
+/* 重複順列 */
+.slots{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:4px}
+.slot .lab{font-size:14px;color:var(--sub);font-weight:700}
+.slot button{width:76px;height:76px;font-size:24px;border:2px solid var(--c1);border-radius:14px;padding:0}
+.slot .k{font-size:15px;font-weight:700;color:var(--c1)}
+.slot .x{align-self:center;font-size:22px;font-weight:700;color:var(--sub)}
+.times{display:flex;align-items:center;font-size:22px;color:var(--sub);font-weight:700;padding-bottom:28px}
+.now{font-size:20px;font-weight:700;min-height:1.6em}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px;max-height:460px;overflow:auto;padding-right:4px}
+.grp{border:2px solid var(--line);border-radius:10px;padding:6px 8px}
+.grp h4{margin:0 0 4px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{font-size:13px;background:var(--panel);border-radius:6px;padding:1px 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.on{background:var(--hi);outline:2px solid var(--c4)}
+/* 円順列 */
+.circwrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+svg.circ{width:min(100%,340px);height:auto;flex:none;touch-action:manipulation}
+.rot{transition:transform .6s ease}
+.seat{cursor:pointer}
+.seat circle{stroke:var(--ink);stroke-width:2}
+.seat.sel circle{stroke:var(--c4);stroke-width:5}
+.seat text{font-weight:700;fill:#fff;pointer-events:none}
+.lbl{transition:transform .6s ease;transform-box:fill-box;transform-origin:center}
+.readout{flex:1 1 220px}
+.seq{font-size:22px;font-weight:700;letter-spacing:.06em}
+.seen{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.rows{max-height:420px;overflow:auto;margin-top:8px}
+table{border-collapse:separate;border-spacing:3px}
+td{font-size:14px;background:var(--panel);border-radius:6px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.no{background:none;color:var(--sub);font-weight:700;text-align:right}
+tr{cursor:pointer}
+tr.on td:not(.no){background:var(--hi)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px}
+.chk input{width:22px;height:22px}
+/* 練習 */
+.quiz{max-width:760px}
+.qtext{font-size:20px;font-weight:700;line-height:1.6;background:var(--panel);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row input{font:inherit;font-size:24px;font-weight:700;width:7em;height:52px;padding:0 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+.fb{font-size:18px;font-weight:700;min-height:1.6em;margin:8px 0}
+.fb.ok{color:var(--ok)} .fb.ng{color:var(--ng)}
+.exp{background:var(--panel);border-radius:12px;padding:12px 16px;font-size:18px;line-height:1.7}
+.score{font-weight:700;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>重複順列と円順列</h1>
+<p class="lead">〔ネオパル〕数学A　場合の数と確率／7　―　さわって、回して、しくみをつかもう</p>
+
+<div class="cards">
+  <div class="card a"><h3>重複順列</h3><div class="f">n<sup>r</sup> 通り</div><div class="note">異なる n 個から、同じものを何回使ってもよいとして r 個並べる</div></div>
+  <div class="card b"><h3>円順列</h3><div class="f">(n−1)! 通り</div><div class="note">異なる n 個を円形に並べる（回して同じになるものは同じとみる）</div></div>
+</div>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="t1">① 重複順列</button>
+  <button role="tab" aria-selected="false" data-tab="t2">② 円順列</button>
+  <button role="tab" aria-selected="false" data-tab="t3">③ 練習問題</button>
+</div>
+
+<!-- ① 重複順列 -->
+<section id="t1">
+<div class="main">
+  <div>
+    <h2>同じものを何回使ってもよい</h2>
+    <div class="pre" id="dpPre"></div>
+    <p class="q" id="dpQ"></p>
+    <div class="ctrl" id="dpCtrl">
+      <div class="stp">選べるもの <button data-d="n" data-v="-1" aria-label="減らす">−</button><output id="dpN">3</output><button data-d="n" data-v="1" aria-label="増やす">＋</button> 種類</div>
+      <div class="stp">並べる場所 <button data-d="r" data-v="-1" aria-label="減らす">−</button><output id="dpR">3</output><button data-d="r" data-v="1" aria-label="増やす">＋</button> か所</div>
+    </div>
+    <div class="box">
+      <div class="cap">かけ算で数える</div>
+      <div class="big" id="dpF"></div>
+      <p class="note" id="dpWhy"></p>
+    </div>
+    <div class="box warn">
+      <div class="cap">どっちが底？どっちが指数？</div>
+      <div id="dpWarn">「<b>選ぶ側</b>（場所・人・玉）」1つ1つが、「<b>選ばれる側</b>（数字・部屋・箱）」の中から1つ選ぶ。<br>（選ばれる側の数）<sup>（選ぶ側の数）</sup> になる。</div>
+    </div>
+  </div>
+  <div>
+    <p class="cap">ボタンをタップして、1つ作ってみよう</p>
+    <div class="slots" id="dpSlots"></div>
+    <div class="now" id="dpNow"></div>
+    <div class="row">
+      <button class="pri" id="dpAllBtn">全部書き出す</button>
+      <button id="dpRand">ランダムに作る</button>
+    </div>
+    <div id="dpAll"></div>
+  </div>
+</div>
+</section>
+
+<!-- ② 円順列 -->
+<section id="t2" hidden>
+<div class="main">
+  <div>
+    <h2>回して同じなら、同じ並び方</h2>
+    <div class="pre" id="cpPre"></div>
+    <p class="q" id="cpQ"></p>
+    <div class="ctrl" id="cpCtrl">
+      <div class="stp">人数 <button data-v="-1" aria-label="減らす">−</button><output id="cpN">4</output><button data-v="1" aria-label="増やす">＋</button> 人</div>
+    </div>
+    <div class="circwrap">
+      <svg class="circ" id="cpSvg" viewBox="0 -24 300 324" role="img" aria-label="円形の並び"></svg>
+      <div class="readout">
+        <div class="row" style="margin-top:0">
+          <button class="pri" id="cpRot">回す ⟳</button>
+          <button id="cpShuf">シャッフル</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="cpFix"> <span id="cpFixLab">Aを一番上に固定する</span></label>
+        <p class="note">2つの席をタップすると入れかわるよ</p>
+        <div class="cap">12時から時計回りに読むと</div>
+        <div class="seq" id="cpRead"></div>
+        <div class="cap" style="margin-top:8px">回すたびに見えた一列の並び</div>
+        <div class="seen" id="cpSeen"></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="box" style="margin-top:0">
+      <div class="cap">考え方1：一列に並べてから、ダブりで割る</div>
+      <div id="cpM1"></div>
+    </div>
+    <div class="box">
+      <div class="cap">考え方2：1人を固定して、残りを並べる</div>
+      <div id="cpM2"></div>
+    </div>
+    <div class="box" id="cpTblBox">
+      <div class="cap" id="cpTblCap"></div>
+      <p class="note">1行が「回すと同じになる並び」のグループ＝円順列1通り。行をタップするとその並びになります。</p>
+      <div class="rows"><table id="cpTbl"></table></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ③ 練習 -->
+<section id="t3" hidden>
+<div class="quiz">
+  <h2>練習問題　<span class="score" id="qzScore"></span></h2>
+  <div class="qtext" id="qzText"></div>
+  <div class="cap">Step1　これはどっち？</div>
+  <div class="row" id="qzType">
+    <button data-t="dup">重複順列 n<sup>r</sup></button>
+    <button data-t="circ">円順列 (n−1)!</button>
+  </div>
+  <div class="fb" id="qzFb1"></div>
+  <div id="qzStep2" hidden>
+    <div class="cap">Step2　答えは？</div>
+    <div class="row">
+      <input id="qzIn" inputmode="numeric" autocomplete="off" aria-label="答え"> <span id="qzUnit"></span>
+      <button class="pri" id="qzChk">答え合わせ</button>
+      <button id="qzHint">ヒント</button>
+    </div>
+    <div class="fb" id="qzFb2"></div>
+  </div>
+  <div class="exp" id="qzExp" hidden></div>
+  <div class="row"><button id="qzNext">次の問題 →</button></div>
+</div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);e.innerHTML=h;return e};
+const fact=n=>n<=1?1:n*fact(n-1);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==b.dataset.tab);
+});
+
+/* ---------- ① 重複順列 ---------- */
+const nums=k=>Array.from({length:k},(_,i)=>String(i+1));
+const DP=[
+ {name:'自由に試す',free:true},
+ {name:'例7⑴',q:'数字 1, 2, 3, 4, 5 をくり返し用いてもよいとき、3桁の整数は何個できるか。',slots:['百の位','十の位','一の位'],ch:nums(5),unit:'個',who:'各位',what:'数字'},
+ {name:'20a⑴',q:'数字 1, 2, 3 をくり返し用いてもよいとき、4桁の整数は何個できるか。',slots:['千の位','百の位','十の位','一の位'],ch:nums(3),unit:'個',who:'各位',what:'数字'},
+ {name:'20a⑵',q:'大、中、小 3個のさいころを同時に投げるとき、目の出方は何通りあるか。',slots:['大','中','小'],ch:nums(6),unit:'通り',who:'各さいころ',what:'目'},
+ {name:'20b⑴',q:'文字 a, b をくり返し用いてもよいとき、5個の文字を1列に並べる方法は何通りあるか。',slots:['1番目','2番目','3番目','4番目','5番目'],ch:['a','b'],unit:'通り',who:'各場所',what:'文字'},
+ {name:'20b⑵',q:'5人でじゃんけんをするとき、5人のグー、チョキ、パーの出し方は何通りあるか。',slots:['1人目','2人目','3人目','4人目','5人目'],ch:['グー','チョキ','パー'],unit:'通り',who:'各人',what:'手',small:true},
+ {name:'21a',q:'6人の生徒を A, B の2つの部屋に入れる方法は何通りあるか。ただし、全員を1つの部屋に入れてもよい。',slots:['生徒1','生徒2','生徒3','生徒4','生徒5','生徒6'],ch:['A','B'],unit:'通り',who:'生徒1人1人',what:'部屋',trap:'部屋が生徒を選ぶのではなく、<b>生徒1人1人が部屋（AかB）を選ぶ</b>。だから 6<sup>2</sup> ではなく <b>2<sup>6</sup></b>。'},
+ {name:'21b',q:'異なる5個の玉を A, B, C の3つの箱に入れる方法は何通りあるか。ただし、空の箱があってもよい。',slots:['玉1','玉2','玉3','玉4','玉5'],ch:['A','B','C'],unit:'通り',who:'玉1個1個',what:'箱',trap:'<b>玉1個1個が箱（A, B, C）を選ぶ</b>。だから 5<sup>3</sup> ではなく <b>3<sup>5</sup></b>。'},
+];
+let dp={p:0,n:3,r:3,cur:[]};
+const dpCur=()=>{const P=DP[dp.p];return P.free?{slots:Array.from({length:dp.r},(_,i)=>`${i+1}番目`),ch:nums(dp.n),unit:'通り',who:'各場所',what:'数字'}:P};
+function dpInit(){
+  const pre=$('#dpPre');
+  DP.forEach((P,i)=>{const b=el('button',{'aria-pressed':i===0},P.name);b.onclick=()=>{dp.p=i;pre.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',j===i));dpReset()};pre.append(b)});
+  $('#dpCtrl').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const d=b.dataset.d,v=+b.dataset.v;
+    if(d==='n')dp.n=Math.min(6,Math.max(1,dp.n+v)); else dp.r=Math.min(6,Math.max(1,dp.r+v));
+    dpReset();
+  });
+  $('#dpAllBtn').onclick=dpAll;
+  $('#dpRand').onclick=()=>{const C=dpCur();dp.cur=dp.cur.map(()=>rnd(0,C.ch.length-1));dpDraw();};
+  dpReset();
+}
+function dpReset(){
+  const C=dpCur(),P=DP[dp.p];
+  dp.cur=C.slots.map(()=>0);
+  $('#dpCtrl').style.display=P.free?'flex':'none';
+  $('#dpN').textContent=dp.n;$('#dpR').textContent=dp.r;
+  $('#dpQ').innerHTML=P.free?`1〜${dp.n} の数字をくり返し使ってよいとき、${dp.r}か所に並べる方法は何通り？`:P.q;
+  $('#dpAll').innerHTML='';
+  const n=C.ch.length,r=C.slots.length,tot=n**r;
+  const mul=Array(r).fill(n).join(' × ');
+  $('#dpF').innerHTML=`${mul}<br>= ${n}<sup>${r}</sup> = ${tot} ${C.unit}`;
+  $('#dpWhy').innerHTML=`${C.who}（${r}つ）が、それぞれ ${C.what} ${n}通りの中から選べる。前で何を選んでも、次もまた ${n}通り選べるので、${n} を ${r} 回かける。`;
+  $('#dpWarn').innerHTML=P.trap||'「<b>選ぶ側</b>（場所・人・玉）」1つ1つが、「<b>選ばれる側</b>（数字・部屋・箱）」の中から1つ選ぶ。<br>（選ばれる側の数）<sup>（選ぶ側の数）</sup> になる。';
+  const s=$('#dpSlots');s.innerHTML='';
+  C.slots.forEach((lab,i)=>{
+    if(i>0)s.append(el('div',{class:'times'},'×'));
+    const w=el('div',{class:'slot'});
+    w.append(el('div',{class:'lab'},lab));
+    const b=el('button',{'aria-label':lab});
+    if(C.small)b.style.fontSize='17px';
+    b.onclick=()=>{dp.cur[i]=(dp.cur[i]+1)%C.ch.length;dpDraw()};
+    w.append(b);w.append(el('div',{class:'k'},`${n}通り`));
+    s.append(w);
+  });
+  dpDraw();
+}
+function dpKey(a,C){return a.map(i=>C.ch[i]).join(C.ch.some(c=>c.length>1)?'・':'')}
+function dpDraw(){
+  const C=dpCur();
+  $('#dpSlots').querySelectorAll('.slot button').forEach((b,i)=>b.textContent=C.ch[dp.cur[i]]);
+  $('#dpNow').textContent='できた並び：'+dpKey(dp.cur,C);
+  document.querySelectorAll('#dpAll .chip').forEach(c=>c.classList.toggle('on',c.dataset.k===dpKey(dp.cur,C)));
+}
+function dpAll(){
+  const C=dpCur(),n=C.ch.length,r=C.slots.length,tot=n**r,box=$('#dpAll');
+  if(tot>1300){box.innerHTML=`<p class="note">${tot}${C.unit}は多すぎるので書き出しません。だからこそ、かけ算で数えるのが便利！</p>`;return}
+  box.innerHTML=`<p class="cap" style="margin-top:12px">全部で ${tot} ${C.unit}。「${C.slots[0]}」で分けると ${n} グループ × ${n**(r-1)} 個ずつ</p>`;
+  const g=el('div',{class:'groups'});
+  for(let f=0;f<n;f++){
+    const G=el('div',{class:'grp'});G.style.borderColor=`var(--c${f%6})`;
+    G.append(el('h4',{},`${C.slots[0]}が「${C.ch[f]}」：${n**(r-1)}個`));
+    const ch=el('div',{class:'chips'});
+    for(let k=0;k<n**(r-1);k++){
+      const a=[f];let x=k;const rest=[];for(let j=0;j<r-1;j++){rest.unshift(x%n);x=Math.floor(x/n)}
+      const key=dpKey(a.concat(rest),C);const c=el('span',{class:'chip','data-k':key},key);ch.append(c);
+    }
+    G.append(ch);g.append(G);
+  }
+  box.append(g);dpDraw();
+}
+
+/* ---------- ② 円順列 ---------- */
+const COL=['#d9342b','#1f56b8','#11804a','#8a4fc0','#c06a00','#0a7c86','#b0306a','#5a6a1a','#38475a'];
+const L=k=>'ABCDEFGHI'.slice(0,k).split('');
+const CP=[
+ {name:'自由に試す',free:true},
+ {name:'例7⑵',q:'おとな2人と子ども3人が円形に座る方法は何通りあるか。',lab:['大1','大2','子1','子2','子3'],col:['#1f56b8','#1f56b8','#c06a00','#c06a00','#c06a00'],unit:'人',thing:'人'},
+ {name:'22a⑴',q:'7人が円形に座る方法は何通りあるか。',lab:L(7),unit:'人',thing:'人'},
+ {name:'22a⑵',q:'男子4人と女子4人が手をつないで輪を作るとき、輪の作り方は何通りあるか。',lab:['男1','男2','男3','男4','女1','女2','女3','女4'],col:['#1f56b8','#1f56b8','#1f56b8','#1f56b8','#d9342b','#d9342b','#d9342b','#d9342b'],unit:'人',thing:'人',ring:true},
+ {name:'22b⑴',q:'異なる9個の玉を円形に並べるとき、並べ方は何通りあるか。',lab:['1','2','3','4','5','6','7','8','9'],unit:'個',thing:'玉'},
+ {name:'22b⑵',q:'4等分した円板を、異なる4色で塗り分ける方法は何通りあるか。',lab:['赤','青','緑','黄'],col:['#d9342b','#1f56b8','#11804a','#d8b100'],unit:'色',thing:'色',disk:true},
+];
+let cp={p:0,n:4,perm:[],rot:0,sel:-1,fix:false,seen:[]};
+const cpCur=()=>{const P=CP[cp.p];return P.free?{lab:L(cp.n),unit:'人',thing:'人'}:P};
+function cpInit(){
+  const pre=$('#cpPre');
+  CP.forEach((P,i)=>{const b=el('button',{'aria-pressed':i===0},P.name);b.onclick=()=>{cp.p=i;pre.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',j===i));cpReset()};pre.append(b)});
+  $('#cpCtrl').querySelectorAll('button').forEach(b=>b.onclick=()=>{cp.n=Math.min(6,Math.max(3,cp.n+ +b.dataset.v));cpReset()});
+  $('#cpRot').onclick=()=>{cp.rot++;cpDraw(true)};
+  $('#cpShuf').onclick=()=>{const k=cp.perm.length;cp.perm=cp.fix?[0].concat(shuffle(cp.perm.filter(x=>x!==0))):shuffle(cp.perm);cp.rot=0;cp.seen=[];cpDraw()};
+  $('#cpFix').onchange=e=>{cp.fix=e.target.checked;if(cp.fix){const i=cp.perm.indexOf(0);cp.perm=cp.perm.slice(i).concat(cp.perm.slice(0,i));cp.rot=0;cp.seen=[]}cpDraw()};
+  cpReset();
+}
+function cpReset(){
+  const C=cpCur(),P=CP[cp.p],n=C.lab.length;
+  cp.perm=Array.from({length:n},(_,i)=>i);cp.rot=0;cp.sel=-1;cp.seen=[];
+  $('#cpCtrl').style.display=P.free?'flex':'none';$('#cpN').textContent=cp.n;
+  $('#cpQ').innerHTML=P.free?`${n}人（${C.lab.join(', ')}）が円形に座る方法は何通り？`:P.q+(P.ring?'<br><span class="note">手をつないで輪を作る＝円形に並ぶのと同じ。</span>':'')+(P.disk?'<br><span class="note">円板を回して同じ塗り方になるものは同じとみる。</span>':'');
+  $('#cpFixLab').textContent=`「${C.lab[0]}」を一番上に固定する`;
+  const f=fact(n),g=fact(n-1);
+  $('#cpM1').innerHTML=`<p>${n}${C.unit==='色'?'色':'つ'}を一列に並べると ${n}! = ${f} 通り。<br>でも円にすると、回して重なるもの <b>${n}通りずつ</b> が同じ並び方になる。</p><div class="big">${n}! ÷ ${n} = ${f} ÷ ${n} = ${g}</div>`;
+  $('#cpM2').innerHTML=`<p>回しても変わらないように「${C.lab[0]}」の場所を固定する。残りの ${n-1} ${C.unit==='色'?'色':C.unit==='個'?'個':'人'}を、残りの${C.unit==='色'?'場所':'席'}に一列に並べると考える。</p><div class="big">(${n}−1)! = ${n-1}! = ${g} 通り</div>`;
+  cpTable();cpDraw();
+}
+function cpRead(){const n=cp.perm.length,k=((cp.rot%n)+n)%n;return Array.from({length:n},(_,j)=>cp.perm[((j-k)%n+n)%n])}
+function cpDraw(anim){
+  const C=cpCur(),P=CP[cp.p],n=C.lab.length,svg=$('#cpSvg'),st=360/n,cx=150,cy=150;
+  const col=i=>(C.col||COL)[i];
+  $('#cpRot').disabled=cp.fix;
+  let h='';
+  if(P.disk){
+    h+=`<g class="rot" id="cpG" style="transform:rotate(${cp.rot*st}deg);transform-origin:150px 150px">`;
+    cp.perm.forEach((who,i)=>{
+      const a0=(-90-st/2+i*st)*Math.PI/180,a1=(-90+st/2+i*st)*Math.PI/180,R=120;
+      const am=(-90+i*st)*Math.PI/180;
+      h+=`<g class="seat${cp.sel===i?' sel':''}" data-i="${i}"><path d="M150 150 L${cx+R*Math.cos(a0)} ${cy+R*Math.sin(a0)} A${R} ${R} 0 0 1 ${cx+R*Math.cos(a1)} ${cy+R*Math.sin(a1)}Z" fill="${col(who)}" stroke="var(--bg)" stroke-width="${cp.sel===i?6:3}"/>`+
+         `<text class="lbl" x="${cx+70*Math.cos(am)}" y="${cy+70*Math.sin(am)+8}" text-anchor="middle" font-size="24" style="transform:rotate(${-cp.rot*st}deg)">${C.lab[who]}</text></g>`;
+    });
+    h+='</g>';
+  }else{
+    h+=`<circle cx="150" cy="150" r="78" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>`;
+    if(P.ring)h+=`<circle cx="150" cy="150" r="112" fill="none" stroke="var(--line)" stroke-width="4" stroke-dasharray="4 6"/>`;
+    h+=`<text x="150" y="${cp.fix?156:156}" text-anchor="middle" font-size="16" fill="var(--sub)" font-weight="700">${cp.fix?'固定中':'テーブル'}</text>`;
+    h+=`<g class="rot" id="cpG" style="transform:rotate(${cp.rot*st}deg);transform-origin:150px 150px">`;
+    const R=n>6?115:112,rs=n>6?22:26,fs=C.lab[0].length>1?(n>6?14:17):(n>6?18:22);
+    cp.perm.forEach((who,i)=>{
+      const a=(-90+i*st)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+      h+=`<g class="seat${cp.sel===i?' sel':''}" data-i="${i}"><circle cx="${x}" cy="${y}" r="${rs}" fill="${col(who)}"/>`+
+         `<text class="lbl" x="${x}" y="${y+fs*.36}" text-anchor="middle" font-size="${fs}" style="transform:rotate(${-cp.rot*st}deg)">${C.lab[who]}</text>`+
+         (cp.fix&&i===0?`<text x="${x}" y="${y-rs-6}" text-anchor="middle" font-size="16">📌</text>`:'')+`</g>`;
+    });
+    h+='</g>';
+  }
+  h+=`<text x="150" y="-8" text-anchor="middle" font-size="13" fill="var(--sub)">▼12時</text>`;
+  svg.innerHTML=h;
+  svg.querySelectorAll('.seat').forEach(g=>g.onclick=()=>cpTap(+g.dataset.i));
+  const r=cpRead(),sep=C.lab.some(s=>s.length>1)?'・':' ';
+  const txt=r.map(i=>C.lab[i]).join(sep);
+  $('#cpRead').textContent=txt;
+  if(!cp.seen.includes(txt))cp.seen.push(txt);
+  const sn=$('#cpSeen');sn.innerHTML='';
+  cp.seen.forEach(s=>sn.append(el('span',{class:'chip'},s)));
+  if(cp.seen.length>=n&&!cp.fix)sn.append(el('div',{class:'note',style:'width:100%'},`↑ 一列だと ${n} 通りに見えるけど、円では全部同じ並び方！`));
+  // 表のハイライト
+  const key=cpCanon(cp.perm);
+  document.querySelectorAll('#cpTbl tr').forEach(tr=>tr.classList.toggle('on',tr.dataset.k===key));
+  const on=document.querySelector('#cpTbl tr.on');if(on&&!anim)on.scrollIntoView({block:'nearest'});
+}
+function cpTap(i){
+  if(cp.fix&&i===0)return;
+  if(cp.sel<0){cp.sel=i;cpDraw();return}
+  if(cp.sel!==i){[cp.perm[cp.sel],cp.perm[i]]=[cp.perm[i],cp.perm[cp.sel]];cp.seen=[]}
+  cp.sel=-1;cpDraw();
+}
+function cpCanon(p){const i=p.indexOf(0);return p.slice(i).concat(p.slice(0,i)).join(',')}
+function perms(a){if(a.length<=1)return[a];const o=[];a.forEach((x,i)=>perms(a.slice(0,i).concat(a.slice(i+1))).forEach(q=>o.push([x].concat(q))));return o}
+function cpTable(){
+  const C=cpCur(),n=C.lab.length,box=$('#cpTblBox'),t=$('#cpTbl');
+  if(n>5){box.style.display='none';return}
+  box.style.display='';
+  $('#cpTblCap').innerHTML=`一列の並び ${n}! = ${fact(n)} 通りを、回すと同じものでまとめると… ${fact(n-1)} 行`;
+  const sep=C.lab.some(s=>s.length>1)?'・':'';
+  t.innerHTML='';
+  perms(Array.from({length:n-1},(_,i)=>i+1)).forEach((q,ri)=>{
+    const base=[0].concat(q),tr=el('tr',{'data-k':base.join(',')});
+    tr.append(el('td',{class:'no'},`${ri+1}`));
+    for(let k=0;k<n;k++){const rr=base.slice(k).concat(base.slice(0,k));tr.append(el('td',{},rr.map(i=>C.lab[i]).join(sep)))}
+    tr.onclick=()=>{cp.perm=base.slice();cp.rot=0;cp.seen=[];cpDraw(true)};
+    t.append(tr);
+  });
+}
+
+/* ---------- ③ 練習問題 ---------- */
+const GEN=[
+ ()=>{const k=rnd(2,6),r=rnd(2,4),ds=nums(k).join(', ');return{t:'dup',q:`数字 ${ds} をくり返し用いてもよいとき、${r}桁の整数は何個できるか。`,a:k**r,u:'個',h:`${r}つの位それぞれに、${k}通りの数字が入る。`,e:`各位に ${k} 通りずつ → ${k}<sup>${r}</sup> = ${k**r}（個）`}},
+ ()=>{const r=rnd(2,4);return{t:'dup',q:`${r}個のさいころを同時に投げるとき、目の出方は何通りあるか。ただし、さいころは区別できるものとする。`,a:6**r,u:'通り',h:'さいころ1個1個が、6通りの目を選ぶ。',e:`各さいころに 6 通りずつ → 6<sup>${r}</sup> = ${6**r}（通り）`}},
+ ()=>{const r=rnd(2,6);return{t:'dup',q:`${r}人でじゃんけんをするとき、${r}人のグー、チョキ、パーの出し方は何通りあるか。`,a:3**r,u:'通り',h:'1人1人が3通りの手を選ぶ。',e:`各人に 3 通りずつ → 3<sup>${r}</sup> = ${3**r}（通り）`}},
+ ()=>{const m=rnd(2,3),r=rnd(3,6),rooms=['A','B','C'].slice(0,m).join(', ');return{t:'dup',q:`${r}人を ${rooms} の${m}つの部屋に入れる方法は何通りあるか。ただし、空の部屋があってもよい。`,a:m**r,u:'通り',h:`選ぶのは「人」。1人1人が${m}つの部屋から1つ選ぶ。`,e:`${r}人それぞれが ${m} 通りの部屋を選ぶ → ${m}<sup>${r}</sup> = ${m**r}（通り）<br><span class="note">${r}<sup>${m}</sup> としないように注意！</span>`}},
+ ()=>{const m=rnd(2,4),r=rnd(3,5),bx=['A','B','C','D'].slice(0,m).join(', ');return{t:'dup',q:`異なる${r}個の玉を ${bx} の${m}つの箱に入れる方法は何通りあるか。ただし、空の箱があってもよい。`,a:m**r,u:'通り',h:`玉1個1個が、${m}つの箱から1つ選ぶ。`,e:`${r}個の玉それぞれが ${m} 通りの箱を選ぶ → ${m}<sup>${r}</sup> = ${m**r}（通り）`}},
+ ()=>{const r=rnd(4,8);return{t:'dup',q:`○×式の問題が${r}問ある。${r}問すべてに○か×で答えるとき、答え方は何通りあるか。`,a:2**r,u:'通り',h:'1問1問が○か×の2通り。',e:`各問に 2 通りずつ → 2<sup>${r}</sup> = ${2**r}（通り）`}},
+ ()=>{const n=rnd(4,8);return{t:'circ',q:`${n}人が円形のテーブルのまわりに座る方法は何通りあるか。`,a:fact(n-1),u:'通り',h:'回して同じになる座り方は同じとみる。',e:`${n}人の円順列 → (${n}−1)! = ${n-1}! = ${fact(n-1)}（通り）`}},
+ ()=>{const n=rnd(5,9);return{t:'circ',q:`異なる${n}個の玉を円形に並べるとき、並べ方は何通りあるか。`,a:fact(n-1),u:'通り',h:'円形に並べる → 1つを固定して残りを並べる。',e:`${n}個の円順列 → (${n}−1)! = ${n-1}! = ${fact(n-1)}（通り）`}},
+ ()=>{const b=rnd(2,4),g=rnd(2,4);return{t:'circ',q:`男子${b}人と女子${g}人が手をつないで輪を作るとき、輪の作り方は何通りあるか。`,a:fact(b+g-1),u:'通り',h:`男女に関係なく、全部で${b+g}人が輪になる。`,e:`${b+g}人の円順列 → (${b+g}−1)! = ${b+g-1}! = ${fact(b+g-1)}（通り）`}},
+ ()=>{const n=rnd(4,6);return{t:'circ',q:`${n}等分した円板を、異なる${n}色すべてを使って塗り分ける方法は何通りあるか。ただし、回転して一致する塗り方は同じとみなす。`,a:fact(n-1),u:'通り',h:'円板は回せる → 円順列。',e:`${n}色の円順列 → (${n}−1)! = ${n-1}! = ${fact(n-1)}（通り）`}},
+];
+let qz={cur:null,ok:0,all:0,done:false,last:-1};
+function qzNew(){
+  let i;do{i=rnd(0,GEN.length-1)}while(i===qz.last);qz.last=i;
+  qz.cur=GEN[i]();qz.done=false;
+  $('#qzText').innerHTML=qz.cur.q;
+  $('#qzFb1').textContent='';$('#qzFb1').className='fb';
+  $('#qzFb2').textContent='';$('#qzFb2').className='fb';
+  $('#qzStep2').hidden=true;$('#qzExp').hidden=true;
+  $('#qzIn').value='';$('#qzUnit').textContent=qz.cur.u;
+  document.querySelectorAll('#qzType button').forEach(b=>{b.disabled=false;b.classList.remove('pri')});
+  qzScore();
+}
+function qzScore(){$('#qzScore').textContent=qz.all?`${qz.ok} / ${qz.all} 問正解`:''}
+document.querySelectorAll('#qzType button').forEach(b=>b.onclick=()=>{
+  const fb=$('#qzFb1');
+  if(b.dataset.t===qz.cur.t){
+    fb.textContent='○ 正解！';fb.className='fb ok';
+    document.querySelectorAll('#qzType button').forEach(x=>x.disabled=true);b.classList.add('pri');
+    $('#qzStep2').hidden=false;$('#qzIn').focus();
+  }else{
+    fb.innerHTML=qz.cur.t==='dup'?'× もう一度。同じものを<b>くり返し</b>選べる？それとも<b>円形</b>に並べる？':'× もう一度。<b>円形</b>に並べていて、回すと同じになるものがあるね。';fb.className='fb ng';
+  }
+});
+function qzCheck(){
+  if(qz.done)return;
+  const v=+$('#qzIn').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[,，\s]/g,'');
+  if(!$('#qzIn').value.trim())return;
+  const fb=$('#qzFb2');
+  if(v===qz.cur.a){
+    fb.textContent='○ 正解！';fb.className='fb ok';qz.ok++;qz.all++;qz.done=true;
+    $('#qzExp').innerHTML=qz.cur.e;$('#qzExp').hidden=false;qzScore();
+  }else{
+    fb.textContent='× ちがうよ。ヒントを見てもう一度。';fb.className='fb ng';qz.tried=true;
+  }
+}
+$('#qzChk').onclick=qzCheck;
+$('#qzIn').addEventListener('keydown',e=>{if(e.key==='Enter')qzCheck()});
+$('#qzHint').onclick=()=>{const fb=$('#qzFb2');fb.innerHTML='ヒント：'+qz.cur.h;fb.className='fb'};
+$('#qzNext').onclick=()=>{if(!qz.done&&qz.tried)qz.all++;qz.tried=false;qzNew()};
+
+dpInit();cpInit();qzNew();
+</script>
+</body>
+</html>

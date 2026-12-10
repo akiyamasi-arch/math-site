@@ -287,6 +287,16 @@ const APP_DATA = [
     added: "2026-12-07"
   },
   {
+    subject: "数学A",
+    unit: "場合の数と確率",
+    order: 50,
+    title: "重複順列と円順列",
+    description: "「重複順列」では、位や人のボタンをタップして並びを作り、全部書き出して nʳ になることを確かめます。「円順列」では、円卓を回して一列の並びがいくつダブるかを見て、(n−1)! の意味をつかみます。教科書の例題・問題をそのまま選べ、最後に「どっちの数え方か」を選んでから答える練習問題があります。",
+    file: "apps/repeat-circle-permutation.html",
+    thumb: "apps/thumbs/repeat-circle-permutation.jpg",
+    added: "2026-12-10"
+  },
+  {
     subject: "数学Ⅱ",
     unit: "三角関数",
     order: 20,
