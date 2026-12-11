@@ -297,6 +297,16 @@ const APP_DATA = [
     added: "2026-12-10"
   },
   {
+    subject: "数学A",
+    unit: "場合の数と確率",
+    order: 60,
+    title: "順列と組合せ　しくみと練習（作物カードを集めよう）",
+    description: "「しくみ」では、樹形図を育てて順列の式を、並べ方カードを束ねて組合せの「r! で割る」理由を確かめます。「練習」では、かける数をタップして式をつくってから答えます。正解を重ねると鳥取や全国の作物カードが手に入り、図鑑が埋まっていきます（記録は端末に保存、ふっかつのじゅもんで続きからもできます）。",
+    file: "apps/perm-comb-cards.html",
+    thumb: "apps/thumbs/perm-comb-cards.jpg",
+    added: "2026-12-11"
+  },
+  {
     subject: "数学Ⅱ",
     unit: "三角関数",
     order: 20,

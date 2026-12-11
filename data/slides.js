@@ -14,6 +14,16 @@
 // 同じスライドを別の単元にも出したいときは、subject・unit だけ変えた項目をもう1つ足します。
 const SLIDE_DATA = [
   {
+    subject: "数学A",
+    unit: "場合の数と確率",
+    order: 20,
+    title: "順列と組合せ　式の成り立ち",
+    description: "順列はなぜ 5×4×3 のように1つずつ減るのか、組合せはなぜ r! で割るのかを、樹形図が育つ様子と「並べ方カードを束ねる」操作で確かめます。選んでから並べる見方、nCr＝nCn−r、順列か組合せかの見分け問題まで入っています。",
+    file: "apps/perm-comb-slides.html",
+    cover: "slides/perm-comb-slides/cover.jpg",
+    added: "2026-12-11"
+  },
+  {
     subject: "数学Ⅰ",
     unit: "2次関数",
     order: 10,

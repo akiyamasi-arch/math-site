@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>順列と組合せ　しくみと練習（作物カードを集めよう）｜数学学習サイト</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+  :root{
+    --orange-50:#FFEEE2; --orange-100:#FFDFCA; --orange-300:#FFB27F; --orange-400:#FF8D44;
+    --orange-700:#E25100; --orange-800:#C74700; --orange-900:#AC3E00;
+    --ink:#1E293B; --sub:#475569; --line:#D9DEE6; --line-strong:#B9C2CF;
+    --bg:#FBFBFA; --card:#FFFFFF; --focus:#FFD866;
+    --blue:#2563EB; --blue50:#EAF1FE;
+    --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-6:48px;
+    --radius-md:8px; --radius-pill:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;}
+  a{color:var(--orange-800);}
+  a:focus-visible, button:focus-visible, input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  button{font-family:inherit;}
+  .brand-bar{height:6px;background:var(--orange-700);}
+  .site-header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--sp-2);}
+  .site-header .inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;}
+  .site-title{margin:0;font-size:18px;font-weight:700;}
+  .site-title a{color:var(--ink);text-decoration:none;}
+  .back-link{font-size:14px;font-weight:700;}
+  .wrap{max-width:1100px;margin:0 auto;padding:var(--sp-3) var(--sp-2) var(--sp-6);}
+  h1{margin:0 0 4px;font-size:26px;line-height:1.4;}
+  .lead{margin:0 0 var(--sp-2);color:var(--sub);font-size:15px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);}
+  .section-title{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 var(--sp-1);}
+  .btn{border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:8px 14px;border-radius:var(--radius-pill);font-size:15px;cursor:pointer;font-weight:700;}
+  .btn:hover{border-color:var(--orange-800);background:var(--orange-50);}
+  .btn.primary{background:var(--orange-700);border-color:var(--orange-700);color:#fff;}
+  .btn.primary:hover{background:var(--orange-800);}
+  .btn:disabled{opacity:.35;cursor:default;}
+  .sub{color:var(--sub);font-size:14px;}
+
+  /* タブ */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 var(--sp-2);}
+  .tab{border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:16px;padding:8px 16px;border-radius:12px;cursor:pointer;}
+  .tab.on{border-color:var(--orange-700);background:var(--orange-700);color:#fff;}
+  .tab .cnt{font-size:13px;margin-left:4px;opacity:.85;}
+  .panel{display:none;}
+  .panel.on{display:block;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:var(--sp-2);}
+  .pm{display:inline-flex;align-items:center;gap:6px;font-weight:700;}
+  .pm button{width:36px;height:36px;border-radius:50%;border:2px solid var(--orange-300);background:#fff;color:var(--orange-800);font-size:20px;font-weight:900;cursor:pointer;line-height:1;}
+  .pm .val{min-width:28px;text-align:center;font-size:22px;font-weight:900;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:6px 12px;border-radius:var(--radius-pill);font-size:14px;cursor:pointer;font-weight:700;}
+  .chip.on{border-color:var(--orange-800);background:var(--orange-50);color:var(--orange-900);}
+  .main-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:var(--sp-2);align-items:start;}
+  @media (max-width:900px){ .main-grid{grid-template-columns:1fr;} }
+
+  /* 数式 */
+  .pc{white-space:nowrap;}
+  .pc sub{font-size:.62em;vertical-align:-.3em;}
+  i.v{font-family:"Times New Roman","Cambria Math",serif;font-style:italic;font-size:1.1em;}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin:0 3px;}
+  .frac .bar{display:block;width:100%;height:2px;background:currentColor;margin:2px 0;}
+  .frac > span:not(.bar){padding:0 4px;white-space:nowrap;}
+  .big{font-size:1.25em;font-weight:900;}
+
+  /* 苗 */
+  .tray{display:flex;flex-wrap:wrap;gap:6px;}
+  .seed{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 2px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:15px;}
+  .seed i{width:26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:14px;}
+  .seed.used{opacity:.4;text-decoration:line-through;background:#F1F5F9;}
+  .tree svg{display:block;width:100%;height:auto;}
+  .tree circle[data-seq]{cursor:pointer;}
+  .fbox-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:22px;font-weight:900;margin:12px 0;}
+  .fbox{display:flex;flex-direction:column;align-items:center;min-width:70px;border:3px solid var(--line);border-radius:12px;padding:0 6px;background:#fff;color:#CBD5E1;}
+  .fbox small{font-size:12px;font-weight:700;}
+  .fbox.on{border-color:var(--orange-700);color:var(--orange-900);background:var(--orange-50);}
+  .howbox{background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:700;line-height:1.7;}
+  .howbox b{color:var(--orange-300);}
+  .stepbar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+  .stepbtn{flex:1 1 auto;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:700;padding:7px 8px;border-radius:10px;cursor:pointer;color:var(--sub);}
+  .stepbtn.done{border-color:var(--orange-700);background:var(--orange-700);color:#fff;}
+  .stepbtn.next{border-color:var(--orange-700);color:var(--orange-800);}
+  .stepbar.c .stepbtn.done{border-color:var(--blue);background:var(--blue);}
+  .stepbar.c .stepbtn.next{border-color:var(--blue);color:var(--blue);}
+
+  /* カードを束ねる */
+  .cg{position:relative;overflow:hidden;}
+  .cg-in{position:absolute;left:0;top:0;transform-origin:0 0;}
+  .pcard{position:absolute;display:flex;gap:3px;align-items:center;justify-content:center;background:#fff;border:2px solid #D5DBE3;border-radius:8px;transition:left .8s ease,top .8s ease,opacity .35s,border-color .35s,background .35s,box-shadow .35s;cursor:pointer;}
+  .pcard i{width:19px;height:19px;border-radius:50%;color:#fff;font-style:normal;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .pcard.sel{border-color:var(--orange-700);background:var(--orange-50);box-shadow:0 0 0 3px var(--orange-100);}
+  .cg.dim .pcard:not(.sel){opacity:.25;}
+  .glab{position:absolute;display:flex;align-items:center;gap:2px;padding:0 8px;border-radius:8px;background:#EEF2F7;font-size:13px;font-weight:900;color:var(--sub);opacity:0;transition:opacity .4s,background .3s,color .3s;}
+  .glab i{width:15px;height:15px;border-radius:50%;}
+  .glab .br{font-size:18px;color:#94A3B8;}
+  .cg.grouped .glab{opacity:1;transition:opacity .5s .6s,background .3s,color .3s;}
+  .glab.on{background:var(--blue);color:#fff;}
+  .glab.on .br{color:#fff;}
+  .rowband{position:absolute;border-radius:10px;background:var(--blue50);opacity:0;transition:opacity .3s;}
+  .rowband.on{opacity:1;}
+  .exrow{font-size:16px;font-weight:700;line-height:1.7;background:#fff;border-radius:10px;padding:8px 12px;border:1px solid var(--line);border-left:5px solid var(--blue);margin-bottom:8px;}
+
+  /* 練習 */
+  .status{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:var(--sp-2);}
+  @media (max-width:700px){ .status{grid-template-columns:repeat(2,1fr);} }
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;}
+  .stat .k{font-size:12px;font-weight:700;color:var(--sub);}
+  .stat .vv{font-size:22px;font-weight:900;line-height:1.3;}
+  .meter{height:10px;border-radius:5px;background:#EEF2F7;overflow:hidden;margin-top:4px;}
+  .meter > div{height:100%;background:var(--orange-700);transition:width .4s;}
+  .meter.b > div{background:var(--blue);}
+  .prob{font-size:20px;font-weight:700;line-height:1.7;}
+  .prob .ptitle{font-size:14px;color:var(--sub);font-weight:700;}
+  .scen{font-size:19px;font-weight:700;line-height:1.7;background:#F8FAFC;border-radius:10px;padding:10px 14px;margin:6px 0 10px;}
+  .eqline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:26px;font-weight:900;margin:10px 0;}
+  .slot{min-width:120px;min-height:46px;border:2px dashed var(--line-strong);border-radius:10px;padding:2px 12px;display:inline-flex;align-items:center;justify-content:center;background:#fff;cursor:pointer;font-size:22px;}
+  .slot.act{border-style:solid;border-color:var(--orange-700);background:var(--orange-50);}
+  .slot .ph{font-size:14px;color:#94A3B8;font-weight:700;}
+  .fracslot{display:inline-flex;flex-direction:column;align-items:center;gap:3px;}
+  .fracslot .bar{width:100%;height:3px;background:var(--ink);border-radius:2px;}
+  .tiles{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;}
+  .tile{min-width:46px;height:46px;border-radius:10px;border:2px solid var(--line-strong);background:#fff;font-size:20px;font-weight:900;cursor:pointer;color:var(--ink);}
+  .tile:hover{border-color:var(--orange-700);background:var(--orange-50);}
+  .tile.del{color:var(--sub);font-size:16px;padding:0 10px;}
+  .ans{width:130px;font-size:24px;font-weight:900;text-align:center;padding:4px 8px;border:2px solid var(--line-strong);border-radius:10px;font-family:inherit;}
+  .ans.small{width:70px;}
+  .kind{display:flex;gap:8px;margin:4px 0 8px;}
+  .kind button{border:2px solid var(--line-strong);background:#fff;font-size:18px;font-weight:900;padding:6px 20px;border-radius:999px;cursor:pointer;color:var(--ink);}
+  .kind button.on{border-color:var(--orange-700);background:var(--orange-700);color:#fff;}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .fb{margin-top:12px;border-radius:10px;padding:12px 16px;font-size:17px;font-weight:700;line-height:1.7;display:none;}
+  .fb.ok{display:block;background:#FFF4EC;border:2px solid var(--orange-700);}
+  .fb.ng{display:block;background:#F1F5F9;border:2px solid #94A3B8;}
+  .fb .mk{font-size:22px;font-weight:900;margin-right:6px;}
+  .fb.ok .mk{color:var(--orange-800);}
+  .fb .gain{display:block;font-size:14px;color:var(--orange-900);margin-top:4px;}
+  .hintbox{margin-top:10px;background:#FFF7DB;border:1px solid #F5D46B;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700;display:none;}
+  .hintbox.on{display:block;}
+  .rules{font-size:13px;color:var(--sub);margin:var(--sp-2) 0 0;line-height:1.7;}
+
+  /* 作物カード */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+  .crop{position:relative;border-radius:14px;padding:10px 10px 12px;border:3px solid;background:#fff;text-align:center;cursor:pointer;min-height:196px;display:flex;flex-direction:column;align-items:center;}
+  .crop .stars{font-size:13px;font-weight:900;letter-spacing:1px;}
+  .crop .tier{font-size:11px;font-weight:700;opacity:.85;}
+  .crop .ic{font-size:58px;line-height:1.15;margin:6px 0 2px;height:70px;display:flex;align-items:center;justify-content:center;}
+  .crop .ic svg{width:64px;height:64px;}
+  .crop .nm{font-size:16px;font-weight:900;line-height:1.35;}
+  .crop .count{position:absolute;right:8px;top:6px;font-size:12px;font-weight:900;background:var(--ink);color:#fff;border-radius:999px;padding:0 7px;}
+  .crop.lock{background:#F1F5F9 !important;border-color:#CBD5E1 !important;color:#94A3B8;cursor:default;}
+  .crop.lock .ic{filter:grayscale(1) brightness(1.6) opacity(.35);}
+  .t1{border-color:#94A3B8;background:#F8FAFC;color:#334155;}
+  .t2{border-color:#16A34A;background:#F0FDF4;color:#14532D;}
+  .t3{border-color:#2563EB;background:#EFF6FF;color:#1E3A8A;}
+  .t4{border-color:#7C3AED;background:#F5F0FF;color:#4C1D95;}
+  .t5{border-color:#D4A017;background:linear-gradient(150deg,#FFF9DB,#FFE9A8 45%,#FFF6D0 60%,#FDE68A);color:#713F12;box-shadow:0 0 0 2px #FDE68A;}
+  .jumon{margin-top:var(--sp-3);}
+  .jumon .code{font-size:24px;font-weight:900;letter-spacing:.12em;background:#F8FAFC;border:2px dashed var(--line-strong);border-radius:10px;padding:8px 14px;word-break:break-all;}
+  .jumon input{width:100%;max-width:520px;font-size:18px;padding:8px 10px;border:2px solid var(--line-strong);border-radius:10px;font-family:inherit;}
+  .msg{font-size:14px;font-weight:700;margin-top:6px;min-height:1.5em;}
+
+  /* カードが出たとき */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;}
+  .modal.on{display:flex;}
+  .mbox{background:#fff;border-radius:18px;max-width:380px;width:100%;padding:18px 18px 16px;text-align:center;}
+  .mbox .why{font-size:15px;font-weight:900;color:var(--orange-800);margin-bottom:8px;}
+  .flip{perspective:900px;margin:0 auto 10px;width:220px;height:280px;}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .8s;transform-style:preserve-3d;}
+  .flip.open .flip-in{transform:rotateY(180deg);}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;}
+  .face.back{background:repeating-linear-gradient(45deg,#E25100,#E25100 12px,#F06A1A 12px,#F06A1A 24px);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:900;border:4px solid #fff;box-shadow:0 0 0 2px #E25100;}
+  .face.front{transform:rotateY(180deg);}
+  .face.front .crop{height:100%;cursor:default;justify-content:flex-start;}
+  .face.front .crop .ic{font-size:80px;height:100px;}
+  .face.front .crop .ic svg{width:90px;height:90px;}
+  .face.front .info{font-size:12.5px;font-weight:700;line-height:1.55;margin-top:6px;text-align:left;}
+  .newtag{display:inline-block;background:var(--orange-700);color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:1px 8px;margin-left:4px;}
+  .detail .tip{margin-top:8px;text-align:left;background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.6;color:var(--ink);border:1px solid rgba(0,0,0,.08);}
+  .detail .tip b{color:var(--orange-800);}
+</style>
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=mathA&u=baai-kakuritsu">← 単元ページに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>順列と組合せ　しくみと練習</h1>
+  <p class="lead">「しくみ」で式の成り立ちを1段階ずつ確かめ、「練習」で式をつくりながら計算しよう。正解を重ねると、作物カードが手に入ります。</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="perm">① 順列のしくみ</button>
+    <button class="tab" data-tab="comb">② 組合せのしくみ</button>
+    <button class="tab" data-tab="prac">③ 練習してカードを集める</button>
+    <button class="tab" data-tab="book">④ 作物カード図鑑<span class="cnt" id="bookCnt"></span></button>
+  </div>
+
+  <!-- ① 順列のしくみ -->
+  <section class="panel on" id="p-perm">
+    <div class="card" style="margin-bottom:var(--sp-2)">
+      <div class="controls" style="margin:0">
+        <span class="pm">苗の種類 <i class="v">n</i><button data-k="n" data-d="-1">−</button><span class="val" id="pn"></span><button data-k="n" data-d="1">＋</button></span>
+        <span class="pm">区画の数 <i class="v">r</i><button data-k="r" data-d="-1">−</button><span class="val" id="pr"></span><button data-k="r" data-d="1">＋</button></span>
+        <span class="sub">苗を区画①②③…に1種類ずつ植える（同じ苗は1回だけ）</span>
+      </div>
+    </div>
+    <div class="main-grid">
+      <div class="card tree">
+        <p class="section-title">樹形図（○ を押すと、例にする枝を変えられます）</p>
+        <div id="treeP"></div>
+        <div class="stepbar" id="stP"></div>
+      </div>
+      <div>
+        <div class="card">
+          <p class="section-title" id="trayH"></p>
+          <div class="tray" id="trayP"></div>
+          <div class="fbox-row" id="fbP"></div>
+          <div class="howbox" id="howP"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 組合せのしくみ -->
+  <section class="panel" id="p-comb">
+    <div class="card" style="margin-bottom:var(--sp-2)">
+      <div class="controls" style="margin:0">
+        <span class="sub" style="font-weight:700">選ぶ問題：</span>
+        <div class="chips" id="cchips"></div>
+      </div>
+    </div>
+    <div class="main-grid">
+      <div class="card">
+        <p class="section-title">並べ方のカード（カードを押すと、その組に注目できます）</p>
+        <div class="cg" id="cgC"></div>
+        <div class="stepbar c" id="stC"></div>
+      </div>
+      <div class="card" id="exC"></div>
+    </div>
+  </section>
+
+  <!-- ③ 練習 -->
+  <section class="panel" id="p-prac">
+    <div class="status">
+      <div class="stat"><div class="k">連続正解</div><div class="vv" id="sStreak"></div><div class="meter b"><div id="mStreak"></div></div></div>
+      <div class="stat"><div class="k">次のカードまで</div><div class="vv" id="sPoint"></div><div class="meter"><div id="mPoint"></div></div></div>
+      <div class="stat"><div class="k">累計正解</div><div class="vv" id="sTotal"></div></div>
+      <div class="stat"><div class="k">集めたカード</div><div class="vv" id="sCards"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:var(--sp-2)">
+      <div class="controls" style="margin:0">
+        <span class="sub" style="font-weight:700">問題の種類：</span>
+        <div class="chips" id="tchips"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="prob" id="prob"></div>
+      <div class="hintbox" id="hint"></div>
+      <div class="actions">
+        <button class="btn primary" id="check">答え合わせ</button>
+        <button class="btn" id="hintBtn">ヒント</button>
+        <button class="btn primary" id="nextQ" style="display:none">次の問題 ▶</button>
+      </div>
+      <div class="fb" id="fb"></div>
+    </div>
+    <p class="rules">
+      カードのもらい方：正解すると問題に応じてポイント（順列の式 1・組合せの式 2・<span class="pc"><sub>n</sub>C<sub>n−r</sub></span> 2・見分け 3）。<b>10ポイントで1枚</b>。
+      <b>5問連続正解でボーナスの1枚</b>（レアが出やすい）。見分け問題で手に入れたカードもレアが出やすくなります。
+      ★が多いほど、価値の高い作物です。記録はこの端末のブラウザに自動で保存されます。
+    </p>
+  </section>
+
+  <!-- ④ 図鑑 -->
+  <section class="panel" id="p-book">
+    <p class="sub" id="bookInfo" style="margin-top:0"></p>
+    <div class="cards" id="cards"></div>
+    <div class="card detail" id="detail" style="display:none;margin-top:var(--sp-2)"></div>
+    <div class="card jumon">
+      <p class="section-title">ふっかつのじゅもん（セーブ）</p>
+      <p class="sub" style="margin-top:0">記録はこの端末に自動で保存されています。別の端末で続きをしたいときや、先生に記録を見せるときは、このじゅもんをメモするか、コピーして提出しましょう。</p>
+      <div class="code" id="code"></div>
+      <div class="actions"><button class="btn" id="copy">じゅもんをコピー</button></div>
+      <div class="msg" id="copyMsg"></div>
+      <p class="section-title" style="margin-top:var(--sp-2)">じゅもんで続きから</p>
+      <input id="codeIn" placeholder="じゅもんを入力（空白はあってもなくてもよい）" autocomplete="off">
+      <div class="actions"><button class="btn primary" id="load">じゅもんを読みこむ</button><button class="btn" id="reset">記録を全部消す</button></div>
+      <div class="msg" id="loadMsg"></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <div class="why" id="mWhy"></div>
+    <div class="flip" id="flip"><div class="flip-in"><div class="face back">タップしてめくる</div><div class="face front" id="mFront"></div></div></div>
+    <div class="detail" id="mTip" style="visibility:hidden;margin-bottom:10px"></div>
+    <button class="btn primary" id="mOk">図鑑にしまう</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ========== 共通 ========== */
+const ITEMS = [
+  {s:'ト', name:'トマト',   c:'#E5484D'},
+  {s:'ナ', name:'ナス',     c:'#7C3AED'},
+  {s:'キ', name:'キュウリ', c:'#16A34A'},
+  {s:'カ', name:'カボチャ', c:'#D97706'},
+  {s:'ネ', name:'ネギ',     c:'#0284C7'},
+  {s:'ダ', name:'ダイコン', c:'#64748B'}
+];
+const nPr = (n, r) => { let p = 1; for(let i = 0; i < r; i++) p *= n - i; return p; };
+const fact = n => nPr(n, n);
+const nCr = (n, r) => Math.round(nPr(n, r) / fact(r));
+const fac = (n, r) => { const a = []; for(let i = 0; i < r; i++) a.push(n - i); return a; };
+const PC = (n, r, L) => `<span class="pc"><sub>${n}</sub>${L}<sub>${r}</sub></span>`;
+const FR = (a, b) => `<span class="frac"><span>${a}</span><span class="bar"></span><span>${b}</span></span>`;
+const CIRC = ['①','②','③','④','⑤','⑥'];
+const seedHTML = (i, used) => `<span class="seed${used ? ' used' : ''}"><i style="background:${ITEMS[i].c}">${ITEMS[i].s}</i>${ITEMS[i].name}</span>`;
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function stepBar(el, labels, get, set){
+  el.innerHTML = labels.map((l, i) => `<button class="stepbtn" data-l="${i+1}">${l}</button>`).join('');
+  const upd = () => el.querySelectorAll('.stepbtn').forEach((b, i) => { b.className = 'stepbtn ' + (i < get() ? 'done' : (i === get() ? 'next' : '')); });
+  el.querySelectorAll('.stepbtn').forEach(b => b.onclick = () => { const l = +b.dataset.l; set(get() === l ? l - 1 : l); });
+  return upd;
+}
+
+/* ========== 樹形図 ========== */
+function treeSVG(o){
+  const {n, r, W, H, full, focus, path} = o;
+  const L = 92, R = 12, T = 30, B = 36;
+  const leaves = nPr(n, r), step = (W - L - R) / leaves;
+  const Y = k => T + k * (H - T - B) / r;
+  const nodes = []; let li = 0;
+  (function rec(seq){
+    if(seq.length === r){ const x = L + step * (li + .5); li++; nodes.push({seq, x}); return x; }
+    const xs = [];
+    for(let i = 0; i < n; i++) if(!seq.includes(i)) xs.push(rec(seq.concat(i)));
+    const x = (xs[0] + xs[xs.length - 1]) / 2; nodes.push({seq, x}); return x;
+  })([]);
+  const byKey = {}; nodes.forEach(nd => byKey[nd.seq.join(',')] = nd);
+  const pre = (a, k) => a.slice(0, k).join(',');
+  const vis = nd => { const k = nd.seq.length; return k <= full || (focus && k === full + 1 && pre(nd.seq, full) === pre(path, full)); };
+  const onPath = nd => pre(nd.seq, nd.seq.length) === pre(path, nd.seq.length);
+  const rad = k => Math.max(2.2, Math.min(17, (W - L - R) / nPr(n, k) / 2 - 1.5));
+  const fsp = {};
+  if(focus && full + 1 <= r){
+    const k = full + 1, nat = (W - L - R) / nPr(n, k), sp = Math.max(nat, Math.min(38, nat * (n - k + 2)));
+    const kids = nodes.filter(nd => nd.seq.length === k && pre(nd.seq, full) === pre(path, full));
+    const px = byKey[pre(path, full)].x, m = kids.length;
+    let x0 = px - (m - 1) / 2 * sp;
+    x0 = Math.max(L + sp / 2, Math.min(W - R - sp / 2 - (m - 1) * sp, x0));
+    kids.forEach((nd, j) => fsp[nd.seq.join(',')] = {x: x0 + j * sp, r: Math.max(rad(k), Math.min(14, sp / 2 - 2))});
+  }
+  let s = '';
+  const depthShown = full + (focus ? 1 : 0);
+  for(let k = 1; k <= depthShown; k++){
+    const latest = k === depthShown;
+    s += `<rect x="2" y="${Y(k) - 22}" width="${W - 4}" height="44" rx="10" fill="${latest ? '#FFF4EC' : '#F8FAFC'}"/>`;
+    s += `<text x="10" y="${Y(k) - 3}" font-size="16" font-weight="700" fill="#5B6779">区画${CIRC[k-1]}</text>`;
+    s += `<text x="10" y="${Y(k) + 17}" font-size="16" font-weight="900" fill="${latest ? '#C74700' : '#1E293B'}">${(focus && k === full + 1) ? '例：' : ''}${n - k + 1}通り</text>`;
+  }
+  const edges = [], dots = [];
+  nodes.forEach(nd => {
+    const k = nd.seq.length; if(k === 0 || !vis(nd)) return;
+    const par = byKey[pre(nd.seq, k - 1)];
+    const hp = onPath(nd) && (k <= depthShown);
+    const fx = fsp[nd.seq.join(',')], x = fx ? fx.x : nd.x;
+    const w = hp ? 4 : (k === 1 ? 2.5 : k === 2 ? 1.6 : 1);
+    edges.push({hp, d:`<line x1="${par.x}" y1="${Y(k-1)}" x2="${x}" y2="${Y(k)}" stroke="${hp ? '#E25100' : (fx ? '#FFB27F' : '#C3CCD8')}" stroke-width="${fx ? 2.5 : w}"/>`});
+    const rr = fx ? fx.r : rad(k), it = ITEMS[nd.seq[k-1]], isNew = !!fx || (focus && k === full + 1);
+    let d = `<circle data-seq="${nd.seq.join(',')}" cx="${x}" cy="${Y(k)}" r="${rr}" fill="${it.c}" stroke="${hp ? '#1E293B' : (isNew ? '#FFB27F' : '#fff')}" stroke-width="${hp ? 2.5 : (isNew ? 3 : 1)}"/>`;
+    if(rr >= 7) d += `<text x="${x}" y="${Y(k) + rr * .38}" text-anchor="middle" font-size="${Math.round(rr * 1.05)}" font-weight="900" fill="#fff" pointer-events="none">${it.s}</text>`;
+    dots.push({hp, d});
+  });
+  edges.sort((a, b) => a.hp - b.hp); dots.sort((a, b) => a.hp - b.hp);
+  s += edges.map(e => e.d).join('') + dots.map(e => e.d).join('');
+  const root = nodes[nodes.length - 1];
+  s += `<circle cx="${root.x}" cy="${Y(0)}" r="8" fill="#1E293B"/><text x="${root.x + 14}" y="${Y(0) + 5}" font-size="15" font-weight="700" fill="#5B6779">スタート</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+function extendPath(seq, n, r){ const p = seq.slice(); for(let i = 0; i < n && p.length < r; i++) if(!p.includes(i)) p.push(i); return p; }
+
+/* ========== ① 順列のしくみ ========== */
+(function(){
+  let n = 5, r = 3, lv = 0, path = [0, 1, 2], upd;
+  function state(){
+    if(lv === 0) return {full:0, focus:false};
+    if(lv % 2 === 1) return {full:(lv + 1) / 2, focus:false};
+    return {full:lv / 2, focus:true};
+  }
+  const nm = i => `<b style="color:#fff;background:${ITEMS[i].c};border-radius:6px;padding:0 5px">${ITEMS[i].name}</b>`;
+  function labels(){
+    const a = ['① 区画①'];
+    for(let k = 2; k <= r; k++){ a.push(`${CIRC[a.length]} 区画${CIRC[k-1]}（例）`); a.push(`${CIRC[a.length]} 区画${CIRC[k-1]}（全部）`); }
+    return a;
+  }
+  function render(){
+    $('pn').textContent = n; $('pr').textContent = r;
+    const {full, focus} = state();
+    const W = Math.max(480, Math.min(760, $('treeP').clientWidth || 640));
+    $('treeP').innerHTML = treeSVG({n, r, W, H:Math.round(120 + 92 * r), full, focus, path});
+    $('treeP').querySelectorAll('circle[data-seq]').forEach(c => c.onclick = () => { path = extendPath(c.dataset.seq.split(',').map(Number), n, r); render(); });
+    const used = path.slice(0, focus ? full : Math.max(0, full - 1));
+    const target = focus ? full + 1 : Math.max(1, full);
+    $('trayH').innerHTML = lv === 0 ? '手元の苗' : `区画${CIRC[target-1]} に植えられる苗：${n - target + 1}種類`;
+    $('trayP').innerHTML = Array.from({length:n}, (_, i) => seedHTML(i, used.includes(i))).join('');
+    let fb = '';
+    for(let k = 1; k <= r; k++){
+      const on = k <= full || (focus && k === full + 1);
+      fb += (k > 1 ? '<span style="color:#94A3B8">×</span>' : '') + `<div class="fbox${on ? ' on' : ''}"><small>区画${CIRC[k-1]}</small>${on ? n - k + 1 : '？'}</div>`;
+    }
+    if(full === r) fb += `<span>＝ ${nPr(n, r)}</span>`;
+    $('fbP').innerHTML = fb;
+    let how;
+    if(lv === 0) how = '下のボタン①から順に押して、樹形図を育てよう。';
+    else if(!focus){
+      const k = full, prod = fac(n, k);
+      how = k === 1 ? `区画① には ${n} 種類どれでも植えられる<br>→ 枝は <b>${n}本</b>`
+        : `区画${CIRC[k-2]}までに何を植えても、区画${CIRC[k-1]}の枝は<b>必ず ${n-k+1} 本</b><br>→ ${prod.join(' × ')} ＝ <b>${nPr(n, k)}${k === r ? '通り' : '本'}</b>`;
+    } else {
+      const k = full + 1, us = path.slice(0, full);
+      how = `${us.map(nm).join('・')} を使ったので、手元に残るのは ${n - full} 種類<br>→ 区画${CIRC[k-1]}の枝は <b>${n - k + 1}本</b>`;
+    }
+    $('howP').innerHTML = how;
+    upd();
+  }
+  function reset(){ lv = 0; path = extendPath([], n, r); upd = stepBar($('stP'), labels(), () => lv, v => { lv = v; render(); }); render(); }
+  document.querySelectorAll('#p-perm .pm button').forEach(b => b.onclick = () => {
+    const d = +b.dataset.d;
+    if(b.dataset.k === 'n'){ n = Math.max(3, Math.min(6, n + d)); r = Math.min(r, n); } else r = Math.max(1, Math.min(3, n, r + d));
+    reset();
+  });
+  reset();
+  window.addEventListener('resize', () => { if($('p-perm').classList.contains('on')) render(); });
+  window.__renderPerm = render;
+})();
+
+/* ========== カードを束ねる ========== */
+function CardGroups(host){
+  let n, r, perms, groups, gIndex, cards = [], labs = [], bands = [], sel = '', stage = 'grid', onPick = null, W = 640, H = 300;
+  const inner = document.createElement('div'); inner.className = 'cg-in'; host.appendChild(inner);
+  const keyOf = p => p.slice().sort((a, b) => a - b).join(',');
+  const dims = () => {
+    const cw = 14 + r * 22, ch = 32, gap = 6;
+    const cols = Math.max(1, Math.min(perms.length, Math.floor((W + gap) / (cw + gap))));
+    const k = fact(r), LW = 30 + r * 17, rowW = LW + k * (cw + gap);
+    const gcols = Math.max(1, Math.floor((W + 20) / (rowW + 20)));
+    const rows = Math.ceil(groups.length / gcols), rowH = ch + 10;
+    return {cw, ch, gap, cols, LW, rowW, rows, rowH, gridH:Math.ceil(perms.length / cols) * (ch + gap), grpH:rows * rowH};
+  };
+  function build(N, R){
+    n = N; r = R; perms = [];
+    (function rec(seq){ if(seq.length === r){ perms.push(seq); return; } for(let i = 0; i < n; i++) if(!seq.includes(i)) rec(seq.concat(i)); })([]);
+    groups = []; gIndex = {};
+    perms.forEach(p => { const k = keyOf(p); if(!(k in gIndex)){ gIndex[k] = groups.length; groups.push({key:k, items:[]}); } groups[gIndex[k]].items.push(p); });
+    groups.sort((a, b) => a.key < b.key ? -1 : 1); groups.forEach((g, i) => gIndex[g.key] = i);
+    inner.innerHTML = '';
+    const d = dims();
+    bands = groups.map(() => { const b = document.createElement('div'); b.className = 'rowband'; inner.appendChild(b); return b; });
+    labs = groups.map(g => { const e = document.createElement('div'); e.className = 'glab'; e.innerHTML = `<span class="br">{</span>${g.key.split(',').map(i => `<i style="background:${ITEMS[i].c}"></i>`).join('')}<span class="br">}</span>`; inner.appendChild(e); return e; });
+    cards = perms.map(p => {
+      const e = document.createElement('div'); e.className = 'pcard';
+      e.style.width = d.cw + 'px'; e.style.height = d.ch + 'px';
+      e.innerHTML = p.map(i => `<i style="background:${ITEMS[i].c}">${ITEMS[i].s}</i>`).join('');
+      e.dataset.key = keyOf(p);
+      e.onclick = () => { sel = e.dataset.key; if(onPick) onPick(sel); apply(); };
+      inner.appendChild(e); return e;
+    });
+    sel = groups[0].key;
+    apply();
+  }
+  function apply(){
+    const d = dims(); H = Math.max(d.gridH, d.grpH);
+    const s = Math.min(1, (host.clientWidth || W) / W);
+    inner.style.width = W + 'px'; inner.style.height = H + 'px'; inner.style.transform = `scale(${s})`;
+    host.style.height = Math.ceil(H * s) + 'px';
+    const grouped = !['grid','pick'].includes(stage);
+    host.classList.toggle('grouped', grouped);
+    host.classList.toggle('dim', ['pick','count'].includes(stage));
+    perms.forEach((p, i) => {
+      let x, y;
+      if(!grouped){ x = (i % d.cols) * (d.cw + d.gap); y = Math.floor(i / d.cols) * (d.ch + d.gap); }
+      else {
+        const gi = gIndex[cards[i].dataset.key], wi = groups[gi].items.indexOf(p);
+        x = Math.floor(gi / d.rows) * (d.rowW + 20) + d.LW + wi * (d.cw + d.gap); y = (gi % d.rows) * d.rowH;
+      }
+      cards[i].style.left = x + 'px'; cards[i].style.top = y + 'px';
+      cards[i].classList.toggle('sel', cards[i].dataset.key === sel && ['pick','count'].includes(stage));
+    });
+    groups.forEach((g, gi) => {
+      const gx = Math.floor(gi / d.rows) * (d.rowW + 20), gy = (gi % d.rows) * d.rowH;
+      Object.assign(labs[gi].style, {left:gx + 'px', top:gy + 'px', height:d.ch + 'px'});
+      labs[gi].classList.toggle('on', stage === 'times');
+      Object.assign(bands[gi].style, {left:(gx - 4) + 'px', top:(gy - 4) + 'px', width:(d.rowW + 4) + 'px', height:(d.ch + 8) + 'px'});
+      bands[gi].classList.toggle('on', grouped && g.key === sel && stage === 'count');
+    });
+  }
+  return { build, apply, set(s){ stage = s; apply(); }, get sel(){ return sel; }, onPick(f){ onPick = f; } };
+}
+const setNames = key => key.split(',').map(i => `<b style="color:${ITEMS[i].c}">${ITEMS[i].name}</b>`).join('・');
+
+/* ========== ② 組合せのしくみ ========== */
+(function(){
+  const PRE = [[4,2],[5,2],[6,2],[4,3],[5,3]];
+  let n = 5, r = 3, lv = 0, upd;
+  const cg = CardGroups($('cgC'));
+  const stages = ['grid','grid','pick','group','count','divide','times'];
+  function chips(){
+    $('cchips').innerHTML = PRE.map(([a, b]) => `<button class="chip${a === n && b === r ? ' on' : ''}" data-n="${a}" data-r="${b}">${a}種類から${b}つ選ぶ（${PC(a, b, 'C')}）</button>`).join('');
+    $('cchips').querySelectorAll('.chip').forEach(c => c.onclick = () => { n = +c.dataset.n; r = +c.dataset.r; lv = 0; chips(); cg.build(n, r); render(); });
+  }
+  function render(){
+    cg.set(stages[lv]);
+    const P = nPr(n, r), F = fact(r), C = nCr(n, r), nm = setNames(cg.sel);
+    const fr = fac(r, r).join('×'), fn = fac(n, r).join('×');
+    const rows = [
+      `順番をつけて並べると ${PC(n,r,'P')} ＝ ${fn} ＝ <span class="big">${P}</span> 枚`,
+      `${nm} の組は ${P} 枚の中に <span class="big">${F}</span> 枚。<br><span class="sub">並び順がちがうだけで、選んだものは同じ</span>`,
+      `同じ組どうしを1行に集める<br><span class="sub">どの行も同じ枚数になっている？</span>`,
+      `1行の枚数 ＝ 選んだ ${r} つの並べ方 ＝ ${fr} ＝ <span class="big">${r}!</span> ＝ ${F} 枚`,
+      `${P} 枚を ${F} 枚ずつ束ねる → <span class="big">${C}</span> 組<br>${PC(n,r,'C')} ＝ ${FR(PC(n,r,'P'), r + '!')} ＝ ${FR(fn, fr)} ＝ <span class="big">${C}</span>`,
+      `読み直すと「選んでから並べる」：<br>行の見出し（選び方 ${PC(n,r,'C')} 通り）× 1行の並べ方（${r}! 通り）＝ ${PC(n,r,'P')}<br><span class="sub">${C} × ${F} ＝ ${P}</span>`
+    ];
+    $('exC').innerHTML = `<p class="section-title">考え方</p>` + (lv === 0 ? `<div class="exrow">下のボタン①から順に押して、${PC(n,r,'P')} 通りの並べ方をカードにして調べよう。</div>` : '') +
+      rows.map((t, i) => `<div class="exrow" style="${lv < i + 1 ? 'display:none' : ''}">${t}</div>`).join('');
+    upd();
+  }
+  cg.onPick(() => render());
+  upd = stepBar($('stC'), ['① 全部並べる','② 同じ組をさがす','③ 組ごとに集める','④ 1組は何枚？','⑤ 束ねて数える','⑥ 選んでから並べる'], () => lv, v => { lv = v; render(); });
+  chips();
+  window.__showComb = () => { cg.build(n, r); render(); };
+  window.addEventListener('resize', () => { if($('p-comb').classList.contains('on')) cg.apply(); });
+})();
+
+/* ========== 作物カード ========== */
+const TIERS = [null,
+  {name:'ふだんの野菜'}, {name:'畑の人気者'}, {name:'鳥取の名産'}, {name:'倉吉・鳥取ブランド'}, {name:'全国の高級作物'}];
+const SVG_NEGI = `<svg viewBox="0 0 64 64"><path d="M29 26 C25 14 20 9 13 3 M32 26 C32 14 32 8 32 2 M35 26 C39 14 44 9 51 4" stroke="#22A04B" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="27" y="24" width="10" height="34" rx="5" fill="#FFFFFF" stroke="#B9C2CF" stroke-width="1.5"/><path d="M29 58 l-3 5 M32 58 v5 M35 58 l3 5" stroke="#B49A6A" stroke-width="1.5"/></svg>`;
+const SVG_RAKKYO = `<svg viewBox="0 0 64 64"><g stroke="#B9C2CF" stroke-width="1.5"><path d="M18 30 C10 40 12 54 20 56 C28 54 30 40 22 30 Z" fill="#FBF7FF"/><path d="M32 26 C23 38 25 56 33 58 C41 56 43 38 34 26 Z" fill="#FFFFFF"/><path d="M45 31 C37 41 39 54 47 56 C55 54 57 41 49 31 Z" fill="#FBF7FF"/></g><path d="M20 30 C19 20 16 14 12 10 M33 26 C33 16 33 10 33 5 M47 31 C48 21 51 15 55 11" stroke="#22A04B" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`;
+const CROPS = [
+  {t:1, nm:'トマト', ic:'🍅', info:'南米アンデス地方が原産の夏野菜。', tip:'赤・黄・緑のミニトマトを1個ずつ一列に並べる → <b>3! ＝ 6通り</b>。'},
+  {t:1, nm:'キュウリ', ic:'🥒', info:'実の90％以上が水分。', tip:'4つの畝に キュウリ・トマト・ナス・ピーマン を1種類ずつ → <b>4! ＝ 24通り</b>。'},
+  {t:1, nm:'ジャガイモ', ic:'🥔', info:'食べているのは、地下の茎がふくらんだ「塊茎（かいけい）」。', tip:'5品種から2品種を選ぶ → <b>₅C₂ ＝ 10通り</b>。東の畑・西の畑に分けて植えるなら ₅P₂ ＝ 20通り（2! 倍）。'},
+  {t:1, nm:'タマネギ', ic:'🧅', info:'食べているのは、葉のつけ根が重なってふくらんだ「りん茎」。', tip:'形のちがう3個を、3人に1個ずつ配る → <b>3! ＝ 6通り</b>。'},
+  {t:1, nm:'ニンジン', ic:'🥕', info:'オレンジ色は β-カロテンの色。', tip:'ニンジン・ダイコン・ゴボウを1列に並べる → <b>3×2×1 ＝ 6通り</b>。'},
+  {t:1, nm:'ピーマン', ic:'🫑', info:'緑色のピーマンは、まだ熟す前の実。熟すと赤や黄色に変わる。', tip:'緑・赤・黄・オレンジから2色を選んでサラダに → <b>₄C₂ ＝ 6通り</b>。'},
+  {t:2, nm:'ナス', ic:'🍆', info:'「秋ナス」は実がしまって味がよいといわれる。', tip:'6株から、収穫する2株を選ぶ → <b>₆C₂ ＝ 15通り</b>。'},
+  {t:2, nm:'トウモロコシ', ic:'🌽', info:'粒の列の数は、ほとんどが偶数。', tip:'8本から4本を選ぶ → <b>₈C₄ ＝ 70通り</b>。8本から何本か選ぶ選び方の中で、これがいちばん多い。'},
+  {t:2, nm:'サツマイモ', ic:'🍠', info:'食べているのは、根がふくらんだ「塊根（かいこん）」。', tip:'苗7本から3本を選ぶ ₇C₃ ＝ 35。残す4本を選ぶ ₇C₄ も <b>35</b>。選ぶ＝残りを選ばない。'},
+  {t:2, nm:'キャベツ', ic:'🥬', info:'葉が何枚も重なって、玉になる。', tip:'10玉から試食用に1玉を選ぶ ₁₀C₁ ＝ 10。残す9玉を選ぶ ₁₀C₉ も <b>10</b>。'},
+  {t:2, nm:'イチゴ', ic:'🍓', info:'表面のつぶつぶ1つ1つが、本当の果実（そう果）。', tip:'5品種から3品種を選び、食べる順番も決める → <b>₅P₃ ＝ 60通り</b>。'},
+  {t:3, nm:'ブロッコリー', ic:'🥦', info:'鳥取県でもさかんに作られている。食べているのは花のつぼみの集まり。', tip:'5つの房から3つを選んで、左から順に盛りつける → <b>₅P₃ ＝ 60通り</b>。'},
+  {t:3, nm:'白ねぎ', svg:SVG_NEGI, info:'鳥取県は白ねぎの産地として知られる。土を寄せて、白い部分を長く育てる。', tip:'6本から2本を選ぶ ₆C₂ ＝ 15。1本目・2本目と順番をつけると ₆P₂ ＝ 30（<b>2! 倍</b>）。'},
+  {t:3, nm:'砂丘らっきょう', svg:SVG_RAKKYO, info:'鳥取砂丘のまわりの砂地で育てられる。', tip:'10個から8個を選ぶ ₁₀C₈ は、残す2個を選ぶ <b>₁₀C₂ ＝ 45</b> と同じ。'},
+  {t:4, nm:'二十世紀梨', ic:'🍐', info:'鳥取県を代表する青梨。倉吉には「鳥取二十世紀梨記念館（なしっこ館）」がある。', tip:'全部ちがう梨5個を、3人に1個ずつ配る（2個あまる）→ <b>₅P₃ ＝ 60通り</b>。'},
+  {t:4, nm:'新甘泉（しんかんせん）', ic:'🍐', info:'鳥取県で生まれた赤梨。甘みが強いのが特ちょう。', tip:'梨5品種から3品種を選んで食べくらべセット → ₅C₃ ＝ 10通り。食べる順番も決めると × 3! で <b>60通り</b>。'},
+  {t:4, nm:'大栄西瓜（だいえいすいか）', ic:'🍉', info:'倉吉のおとなり、北栄町などで作られている鳥取のスイカ。', tip:'6玉から何玉選んでもよい（0玉もふくむ）→ ₆C₀＋₆C₁＋…＋₆C₆ ＝ <b>2⁶ ＝ 64通り</b>。'},
+  {t:5, nm:'シャインマスカット', ic:'🍇', info:'皮ごと食べられる、緑色の大つぶのぶどう。', tip:'10粒から3粒を選んで、順番に食べる → <b>₁₀P₃ ＝ 720通り</b>。'},
+  {t:5, nm:'完熟マンゴー', ic:'🥭', info:'木の上で熟して自然に落ちる実を、ネットで受け止めて収穫する方法がある。', tip:'6個から贈答用に2個を選ぶ → <b>₆C₂ ＝ 15通り</b>。'},
+  {t:5, nm:'マツタケ', ic:'🍄', info:'人工栽培がとても難しく、ほとんどが山で採られる。', tip:'アカマツ10本から3本を調べる → ₁₀C₃ ＝ 120通り。調べる順番もつけると <b>₁₀P₃ ＝ 720通り</b>（3! 倍）。'},
+  {t:5, nm:'夕張メロン', ic:'🍈', info:'北海道夕張市の赤肉メロン。初競りで高い値段がつくことで有名。', tip:'4玉を4人に1玉ずつ → <b>4! ＝ 24通り</b>。'}
+];
+const stars = t => '★'.repeat(t) + '☆'.repeat(5 - t);
+function cropHTML(i, opt = {}){
+  const c = CROPS[i];
+  return `<div class="crop t${c.t}" data-i="${i}">${opt.count > 1 ? `<span class="count">×${opt.count}</span>` : ''}<div class="stars">${stars(c.t)}</div><div class="tier">${TIERS[c.t].name}</div><div class="ic">${c.svg || c.ic}</div><div class="nm">${c.nm}${opt.isNew ? '<span class="newtag">NEW</span>' : ''}</div>${opt.info ? `<div class="info">${c.info}</div>` : ''}</div>`;
+}
+
+/* ========== 記録（自動保存 ＋ じゅもん） ========== */
+const KEY = 'mathsite.permcomb.v1';
+const S = {cards:Array(CROPS.length).fill(0), total:0, points:0, best:0};
+let streak = 0;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+(function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if(d && Array.isArray(d.cards)){ d.cards.forEach((v, i) => { if(i < S.cards.length) S.cards[i] = Math.max(0, v|0); }); S.total = d.total|0; S.points = d.points|0; S.best = d.best|0; }
+  }catch(e){}
+})();
+const KANA = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみ';
+function encode(){
+  const bits = [];
+  const put = (v, w) => { for(let i = w - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  S.cards.forEach(v => put(Math.min(15, v), 4));
+  put(Math.min(16383, S.total), 14); put(S.points % 16, 4); put(Math.min(127, S.best), 7);
+  let c = 0; bits.forEach((b, i) => c = (c * 7 + b * (i % 13 + 1) + 3) & 255);
+  put(c, 8);
+  while(bits.length % 5) bits.push(0);
+  let s = '';
+  for(let i = 0; i < bits.length; i += 5){ let v = 0; for(let j = 0; j < 5; j++) v = v * 2 + bits[i + j]; s += KANA[v]; }
+  return s.match(/.{1,4}/g).join(' ');
+}
+function decode(str){
+  const t = String(str).replace(/[\s　]/g, '');
+  const bits = [];
+  for(const ch of t){ const v = KANA.indexOf(ch); if(v < 0) return null; for(let j = 4; j >= 0; j--) bits.push((v >> j) & 1); }
+  const need = CROPS.length * 4 + 14 + 4 + 7 + 8;
+  if(bits.length < need || bits.length >= need + 5) return null;
+  let p = 0; const get = w => { let v = 0; for(let i = 0; i < w; i++) v = v * 2 + bits[p++]; return v; };
+  const cards = CROPS.map(() => get(4)), total = get(14), points = get(4), best = get(7);
+  let c = 0; bits.slice(0, p).forEach((b, i) => c = (c * 7 + b * (i % 13 + 1) + 3) & 255);
+  if(get(8) !== c || points > 9) return null;
+  return {cards, total, points, best};
+}
+
+/* ========== ③ 練習 ========== */
+const TYPES = [
+  {id:'mix', label:'ミックス'},
+  {id:'A', label:'順列の式', pt:1},
+  {id:'B', label:'組合せの式', pt:2},
+  {id:'C', label:'選ばない側で計算', pt:2},
+  {id:'D', label:'順列？組合せ？（文章題）', pt:3}
+];
+const PTS = {A:1, B:2, C:2, D:3};
+let mode = 'mix', Q = null, answered = false;
+const ROLES = {2:'部長・副部長', 3:'部長・副部長・会計'};
+const SCEN = [
+  {k:'P', n:[5,8], r:[2,3], t:(n,r)=>`${n}種類の花の苗から${r}種類を選び、花だんの左から順に1つずつ植える。植え方は何通り？`, why:'左から順に植える ＝ 場所に順番がある'},
+  {k:'C', n:[5,9], r:[2,4], t:(n,r)=>`${n}種類の花の苗から${r}種類を選んで、寄せ植えの鉢を1つ作る。選び方は何通り？`, why:'鉢の中に順番はない'},
+  {k:'P', n:[5,9], r:[2,3], t:(n,r)=>`園芸部員${n}人から、${ROLES[r]}を1人ずつ選ぶ。選び方は何通り？`, why:'役がちがう（入れ替えると別の結果）'},
+  {k:'C', n:[5,10], r:[2,4], t:(n,r)=>`園芸部員${n}人から、収穫祭の係を${r}人選ぶ。選び方は何通り？`, why:'係はみんな同じ役'},
+  {k:'P', n:[5,8], r:[2,3], t:(n,r)=>`${n}頭の牛から${r}頭を選び、品評会の出場順（1番目〜${r}番目）を決める。決め方は何通り？`, why:'出場する順番がある'},
+  {k:'C', n:[5,9], r:[2,3], t:(n,r)=>`${n}頭の牛から、品評会に出す${r}頭を選ぶ。選び方は何通り？`, why:'選ぶだけ'},
+  {k:'P', n:[5,8], r:[2,3], t:(n,r)=>`${n}種類の野菜から${r}種類を選び、${r}棟のビニールハウス（${'ABC'.slice(0,r).split('').join('・')}）に1種類ずつ割り当てる。割り当て方は何通り？`, why:'ハウスがちがう ＝ 場所に区別がある'},
+  {k:'C', n:[5,10], r:[2,3], t:(n,r)=>`${n}種類の野菜の種から${r}種類を選んで、まとめて買う。選び方は何通り？`, why:'まとめて買うだけ'},
+  {k:'P', n:[5,9], r:[2,3], t:(n,r)=>`直売所の棚（上から${r}段）に、${n}種類のジャムから${r}種類を選んで1段に1種類ずつ並べる。並べ方は何通り？`, why:'段がちがう ＝ 場所に区別がある'},
+  {k:'C', n:[5,9], r:[2,4], t:(n,r)=>`直売所で、${n}種類のジャムから${r}種類を選んでお土産セットを作る。選び方は何通り？`, why:'セットの中に順番はない'},
+  {k:'P', n:[4,8], r:[3,3], t:(n,r)=>`${n}人の班で、トラクター・田植え機・コンバインの運転担当を1人ずつ決める（1人1台）。決め方は何通り？`, why:'担当する機械がちがう'},
+  {k:'C', n:[6,10], r:[2,3], t:(n,r)=>`${n}本のりんごの木から、袋かけの練習に使う${r}本を選ぶ。選び方は何通り？`, why:'選ぶだけ'}
+];
+function makeQ(){
+  const type = mode === 'mix' ? pick(['A','A','B','B','C','D','D']) : mode;
+  let q;
+  if(type === 'A'){ const n = ri(4, 9), r = ri(2, Math.min(4, n - 1)); q = {n, r}; }
+  else if(type === 'B'){ const n = ri(4, 10); let r = ri(2, 3); if(n <= 8 && Math.random() < .2) r = 4; r = Math.min(r, n - 1); q = {n, r}; }
+  else if(type === 'C'){ const n = ri(6, 15), m = ri(1, n >= 12 ? 2 : 3); q = {n, r:n - m, m}; }
+  else { const sc = pick(SCEN), n = ri(sc.n[0], sc.n[1]); let r = ri(sc.r[0], sc.r[1]); if(r === 4 && n > 8) r = 3; r = Math.min(r, n - 1); q = {n, r, sc, text:sc.t(n, r), kind:sc.k}; }
+  q.type = type;
+  q.answer = (type === 'A' || (type === 'D' && q.kind === 'P')) ? nPr(q.n, q.r) : nCr(q.n, q.r);
+  q.num = []; q.den = []; q.act = 'num'; q.pickKind = null;
+  return q;
+}
+const toInt = s => { const t = String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,，\s　]/g, ''); return /^\d+$/.test(t) ? +t : null; };
+function slotHTML(arr, which, ph){
+  return `<span class="slot${Q.act === which && !answered ? ' act' : ''}" data-w="${which}">${arr.length ? arr.join(' × ') : `<span class="ph">${ph}</span>`}</span>`;
+}
+function tilesHTML(max){
+  let h = '<div class="tiles">';
+  for(let i = max; i >= 1; i--) h += `<button class="tile" data-v="${i}">${i}</button>`;
+  return h + '<button class="tile del" data-v="del">⌫ 1つ消す</button></div>';
+}
+function renderQ(){
+  const q = Q; let h = '';
+  const ansBox = `＝ <input class="ans" id="ansIn" inputmode="numeric" autocomplete="off" ${answered ? 'disabled' : ''}>`;
+  if(q.type === 'A'){
+    h = `<div class="ptitle">順列の式（${PTS.A}pt）　かける数をタップして式をつくり、答えを出そう</div>
+      <div class="eqline">${PC(q.n, q.r, 'P')} ＝ ${slotHTML(q.num, 'num', 'かける数をタップ')} ${ansBox}</div>${answered ? '' : tilesHTML(q.n)}`;
+  } else if(q.type === 'B'){
+    h = `<div class="ptitle">組合せの式（${PTS.B}pt）　分子・分母の枠を押してから数をタップ</div>
+      <div class="eqline">${PC(q.n, q.r, 'C')} ＝ <span class="fracslot">${slotHTML(q.num, 'num', '分子')}<span class="bar"></span>${slotHTML(q.den, 'den', '分母')}</span> ${ansBox}</div>${answered ? '' : tilesHTML(q.n)}`;
+  } else if(q.type === 'C'){
+    h = `<div class="ptitle">選ばない側で計算（${PTS.C}pt）　そのまま計算すると大変…</div>
+      <div class="eqline">${PC(q.n, q.r, 'C')} ＝ <span class="pc"><sub>${q.n}</sub>C<sub><input class="ans small" id="mIn" inputmode="numeric" autocomplete="off" style="font-size:18px;vertical-align:middle" ${answered ? 'disabled' : ''}></sub></span> ${ansBox}</div>
+      <p class="sub" style="margin:0">${q.r} 個を選ぶ ＝ 選ばない何個を決める？</p>`;
+  } else {
+    h = `<div class="ptitle">順列？組合せ？（${PTS.D}pt）　まず見分けてから計算しよう</div>
+      <div class="scen">${q.text}</div>
+      <div class="kind"><button data-k="P" class="${q.pickKind === 'P' ? 'on' : ''}" ${answered ? 'disabled' : ''}>順列</button><button data-k="C" class="${q.pickKind === 'C' ? 'on' : ''}" ${answered ? 'disabled' : ''}>組合せ</button></div>
+      <div class="eqline" style="font-size:22px">答え <input class="ans" id="ansIn" inputmode="numeric" autocomplete="off" ${answered ? 'disabled' : ''}> 通り</div>`;
+  }
+  const keep = $('ansIn') ? $('ansIn').value : '', keepM = $('mIn') ? $('mIn').value : '';
+  $('prob').innerHTML = h;
+  if($('ansIn')) $('ansIn').value = keep;
+  if($('mIn')) $('mIn').value = keepM;
+  $('prob').querySelectorAll('.slot').forEach(s => s.onclick = () => { if(answered) return; Q.act = s.dataset.w; renderQ(); });
+  $('prob').querySelectorAll('.tile').forEach(t => t.onclick = () => {
+    if(answered) return;
+    const arr = Q[Q.act];
+    if(t.dataset.v === 'del') arr.pop(); else if(arr.length < 10) arr.push(+t.dataset.v);
+    if(Q.type === 'B' && Q.act === 'num' && Q.num.length === Q.r && t.dataset.v !== 'del') Q.act = 'den';
+    renderQ();
+  });
+  $('prob').querySelectorAll('.kind button').forEach(b => b.onclick = () => { Q.pickKind = b.dataset.k; renderQ(); });
+  $('prob').querySelectorAll('input').forEach(i => i.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); answered ? newQ() : check(); } });
+}
+function hintText(q){
+  if(q.type === 'A') return `${q.n}種類の苗を${q.r}つの区画に植えると考えよう。区画①は${q.n}通り、区画②は1つ使ったあとなので…`;
+  if(q.type === 'B') return `分子：順番をつけて並べた数（${PC(q.n,q.r,'P')}）。分母：1つの組が何回ダブるか（選んだ ${q.r} 個の並べ方 ${q.r}!）。`;
+  if(q.type === 'C') return `${q.n} 個から ${q.r} 個を選ぶと、選ばれない ${q.n - q.r} 個も1通りに決まる。`;
+  return '選んだものを入れ替えたとき、別の結果になる？（場所・役・順番がある？）';
+}
+const same = (a, b) => a.length === b.length && a.slice().sort((x, y) => x - y).join() === b.slice().sort((x, y) => x - y).join();
+const noOne = a => a.filter(v => v !== 1);
+function check(){
+  if(answered) return;
+  const q = Q, v = toInt($('ansIn') ? $('ansIn').value : '');
+  let ok = false, msg = '';
+  const fn = fac(q.n, q.r).join('×'), fr = fac(q.r, q.r).join('×');
+  if(q.type === 'A'){
+    if(!q.num.length || v === null){ flash('式をつくって、答えも入れよう。'); return; }
+    const fOK = same(q.num, fac(q.n, q.r)), vOK = v === q.answer;
+    ok = fOK && vOK;
+    msg = !fOK ? `${PC(q.n,q.r,'P')} は、${q.n} から1つずつ減らして <b>${q.r} 個</b>かける（区画が ${q.r} つ）。<br>${PC(q.n,q.r,'P')} ＝ ${fn} ＝ ${q.answer}`
+      : !vOK ? `式は合っている！ 計算をもう一度：${fn} ＝ ${q.answer}` : `${PC(q.n,q.r,'P')} ＝ ${fn} ＝ ${q.answer}`;
+  } else if(q.type === 'B'){
+    if(!q.num.length || !q.den.length || v === null){ flash('分子・分母の式をつくって、答えも入れよう。'); return; }
+    const nOK = same(q.num, fac(q.n, q.r)), dOK = same(noOne(q.den), noOne(fac(q.r, q.r))), vOK = v === q.answer;
+    ok = nOK && dOK && vOK;
+    const right = `${PC(q.n,q.r,'C')} ＝ ${FR(fn, fr)} ＝ ${q.answer}`;
+    msg = (!nOK ? `分子は「順番をつけて並べた数」${PC(q.n,q.r,'P')} ＝ ${fn}。<br>` : '') + (!dOK ? `分母は「1組のダブり」＝ 選んだ ${q.r} 個の並べ方 ${q.r}! ＝ ${fr}。<br>` : '') + (nOK && dOK && !vOK ? '式は合っている！ 計算をもう一度。<br>' : '') + right;
+  } else if(q.type === 'C'){
+    const m = toInt($('mIn').value);
+    if(m === null || v === null){ flash('□ と答えの両方を入れよう。'); return; }
+    const mOK = m === q.m, vOK = v === q.answer;
+    ok = mOK && vOK;
+    msg = (!mOK ? `${q.r} 個選ぶ ＝ 選ばない ${q.n} − ${q.r} ＝ ${q.m} 個を決める。<br>` : '') + `${PC(q.n,q.r,'C')} ＝ ${PC(q.n,q.m,'C')} ＝ ${q.m === 1 ? '' : FR(fac(q.n,q.m).join('×'), fac(q.m,q.m).join('×')) + ' ＝ '}${q.answer}`;
+  } else {
+    if(!q.pickKind || v === null){ flash('「順列」か「組合せ」を選んで、答えも入れよう。'); return; }
+    const kOK = q.pickKind === q.kind, vOK = v === q.answer;
+    ok = kOK && vOK;
+    const how = q.kind === 'P' ? `${PC(q.n,q.r,'P')} ＝ ${fn} ＝ ${q.answer}` : `${PC(q.n,q.r,'C')} ＝ ${FR(fn, fr)} ＝ ${q.answer}`;
+    msg = `${q.sc.why} → <b>${q.kind === 'P' ? '順列' : '組合せ'}</b>。${!kOK ? '（見分けがちがったね）' : (!vOK ? '（見分けは正解！ 計算をもう一度）' : '')}<br>${how}（通り）`;
+  }
+  answered = true;
+  let gain = '';
+  const draws = [];
+  if(ok){
+    S.total++; streak++; S.best = Math.max(S.best, streak);
+    const p = PTS[q.type]; S.points += p; gain = `＋${p}pt`;
+    while(S.points >= 10){ S.points -= 10; draws.push({L:q.type === 'D' ? 1 : 0, why:'10ポイントたまった！'}); }
+    if(streak % 5 === 0) draws.push({L:Math.min(3, 1 + (streak >= 10 ? 1 : 0) + (q.type === 'D' ? 1 : 0)), why:`${streak}問連続正解ボーナス！`});
+  } else streak = 0;
+  $('fb').className = 'fb ' + (ok ? 'ok' : 'ng');
+  $('fb').innerHTML = `<span class="mk">${ok ? '○ 正解！' : '✕ おしい'}</span>${msg}${ok ? `<span class="gain">${gain}${draws.length ? `　カードが ${draws.length} 枚手に入る！` : ''}</span>` : '<span class="gain" style="color:#475569">連続正解はリセット。次でまた積み上げよう。</span>'}`;
+  $('check').style.display = 'none'; $('hintBtn').style.display = 'none'; $('nextQ').style.display = '';
+  renderQ(); save(); status();
+  if(draws.length) queueDraws(draws); else $('nextQ').focus();
+}
+function flash(t){ $('fb').className = 'fb ng'; $('fb').innerHTML = t; }
+function newQ(){
+  Q = makeQ(); answered = false;
+  $('fb').className = 'fb'; $('fb').innerHTML = ''; $('hint').classList.remove('on');
+  $('check').style.display = ''; $('hintBtn').style.display = ''; $('nextQ').style.display = 'none';
+  renderQ();
+  const f = $('prob').querySelector('#mIn') || (Q.type === 'D' ? null : null); if(f) f.focus();
+}
+function status(){
+  $('sStreak').textContent = `${streak} 問`;
+  $('mStreak').style.width = (streak % 5) / 5 * 100 + '%';
+  $('sPoint').textContent = `${S.points} / 10 pt`;
+  $('mPoint').style.width = S.points * 10 + '%';
+  $('sTotal').textContent = `${S.total} 問`;
+  const got = S.cards.filter(v => v > 0).length;
+  $('sCards').textContent = `${got} / ${CROPS.length}`;
+  $('bookCnt').textContent = `（${got}/${CROPS.length}）`;
+}
+$('tchips').innerHTML = TYPES.map(t => `<button class="chip${t.id === mode ? ' on' : ''}" data-m="${t.id}">${t.label}</button>`).join('');
+$('tchips').querySelectorAll('.chip').forEach(c => c.onclick = () => { mode = c.dataset.m; $('tchips').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); newQ(); });
+$('check').onclick = check;
+$('nextQ').onclick = newQ;
+$('hintBtn').onclick = () => { $('hint').innerHTML = 'ヒント：' + hintText(Q); $('hint').classList.add('on'); };
+
+/* ---- カードを引く ---- */
+const WEIGHTS = [[50,30,14,5,1],[25,35,25,12,3],[5,20,35,30,10],[0,5,30,40,25]];
+function drawCard(L){
+  const w = WEIGHTS[L]; let x = Math.random() * w.reduce((a, b) => a + b, 0), t = 1;
+  for(let i = 0; i < 5; i++){ if(x < w[i]){ t = i + 1; break; } x -= w[i]; }
+  const ids = CROPS.map((c, i) => i).filter(i => CROPS[i].t === t);
+  const fresh = ids.filter(i => !S.cards[i]);
+  return (fresh.length && Math.random() < .65) ? pick(fresh) : pick(ids);
+}
+let queue = [];
+function queueDraws(ds){ queue = queue.concat(ds); if(!$('modal').classList.contains('on')) nextDraw(); }
+function nextDraw(){
+  const d = queue.shift();
+  if(!d){ $('modal').classList.remove('on'); $('nextQ').focus(); return; }
+  const id = drawCard(d.L), isNew = !S.cards[id];
+  S.cards[id] = Math.min(99, S.cards[id] + 1); save(); status(); renderBook();
+  $('mWhy').textContent = d.why;
+  $('mFront').innerHTML = cropHTML(id, {isNew, info:true});
+  $('flip').classList.remove('open');
+  $('mOk').style.visibility = 'hidden';
+  $('mTip').style.visibility = 'hidden';
+  $('mTip').innerHTML = `<div class="tip" style="margin:0">場合の数の豆知識：${CROPS[id].tip}</div>`;
+  $('modal').classList.add('on');
+}
+$('flip').onclick = () => { $('flip').classList.add('open'); $('mOk').style.visibility = 'visible'; $('mTip').style.visibility = 'visible'; };
+$('mOk').onclick = nextDraw;
+
+/* ========== ④ 図鑑 ========== */
+function renderBook(){
+  const got = S.cards.filter(v => v > 0).length;
+  $('bookInfo').innerHTML = `集めたカード ${got} / ${CROPS.length} 種類　（累計正解 ${S.total} 問・最高 ${S.best} 問連続）　カードを押すと、作物の話と「場合の数の豆知識」が読めます。`;
+  $('cards').innerHTML = CROPS.map((c, i) => S.cards[i] ? cropHTML(i, {count:S.cards[i]}) :
+    `<div class="crop lock"><div class="stars">${stars(c.t)}</div><div class="tier">${TIERS[c.t].name}</div><div class="ic">${c.svg || c.ic}</div><div class="nm">？？？</div></div>`).join('');
+  $('cards').querySelectorAll('.crop[data-i]').forEach(e => e.onclick = () => {
+    const c = CROPS[+e.dataset.i];
+    $('detail').style.display = 'block';
+    $('detail').className = `card detail t${c.t}`;
+    $('detail').innerHTML = `<div style="display:flex;gap:14px;align-items:center"><div style="font-size:56px;line-height:1;width:70px;text-align:center">${c.svg ? c.svg.replace('<svg', '<svg width="64" height="64"') : c.ic}</div><div><div style="font-weight:900">${stars(c.t)}　${TIERS[c.t].name}</div><div style="font-size:22px;font-weight:900">${c.nm}</div></div></div><p style="margin:8px 0 0;font-weight:700">${c.info}</p><div class="tip">場合の数の豆知識：${c.tip}</div>`;
+    $('detail').scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+  $('code').textContent = encode();
+}
+$('copy').onclick = async () => {
+  const t = `順列と組合せ　ふっかつのじゅもん：${encode()}（集めたカード ${S.cards.filter(v => v > 0).length}/${CROPS.length}・累計正解 ${S.total}問）`;
+  try{ await navigator.clipboard.writeText(t); $('copyMsg').textContent = 'コピーしました。Classroom などに貼り付けて提出できます。'; }
+  catch(e){ $('copyMsg').textContent = 'コピーできなかったので、じゅもんをメモしてください。'; }
+};
+$('load').onclick = () => {
+  const d = decode($('codeIn').value);
+  if(!d){ $('loadMsg').style.color = '#B91C1C'; $('loadMsg').textContent = 'じゅもんがちがうようです。1文字ずつ確かめてください。'; return; }
+  Object.assign(S, d); streak = 0; save(); status(); renderBook();
+  $('loadMsg').style.color = 'var(--orange-800)'; $('loadMsg').textContent = '読みこみました！ 続きから練習できます。'; $('codeIn').value = '';
+};
+$('reset').onclick = () => {
+  if(!confirm('記録を全部消しますか？　じゅもんをメモしていなければ、元に戻せません。')) return;
+  S.cards = Array(CROPS.length).fill(0); S.total = 0; S.points = 0; S.best = 0; streak = 0; save(); status(); renderBook();
+  $('detail').style.display = 'none';
+};
+
+/* ========== タブ ========== */
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.tab));
+  if(t.dataset.tab === 'perm') window.__renderPerm();
+  if(t.dataset.tab === 'comb') window.__showComb();
+  if(t.dataset.tab === 'book') renderBook();
+  history.replaceState(null, '', '#' + t.dataset.tab);
+});
+status(); renderBook(); newQ();
+const h = location.hash.slice(1);
+if(['perm','comb','prac','book'].includes(h)) document.querySelector(`.tab[data-tab="${h}"]`).click();
+})();
+</script>
+</body>
+</html>
