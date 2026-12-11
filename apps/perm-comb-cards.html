@@ -71,8 +71,12 @@
   /* 苗 */
   .tray{display:flex;flex-wrap:wrap;gap:6px;}
   .seed{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 2px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:15px;}
-  .seed i{width:26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:14px;}
+  .seed{padding:3px 12px 3px 5px;}
+  .seed .vg{position:relative;width:36px;height:36px;flex:none;}
+  .seed .vg svg{width:36px;height:36px;display:block;}
+  .seed .vg i{position:absolute;right:-5px;bottom:-4px;width:19px;height:19px;border-radius:50%;border:2px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:11px;}
   .seed.used{opacity:.4;text-decoration:line-through;background:#F1F5F9;}
+  .seed.used .vg{filter:grayscale(1);}
   .tree svg{display:block;width:100%;height:auto;}
   .tree circle[data-seq]{cursor:pointer;}
   .fbox-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:22px;font-weight:900;margin:12px 0;}
@@ -118,9 +122,13 @@
   .prob .ptitle{font-size:14px;color:var(--sub);font-weight:700;}
   .scen{font-size:19px;font-weight:700;line-height:1.7;background:#F8FAFC;border-radius:10px;padding:10px 14px;margin:6px 0 10px;}
   .eqline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:26px;font-weight:900;margin:10px 0;}
-  .slot{min-width:120px;min-height:46px;border:2px dashed var(--line-strong);border-radius:10px;padding:2px 12px;display:inline-flex;align-items:center;justify-content:center;background:#fff;cursor:pointer;font-size:22px;}
-  .slot.act{border-style:solid;border-color:var(--orange-700);background:var(--orange-50);}
-  .slot .ph{font-size:14px;color:#94A3B8;font-weight:700;}
+  .slot{width:190px;min-height:46px;border:2px dashed var(--line-strong);border-radius:10px;padding:2px 10px;background:#fff;font-size:22px;font-weight:900;text-align:center;font-family:inherit;color:var(--ink);}
+  .slot::placeholder{font-size:14px;color:#94A3B8;font-weight:700;}
+  .slot.act, .slot:focus{border-style:solid;border-color:var(--orange-700);background:var(--orange-50);outline:none;}
+  .kind{border-radius:999px;padding:2px;}
+  .kind:focus{outline:3px solid var(--focus);outline-offset:2px;}
+  .keyhelp{font-size:13px;color:var(--sub);font-weight:700;margin:4px 0 0;}
+  .keyhelp kbd{display:inline-block;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-family:inherit;font-size:12px;background:#fff;margin:0 1px;}
   .fracslot{display:inline-flex;flex-direction:column;align-items:center;gap:3px;}
   .fracslot .bar{width:100%;height:3px;background:var(--ink);border-radius:2px;}
   .tiles{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;}
@@ -322,6 +330,17 @@ const ITEMS = [
   {s:'ネ', name:'ネギ',     c:'#0284C7'},
   {s:'ダ', name:'ダイコン', c:'#64748B'}
 ];
+// 野菜のイラスト（40×40）。顔つき
+const FACE = (x, y, c) => `<circle cx="${x-4}" cy="${y}" r="1.7" fill="${c}"/><circle cx="${x+4}" cy="${y}" r="1.7" fill="${c}"/><path d="M${x-2.6} ${y+3} Q${x} ${y+5.6} ${x+2.6} ${y+3}" stroke="${c}" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="${x-7.2}" cy="${y+3}" r="2" fill="#FF8FA3" opacity=".6"/><circle cx="${x+7.2}" cy="${y+3}" r="2" fill="#FF8FA3" opacity=".6"/>`;
+const VEG = [
+  `<circle cx="20" cy="23" r="14" fill="#E5484D"/><ellipse cx="13.5" cy="17" rx="3.2" ry="2" fill="#fff" opacity=".35"/><polygon points="20,8 23,12 28,11 25,15 27,18 20,15.5 13,18 15,15 12,11 17,12" fill="#2F9E44"/><rect x="19" y="3.5" width="2.4" height="6" rx="1.2" fill="#2F9E44"/>${FACE(20,25,'#4A1D1D')}`,
+  `<ellipse cx="22" cy="24.5" rx="10.5" ry="14" transform="rotate(-22 22 24.5)" fill="#7C3AED"/><path d="M12 12 Q19 6 28 12 L25 16 Q19 12.5 14.5 15.5 Z" fill="#2F9E44"/><path d="M17 9 L13.5 3" stroke="#2F9E44" stroke-width="3" stroke-linecap="round"/>${FACE(22,26,'#fff')}`,
+  `<rect x="4" y="14" width="32" height="13.5" rx="6.7" transform="rotate(-18 20 20.7)" fill="#16A34A"/><circle cx="10" cy="25" r="1" fill="#BBF7D0"/><circle cx="31" cy="15" r="1" fill="#BBF7D0"/><circle cx="27" cy="22" r="1" fill="#BBF7D0"/><circle cx="37" cy="10" r="3" fill="#FACC15"/>${FACE(19.5,20.5,'#fff')}`,
+  `<ellipse cx="11.5" cy="25" rx="8.5" ry="11" fill="#D97706"/><ellipse cx="28.5" cy="25" rx="8.5" ry="11" fill="#D97706"/><ellipse cx="20" cy="25" rx="9.5" ry="12.5" fill="#F59E0B"/><path d="M20 13 Q19 7 23.5 4.5" stroke="#7C4A12" stroke-width="3.5" fill="none" stroke-linecap="round"/>${FACE(20,25,'#5B2A06')}`,
+  `<path d="M17 17 C14 10 10 6 6 2 M20 17 C20 9 20 5 20 1 M23 17 C26 10 30 6 34 3" stroke="#22A04B" stroke-width="4.5" stroke-linecap="round" fill="none"/><rect x="13" y="15" width="14" height="24" rx="7" fill="#FFFFFF" stroke="#B9C2CF" stroke-width="1.3"/>${FACE(20,25,'#334155')}`,
+  `<path d="M16 13 C12 8 9 6 6 5 M20 13 C20 7 20 4 20 1 M24 13 C28 8 31 6 34 5" stroke="#22A04B" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M11 14 Q20 11.5 29 14 Q28 30 20 39.5 Q12 30 11 14 Z" fill="#FFFFFF" stroke="#B9C2CF" stroke-width="1.3"/>${FACE(20,22,'#334155')}`
+];
+const vegSVG = i => `<svg viewBox="0 0 40 40" aria-hidden="true">${VEG[i]}</svg>`;
 const nPr = (n, r) => { let p = 1; for(let i = 0; i < r; i++) p *= n - i; return p; };
 const fact = n => nPr(n, n);
 const nCr = (n, r) => Math.round(nPr(n, r) / fact(r));
@@ -329,7 +348,7 @@ const fac = (n, r) => { const a = []; for(let i = 0; i < r; i++) a.push(n - i); 
 const PC = (n, r, L) => `<span class="pc"><sub>${n}</sub>${L}<sub>${r}</sub></span>`;
 const FR = (a, b) => `<span class="frac"><span>${a}</span><span class="bar"></span><span>${b}</span></span>`;
 const CIRC = ['①','②','③','④','⑤','⑥'];
-const seedHTML = (i, used) => `<span class="seed${used ? ' used' : ''}"><i style="background:${ITEMS[i].c}">${ITEMS[i].s}</i>${ITEMS[i].name}</span>`;
+const seedHTML = (i, used) => `<span class="seed${used ? ' used' : ''}"><span class="vg">${vegSVG(i)}<i style="background:${ITEMS[i].c}">${ITEMS[i].s}</i></span>${ITEMS[i].name}</span>`;
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 function stepBar(el, labels, get, set){
@@ -383,8 +402,18 @@ function treeSVG(o){
     const w = hp ? 4 : (k === 1 ? 2.5 : k === 2 ? 1.6 : 1);
     edges.push({hp, d:`<line x1="${par.x}" y1="${Y(k-1)}" x2="${x}" y2="${Y(k)}" stroke="${hp ? '#E25100' : (fx ? '#FFB27F' : '#C3CCD8')}" stroke-width="${fx ? 2.5 : w}"/>`});
     const rr = fx ? fx.r : rad(k), it = ITEMS[nd.seq[k-1]], isNew = !!fx || (focus && k === full + 1);
-    let d = `<circle data-seq="${nd.seq.join(',')}" cx="${x}" cy="${Y(k)}" r="${rr}" fill="${it.c}" stroke="${hp ? '#1E293B' : (isNew ? '#FFB27F' : '#fff')}" stroke-width="${hp ? 2.5 : (isNew ? 3 : 1)}"/>`;
-    if(rr >= 7) d += `<text x="${x}" y="${Y(k) + rr * .38}" text-anchor="middle" font-size="${Math.round(rr * 1.05)}" font-weight="900" fill="#fff" pointer-events="none">${it.s}</text>`;
+    const vi = nd.seq[k-1];
+    let d;
+    if(rr >= 12){
+      const R2 = rr + 3, b = R2 * .46, bx = x + R2 * .78, by = Y(k) + R2 * .78;
+      d = `<circle data-seq="${nd.seq.join(',')}" cx="${x}" cy="${Y(k)}" r="${R2}" fill="#fff" stroke="${hp ? '#1E293B' : it.c}" stroke-width="${hp ? 3.5 : 2.5}"/>` +
+        `<g transform="translate(${x - R2 * .82} ${Y(k) - R2 * .86}) scale(${R2 * 1.64 / 40})" pointer-events="none">${VEG[vi]}</g>` +
+        `<circle cx="${bx}" cy="${by}" r="${b}" fill="${it.c}" stroke="#fff" stroke-width="1.5" pointer-events="none"/>` +
+        `<text x="${bx}" y="${by + b * .4}" text-anchor="middle" font-size="${Math.round(b * 1.15)}" font-weight="900" fill="#fff" pointer-events="none">${it.s}</text>`;
+    } else {
+      d = `<circle data-seq="${nd.seq.join(',')}" cx="${x}" cy="${Y(k)}" r="${rr}" fill="${it.c}" stroke="${hp ? '#1E293B' : (isNew ? '#FFB27F' : '#fff')}" stroke-width="${hp ? 2.5 : (isNew ? 3 : 1)}"/>`;
+      if(rr >= 7) d += `<text x="${x}" y="${Y(k) + rr * .38}" text-anchor="middle" font-size="${Math.round(rr * 1.05)}" font-weight="900" fill="#fff" pointer-events="none">${it.s}</text>`;
+    }
     dots.push({hp, d});
   });
   edges.sort((a, b) => a.hp - b.hp); dots.sort((a, b) => a.hp - b.hp);
@@ -656,7 +685,7 @@ function makeQ(){
   let q;
   if(type === 'A'){ const n = ri(4, 9), r = ri(2, Math.min(4, n - 1)); q = {n, r}; }
   else if(type === 'B'){ const n = ri(4, 10); let r = ri(2, 3); if(n <= 8 && Math.random() < .2) r = 4; r = Math.min(r, n - 1); q = {n, r}; }
-  else if(type === 'C'){ const n = ri(6, 15), m = ri(1, n >= 12 ? 2 : 3); q = {n, r:n - m, m}; }
+  else if(type === 'C'){ const n = ri(6, 15), m = ri(1, Math.min(n >= 12 ? 2 : 3, Math.ceil(n / 2) - 1)); q = {n, r:n - m, m}; }   // 選ばない数 m は必ず選ぶ数より少なく（6C3 のような意味のない問題を出さない）
   else { const sc = pick(SCEN), n = ri(sc.n[0], sc.n[1]); let r = ri(sc.r[0], sc.r[1]); if(r === 4 && n > 8) r = 3; r = Math.min(r, n - 1); q = {n, r, sc, text:sc.t(n, r), kind:sc.k}; }
   q.type = type;
   q.answer = (type === 'A' || (type === 'D' && q.kind === 'P')) ? nPr(q.n, q.r) : nCr(q.n, q.r);
@@ -664,9 +693,12 @@ function makeQ(){
   return q;
 }
 const toInt = s => { const t = String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,，\s　]/g, ''); return /^\d+$/.test(t) ? +t : null; };
+// 式の枠はキーボードでも入力できる（数をスペース・*・x・× で区切る）
 function slotHTML(arr, which, ph){
-  return `<span class="slot${Q.act === which && !answered ? ' act' : ''}" data-w="${which}">${arr.length ? arr.join(' × ') : `<span class="ph">${ph}</span>`}</span>`;
+  return `<input class="slot${Q.act === which && !answered ? ' act' : ''}" data-w="${which}" value="${arr.join(' × ')}" placeholder="${ph}" autocomplete="off" ${answered ? 'disabled' : ''}>`;
 }
+const parseFactors = str => String(str).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+  .split(/[^0-9]+/).filter(t => t !== '').map(Number).slice(0, 10);
 function tilesHTML(max){
   let h = '<div class="tiles">';
   for(let i = max; i >= 1; i--) h += `<button class="tile" data-v="${i}">${i}</button>`;
@@ -676,10 +708,10 @@ function renderQ(){
   const q = Q; let h = '';
   const ansBox = `＝ <input class="ans" id="ansIn" inputmode="numeric" autocomplete="off" ${answered ? 'disabled' : ''}>`;
   if(q.type === 'A'){
-    h = `<div class="ptitle">順列の式（${PTS.A}pt）　かける数をタップして式をつくり、答えを出そう</div>
-      <div class="eqline">${PC(q.n, q.r, 'P')} ＝ ${slotHTML(q.num, 'num', 'かける数をタップ')} ${ansBox}</div>${answered ? '' : tilesHTML(q.n)}`;
+    h = `<div class="ptitle">順列の式（${PTS.A}pt）　かける数を入れて式をつくり、答えを出そう</div>
+      <div class="eqline">${PC(q.n, q.r, 'P')} ＝ ${slotHTML(q.num, 'num', '例：5 4 3')} ${ansBox}</div>${answered ? '' : tilesHTML(q.n)}`;
   } else if(q.type === 'B'){
-    h = `<div class="ptitle">組合せの式（${PTS.B}pt）　分子・分母の枠を押してから数をタップ</div>
+    h = `<div class="ptitle">組合せの式（${PTS.B}pt）　分子・分母の式をつくり、答えを出そう</div>
       <div class="eqline">${PC(q.n, q.r, 'C')} ＝ <span class="fracslot">${slotHTML(q.num, 'num', '分子')}<span class="bar"></span>${slotHTML(q.den, 'den', '分母')}</span> ${ansBox}</div>${answered ? '' : tilesHTML(q.n)}`;
   } else if(q.type === 'C'){
     h = `<div class="ptitle">選ばない側で計算（${PTS.C}pt）　そのまま計算すると大変…</div>
@@ -688,23 +720,60 @@ function renderQ(){
   } else {
     h = `<div class="ptitle">順列？組合せ？（${PTS.D}pt）　まず見分けてから計算しよう</div>
       <div class="scen">${q.text}</div>
-      <div class="kind"><button data-k="P" class="${q.pickKind === 'P' ? 'on' : ''}" ${answered ? 'disabled' : ''}>順列</button><button data-k="C" class="${q.pickKind === 'C' ? 'on' : ''}" ${answered ? 'disabled' : ''}>組合せ</button></div>
+      <div class="kind" id="kindBox" tabindex="${answered ? -1 : 0}"><button tabindex="-1" data-k="P" class="${q.pickKind === 'P' ? 'on' : ''}" ${answered ? 'disabled' : ''}>1 順列</button><button tabindex="-1" data-k="C" class="${q.pickKind === 'C' ? 'on' : ''}" ${answered ? 'disabled' : ''}>2 組合せ</button></div>
       <div class="eqline" style="font-size:22px">答え <input class="ans" id="ansIn" inputmode="numeric" autocomplete="off" ${answered ? 'disabled' : ''}> 通り</div>`;
+  }
+  if(!answered){
+    const K = '<p class="keyhelp">キーボードだけでも：';
+    if(q.type === 'A') h += K + '数をスペースか <kbd>*</kbd> で区切って入力（例 5 4 3）→ <kbd>Enter</kbd> で答えの欄へ → <kbd>Enter</kbd> で答え合わせ</p>';
+    else if(q.type === 'B') h += K + '分子（例 5 4）→ <kbd>Enter</kbd> → 分母（例 2 1）→ <kbd>Enter</kbd> → 答え → <kbd>Enter</kbd></p>';
+    else if(q.type === 'C') h += K + '□ に数 → <kbd>Enter</kbd> → 答え → <kbd>Enter</kbd></p>';
+    else h += K + '<kbd>1</kbd> 順列　<kbd>2</kbd> 組合せ　→ 答え → <kbd>Enter</kbd></p>';
   }
   const keep = $('ansIn') ? $('ansIn').value : '', keepM = $('mIn') ? $('mIn').value : '';
   $('prob').innerHTML = h;
   if($('ansIn')) $('ansIn').value = keep;
   if($('mIn')) $('mIn').value = keepM;
-  $('prob').querySelectorAll('.slot').forEach(s => s.onclick = () => { if(answered) return; Q.act = s.dataset.w; renderQ(); });
-  $('prob').querySelectorAll('.tile').forEach(t => t.onclick = () => {
-    if(answered) return;
-    const arr = Q[Q.act];
-    if(t.dataset.v === 'del') arr.pop(); else if(arr.length < 10) arr.push(+t.dataset.v);
-    if(Q.type === 'B' && Q.act === 'num' && Q.num.length === Q.r && t.dataset.v !== 'del') Q.act = 'den';
-    renderQ();
+  const slots = [...$('prob').querySelectorAll('.slot')];
+  slots.forEach(sl => {
+    sl.onfocus = () => { Q.act = sl.dataset.w; slots.forEach(x => x.classList.toggle('act', x === sl)); };
+    sl.oninput = () => { Q[sl.dataset.w] = parseFactors(sl.value); };
+    sl.onblur = () => { if(Q[sl.dataset.w].length) sl.value = Q[sl.dataset.w].join(' × '); };
   });
-  $('prob').querySelectorAll('.kind button').forEach(b => b.onclick = () => { Q.pickKind = b.dataset.k; renderQ(); });
-  $('prob').querySelectorAll('input').forEach(i => i.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); answered ? newQ() : check(); } });
+  $('prob').querySelectorAll('.tile').forEach(t => {
+    t.onmousedown = e => e.preventDefault();   // 枠のフォーカスを外さない
+    t.onclick = () => {
+      if(answered) return;
+      const arr = Q[Q.act];
+      if(t.dataset.v === 'del') arr.pop(); else if(arr.length < 10) arr.push(+t.dataset.v);
+      if(Q.type === 'B' && Q.act === 'num' && Q.num.length === Q.r && t.dataset.v !== 'del') Q.act = 'den';
+      renderQ(); focusSlot(Q.act);
+    };
+  });
+  const setKind = k => { Q.pickKind = k; $('prob').querySelectorAll('.kind button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); };
+  $('prob').querySelectorAll('.kind button').forEach(b => b.onclick = () => { setKind(b.dataset.k); $('ansIn').focus(); });
+  if($('kindBox')) $('kindBox').onkeydown = e => {
+    const k = {'1':'P','p':'P','P':'P','ArrowLeft':'P','2':'C','c':'C','C':'C','ArrowRight':'C'}[e.key];
+    if(k){ e.preventDefault(); setKind(k); if(/^[12pPcC]$/.test(e.key)) $('ansIn').focus(); }
+    else if(e.key === 'Enter' && Q.pickKind){ e.preventDefault(); $('ansIn').focus(); }
+  };
+  // Enter：まだ空の欄があれば次の欄へ、全部入っていれば答え合わせ
+  $('prob').querySelectorAll('input').forEach(i => i.onkeydown = e => {
+    if(e.key !== 'Enter') return;
+    e.preventDefault();
+    if(answered){ newQ(); return; }
+    if(i.classList.contains('slot')) i.onblur();
+    const order = [...$('prob').querySelectorAll('input:not([disabled])')];
+    const next = order.slice(order.indexOf(i) + 1).find(x => x.classList.contains('slot') ? !Q[x.dataset.w].length : x.value.trim() === '');
+    const empty = order.find(x => x.classList.contains('slot') ? !Q[x.dataset.w].length : x.value.trim() === '');
+    if(next) next.focus(); else if(empty && empty !== i) empty.focus(); else check();
+  });
+}
+function focusSlot(w){ const el = $('prob').querySelector(`.slot[data-w="${w}"]`); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+function focusFirst(){
+  if(Q.type === 'D') $('kindBox').focus();
+  else if(Q.type === 'C') $('mIn').focus();
+  else focusSlot('num');
 }
 function hintText(q){
   if(q.type === 'A') return `${q.n}種類の苗を${q.r}つの区画に植えると考えよう。区画①は${q.n}通り、区画②は1つ使ったあとなので…`;
@@ -764,8 +833,9 @@ function newQ(){
   Q = makeQ(); answered = false;
   $('fb').className = 'fb'; $('fb').innerHTML = ''; $('hint').classList.remove('on');
   $('check').style.display = ''; $('hintBtn').style.display = ''; $('nextQ').style.display = 'none';
+  $('prob').innerHTML = '';   // 前の問題の入力を持ちこさない
   renderQ();
-  const f = $('prob').querySelector('#mIn') || (Q.type === 'D' ? null : null); if(f) f.focus();
+  if($('p-prac').classList.contains('on')) focusFirst();
 }
 function status(){
   $('sStreak').textContent = `${streak} 問`;
@@ -792,7 +862,7 @@ function drawCard(L){
   const fresh = ids.filter(i => !S.cards[i]);
   return (fresh.length && Math.random() < .65) ? pick(fresh) : pick(ids);
 }
-let queue = [];
+let queue = [], modalAt = 0;
 function queueDraws(ds){ queue = queue.concat(ds); if(!$('modal').classList.contains('on')) nextDraw(); }
 function nextDraw(){
   const d = queue.shift();
@@ -805,10 +875,16 @@ function nextDraw(){
   $('mOk').style.visibility = 'hidden';
   $('mTip').style.visibility = 'hidden';
   $('mTip').innerHTML = `<div class="tip" style="margin:0">場合の数の豆知識：${CROPS[id].tip}</div>`;
-  $('modal').classList.add('on');
+  $('modal').classList.add('on'); modalAt = Date.now();
 }
 $('flip').onclick = () => { $('flip').classList.add('open'); $('mOk').style.visibility = 'visible'; $('mTip').style.visibility = 'visible'; };
 $('mOk').onclick = nextDraw;
+document.addEventListener('keydown', e => {
+  if(!$('modal').classList.contains('on') || !['Enter',' '].includes(e.key)) return;
+  e.preventDefault();
+  if(Date.now() - modalAt < 400) return;   // 答え合わせの Enter でそのままめくらない
+  if(!$('flip').classList.contains('open')) $('flip').onclick(); else nextDraw();
+});
 
 /* ========== ④ 図鑑 ========== */
 function renderBook(){
@@ -849,6 +925,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   if(t.dataset.tab === 'perm') window.__renderPerm();
   if(t.dataset.tab === 'comb') window.__showComb();
   if(t.dataset.tab === 'book') renderBook();
+  if(t.dataset.tab === 'prac' && !answered) focusFirst();
   history.replaceState(null, '', '#' + t.dataset.tab);
 });
 status(); renderBook(); newQ();
