@@ -127,7 +127,14 @@
   .slot.act, .slot:focus{border-style:solid;border-color:var(--orange-700);background:var(--orange-50);outline:none;}
   .kind{border-radius:999px;padding:2px;}
   .kind:focus{outline:3px solid var(--focus);outline-offset:2px;}
-  .keyhelp{font-size:13px;color:var(--sub);font-weight:700;margin:4px 0 0;}
+  .keyhelp{font-size:14px;color:var(--sub);font-weight:700;margin:6px 0 0;background:#F8FAFC;border-radius:8px;padding:4px 10px;display:inline-block;}
+  .howto{margin-bottom:var(--sp-2);padding:10px var(--sp-3);}
+  .howto summary{cursor:pointer;font-weight:900;font-size:15px;color:var(--orange-900);}
+  .howgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-top:6px;}
+  @media (max-width:800px){ .howgrid{grid-template-columns:1fr;} }
+  .howto .hh{margin:0;font-size:14px;font-weight:900;}
+  .howto ul{margin:4px 0 0;padding-left:1.2em;font-size:14px;line-height:1.8;}
+  .howto kbd{display:inline-block;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-family:inherit;font-size:12px;background:#fff;margin:0 1px;line-height:1.5;}
   .keyhelp kbd{display:inline-block;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-family:inherit;font-size:12px;background:#fff;margin:0 1px;}
   .fracslot{display:inline-flex;flex-direction:column;align-items:center;gap:3px;}
   .fracslot .bar{width:100%;height:3px;background:var(--ink);border-radius:2px;}
@@ -271,6 +278,28 @@
         <div class="chips" id="tchips"></div>
       </div>
     </div>
+    <details class="card howto" id="howto" open>
+      <summary>入力のしかた（タップでも、キーボードだけでも）</summary>
+      <div class="howgrid">
+        <div>
+          <p class="hh">式をつくる（順列の式・組合せの式）</p>
+          <ul>
+            <li><b>タップ：</b>枠を押して選び、下の数字ボタンを押す。まちがえたら「⌫ 1つ消す」。</li>
+            <li><b>キーボード：</b>枠に数をスペースか <kbd>*</kbd> で区切って打つ（例 <kbd>5</kbd> <kbd>Space</kbd> <kbd>4</kbd> <kbd>Space</kbd> <kbd>3</kbd> → 5 × 4 × 3）。</li>
+            <li>組合せは <b>分子</b>（並べた数）→ <b>分母</b>（ダブりの数）の順に入れる。</li>
+          </ul>
+        </div>
+        <div>
+          <p class="hh">進め方</p>
+          <ul>
+            <li><kbd>Enter</kbd>：次の欄へ進む。全部入っていれば答え合わせ。答え合わせのあとは次の問題へ。</li>
+            <li><kbd>Tab</kbd>：次の欄へ　<kbd>Shift</kbd>＋<kbd>Tab</kbd>：前の欄へ（書き直したいとき）</li>
+            <li>文章題：<kbd>1</kbd> で順列、<kbd>2</kbd> で組合せを選ぶ → 答えを入れて <kbd>Enter</kbd>。</li>
+            <li>カードが出たら：<kbd>Enter</kbd> でめくる → もう一度 <kbd>Enter</kbd> で図鑑にしまう。</li>
+          </ul>
+        </div>
+      </div>
+    </details>
     <div class="card">
       <div class="prob" id="prob"></div>
       <div class="hintbox" id="hint"></div>
@@ -724,7 +753,7 @@ function renderQ(){
       <div class="eqline" style="font-size:22px">答え <input class="ans" id="ansIn" inputmode="numeric" autocomplete="off" ${answered ? 'disabled' : ''}> 通り</div>`;
   }
   if(!answered){
-    const K = '<p class="keyhelp">キーボードだけでも：';
+    const K = '<p class="keyhelp">⌨ 入力：';
     if(q.type === 'A') h += K + '数をスペースか <kbd>*</kbd> で区切って入力（例 5 4 3）→ <kbd>Enter</kbd> で答えの欄へ → <kbd>Enter</kbd> で答え合わせ</p>';
     else if(q.type === 'B') h += K + '分子（例 5 4）→ <kbd>Enter</kbd> → 分母（例 2 1）→ <kbd>Enter</kbd> → 答え → <kbd>Enter</kbd></p>';
     else if(q.type === 'C') h += K + '□ に数 → <kbd>Enter</kbd> → 答え → <kbd>Enter</kbd></p>';
@@ -850,6 +879,8 @@ function status(){
 $('tchips').innerHTML = TYPES.map(t => `<button class="chip${t.id === mode ? ' on' : ''}" data-m="${t.id}">${t.label}</button>`).join('');
 $('tchips').querySelectorAll('.chip').forEach(c => c.onclick = () => { mode = c.dataset.m; $('tchips').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); newQ(); });
 $('check').onclick = check;
+try{ if(localStorage.getItem('mathsite.permcomb.howto') === 'closed') $('howto').open = false; }catch(e){}
+$('howto').addEventListener('toggle', () => { try{ localStorage.setItem('mathsite.permcomb.howto', $('howto').open ? 'open' : 'closed'); }catch(e){} });
 $('nextQ').onclick = newQ;
 $('hintBtn').onclick = () => { $('hint').innerHTML = 'ヒント：' + hintText(Q); $('hint').classList.add('on'); };
 
