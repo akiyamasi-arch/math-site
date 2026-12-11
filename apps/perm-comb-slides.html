@@ -297,8 +297,8 @@
   <div class="grid2">
     <div class="qs">
       <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text"><span class="pc"><sub>7</sub>P<sub>3</sub></span> を計算しよう</span><button class="reveal">答え</button></div><div class="q-ans">7 から1ずつ減らして3個かける：7×6×5 ＝ 210</div></div>
-      <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text">園芸部員6人から、部長・副部長・会計を1人ずつ選ぶ</span><button class="reveal">答え</button></div><div class="q-ans">役がちがう＝順番がある：<span class="pc"><sub>6</sub>P<sub>3</sub></span> ＝ 6×5×4 ＝ 120（通り）</div></div>
-      <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text">8種類の苗から4種類を選び、区画①〜④に植える</span><button class="reveal">答え</button></div><div class="q-ans"><span class="pc"><sub>8</sub>P<sub>4</sub></span> ＝ 8×7×6×5 ＝ 1680（通り）</div></div>
+      <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text">6人の部員から、部長・副部長・会計を1人ずつ選ぶ</span><button class="reveal">答え</button></div><div class="q-ans">役がちがう＝順番がある：<span class="pc"><sub>6</sub>P<sub>3</sub></span> ＝ 6×5×4 ＝ 120（通り）</div></div>
+      <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text">異なる8冊の本から4冊を選び、本棚に1列に並べる</span><button class="reveal">答え</button></div><div class="q-ans"><span class="pc"><sub>8</sub>P<sub>4</sub></span> ＝ 8×7×6×5 ＝ 1680（通り）</div></div>
       <div class="q"><div class="q-top"><span class="q-num">4</span><span class="q-text">5つのビニールハウスに、5種類の野菜を1種類ずつ割り当てる</span><button class="reveal">答え</button></div><div class="q-ans"><span class="pc"><sub>5</sub>P<sub>5</sub></span> ＝ 5! ＝ 5×4×3×2×1 ＝ 120（通り）</div></div>
     </div>
     <div class="points">
@@ -402,7 +402,7 @@
       <div class="q"><div class="q-top"><span class="q-num">1</span><span class="q-text"><span class="pc"><sub>7</sub>C<sub>2</sub></span> を計算しよう</span><button class="reveal">答え</button></div><div class="q-ans"><span class="frac"><span>7×6</span><span class="bar"></span><span>2×1</span></span> ＝ 21</div></div>
       <div class="q"><div class="q-top"><span class="q-num">2</span><span class="q-text">8種類の野菜の種から、3種類を選んで買う</span><button class="reveal">答え</button></div><div class="q-ans"><span class="pc"><sub>8</sub>C<sub>3</sub></span> ＝ <span class="frac"><span>8×7×6</span><span class="bar"></span><span>3×2×1</span></span> ＝ 56（通り）</div></div>
       <div class="q"><div class="q-top"><span class="q-num">3</span><span class="q-text"><span class="pc"><sub>10</sub>C<sub>8</sub></span> を楽に計算しよう</span><button class="reveal">答え</button></div><div class="q-ans">8個選ぶ ＝ 選ばない2個を決める：<span class="pc"><sub>10</sub>C<sub>2</sub></span> ＝ <span class="frac"><span>10×9</span><span class="bar"></span><span>2×1</span></span> ＝ 45</div></div>
-      <div class="q"><div class="q-top"><span class="q-num">4</span><span class="q-text">6人から収穫祭の係を2人選ぶ。<br>係が「リーダー・サブ」なら？</span><button class="reveal">答え</button></div><div class="q-ans">係2人：<span class="pc"><sub>6</sub>C<sub>2</sub></span> ＝ 15。リーダー・サブ：<span class="pc"><sub>6</sub>P<sub>2</sub></span> ＝ 30。<br>ちょうど 2! ＝ 2 倍（選んでから並べる）。</div></div>
+      <div class="q"><div class="q-top"><span class="q-num">4</span><span class="q-text">6人から掃除当番を2人選ぶ。<br>「リーダー・サブ」を決めるなら？</span><button class="reveal">答え</button></div><div class="q-ans">当番2人：<span class="pc"><sub>6</sub>C<sub>2</sub></span> ＝ 15。リーダー・サブ：<span class="pc"><sub>6</sub>P<sub>2</sub></span> ＝ 30。<br>ちょうど 2! ＝ 2 倍（選んでから並べる）。</div></div>
     </div>
     <div class="points">
       <div class="pt"><span class="lab ink">分子</span><span class="txt">順番をつけて数えたら？<br><span class="sub">→ <span class="pc"><sub><i>n</i></sub>P<sub><i>r</i></sub></span>（<i class="v">n</i> から1ずつ減らして <i class="v">r</i> 個）</span></span></div>
@@ -777,12 +777,12 @@ const setNames = key => key.split(',').map(i => `<b style="color:${ITEMS[i].c}">
 /* ---------- 13 見分け ---------- */
 (function(){
   const Q = [
+    ['7人の中から、委員長と副委員長を1人ずつ選ぶ', 'P', `役がちがう → 順列：${PC(7,2,'P')} ＝ 7×6 ＝ 42`],
+    ['7人の中から、委員を2人選ぶ', 'C', `2人とも同じ「委員」→ 組合せ：${PC(7,2,'C')} ＝ ${FR('7×6','2×1')} ＝ 21`],
+    ['正八角形の8個の頂点のうち3個を結んで、三角形をつくる', 'C', `頂点の順番を変えても同じ三角形 → 組合せ：${PC(8,3,'C')} ＝ ${FR('8×7×6','3×2×1')} ＝ 56`],
+    ['1〜9の数字が書かれた9枚のカードから3枚を取り出して並べ、3けたの整数をつくる', 'P', `百の位・十の位・一の位がある → 順列：${PC(9,3,'P')} ＝ 9×8×7 ＝ 504`],
     ['6種類の花の苗から3種類を選び、花壇の左・中・右に1つずつ植える', 'P', `左・中・右の場所がある → 順列：${PC(6,3,'P')} ＝ 6×5×4 ＝ 120`],
-    ['6種類の花の苗から3種類を選んで、寄せ植えの鉢を1つ作る', 'C', `鉢の中の順番はない → 組合せ：${PC(6,3,'C')} ＝ ${FR('6×5×4','3×2×1')} ＝ 20`],
-    ['園芸部員8人から、班長・副班長・会計を1人ずつ選ぶ', 'P', `役がちがう → 順列：${PC(8,3,'P')} ＝ 8×7×6 ＝ 336`],
-    ['園芸部員8人から、収穫祭の実行委員を3人選ぶ', 'C', `3人とも同じ「委員」→ 組合せ：${PC(8,3,'C')} ＝ ${FR('8×7×6','3×2×1')} ＝ 56`],
-    ['7頭の牛から2頭を選んで、品評会に出す', 'C', `選ぶだけ → 組合せ：${PC(7,2,'C')} ＝ ${FR('7×6','2×1')} ＝ 21`],
-    ['7頭の牛から2頭を選んで、品評会の出場順（1番目・2番目）を決める', 'P', `順番がある → 順列：${PC(7,2,'P')} ＝ 7×6 ＝ 42`]
+    ['6種類の花の苗から、寄せ植えにする3種類を決める', 'C', `3種類を決めるだけ → 組合せ：${PC(6,3,'C')} ＝ ${FR('6×5×4','3×2×1')} ＝ 20`]
   ];
   $('judge').innerHTML = Q.map(([t, a, ex], i) => `<div class="jq" data-a="${a}"><div class="jt">${i+1}．${t}</div><div class="jrow"><button class="jb" data-v="P">順列</button><button class="jb" data-v="C">組合せ</button><span class="mark"></span><button class="reveal">答え</button></div><div class="ja">${ex}</div></div>`).join('');
   $('judge').querySelectorAll('.jq').forEach(q => {
