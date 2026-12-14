@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【探究】切る・ボール・ドーム ― 多面体のふしぎな「12」｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+  :root{
+    --orange-50:#FFEEE2; --orange-100:#FFDFCA; --orange-400:#FF8D44;
+    --orange-700:#E25100; --orange-800:#C74700; --orange-900:#AC3E00;
+    --ink:#1E293B; --sub:#475569; --line:#D9DEE6; --line-strong:#B9C2CF;
+    --bg:#FBFBFA; --card:#FFFFFF; --focus:#FFD866;
+    --blue:#1D4ED8; --green:#15803D; --red:#B91C1C;
+    --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-6:48px;
+    --radius-sm:4px; --radius-md:8px; --radius-pill:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;}
+  a{color:var(--orange-800);}
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .brand-bar{height:6px;background:var(--orange-700);}
+  .site-header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--sp-2);}
+  .site-header .inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;}
+  .site-title{margin:0;font-size:18px;font-weight:700;}
+  .site-title a{color:var(--ink);text-decoration:none;}
+  .back-link{font-size:14px;font-weight:700;}
+  .wrap{max-width:1180px;margin:0 auto;padding:var(--sp-3) var(--sp-2) var(--sp-6);}
+  h1{margin:0 0 4px;font-size:26px;line-height:1.4;}
+  .badge{display:inline-block;background:var(--ink);color:#fff;font-size:13px;padding:1px 10px;border-radius:var(--radius-pill);vertical-align:middle;margin-right:6px;}
+  .lead{margin:0 0 var(--sp-2);color:var(--sub);font-size:15px;}
+  @media (max-width:600px){ h1{font-size:22px;} }
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);}
+  @media (max-width:600px){ .card{padding:var(--sp-2) 12px;} }
+  .section-title{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 var(--sp-1);}
+  .btn{border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:8px 14px;border-radius:var(--radius-pill);font-size:15px;cursor:pointer;font-family:inherit;min-height:40px;}
+  .btn:hover{border-color:var(--orange-800);background:var(--orange-50);}
+  .btn:disabled{opacity:.35;cursor:default;}
+  .btn.primary{background:var(--orange-800);color:#fff;border-color:var(--orange-800);font-weight:700;}
+  .btn.primary:hover{background:var(--orange-900);}
+  .btn.on{background:var(--orange-50);border-color:var(--orange-800);font-weight:700;}
+  .btn.small{padding:3px 10px;min-height:32px;font-size:13px;}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-2);}
+  .tab{flex:1 1 150px;border:2px solid var(--orange-800);background:#fff;color:var(--orange-800);padding:8px 10px;border-radius:var(--radius-md);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .tab small{display:block;font-size:12px;font-weight:400;}
+  .tab.on{background:var(--orange-800);color:#fff;}
+  .tab .done{color:var(--green);}
+  .tab.on .done{color:#bbf7d0;}
+
+  .main-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);align-items:start;}
+  .main-grid.solo{grid-template-columns:1fr;}
+  .main-grid.solo .viewer{display:none;}
+  @media (max-width:900px){ .main-grid{grid-template-columns:1fr;} }
+  .viewer{position:sticky;top:8px;z-index:5;}
+  #fig{width:100%;height:auto;max-height:calc(100vh - 230px);display:block;touch-action:none;cursor:grab;background:#fbfcfe;border-radius:var(--radius-md);user-select:none;}
+  #fig.drag{cursor:grabbing;}
+  .vctrl{margin-top:6px;font-size:14px;}
+  .vctrl .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;}
+  .vctrl .row > .lab{font-size:12px;font-weight:700;color:var(--sub);min-width:84px;}
+  .vctrl input[type=range]{flex:1 1 140px;accent-color:var(--orange-800);min-width:120px;}
+  .vctrl .val{font-size:13px;color:var(--sub);min-width:70px;}
+  .chk{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+  .chk span{font-size:12px;border:1px solid var(--line);border-radius:var(--radius-pill);padding:1px 8px;color:#94a3b8;background:#fff;}
+  .chk span.got{border-color:var(--green);color:var(--green);background:#f0fdf4;font-weight:700;}
+  .chk span.got::before{content:"✓ ";}
+  .vhint{font-size:12px;color:var(--sub);}
+  @media (max-width:900px){
+    .viewer{top:0;padding:6px 8px;box-shadow:0 4px 10px rgba(15,23,42,.12);}
+    #fig{max-height:28vh;}
+    .vctrl{font-size:12px;margin-top:2px;}
+    .vctrl .row{margin:2px 0;}
+    .vctrl .btn{padding:2px 8px;min-height:28px;font-size:12px;}
+    .vctrl .row > .lab{min-width:0;}
+  }
+
+  .intro{background:#fffaf5;border:1px solid var(--orange-100);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:12px;font-size:15px;}
+  .intro b{color:var(--orange-900);}
+  .q{border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:12px;background:#fff;}
+  .q.solved{border-color:#86efac;}
+  .q .qh{font-weight:700;font-size:16px;margin-bottom:6px;}
+  .q .qno{display:inline-block;background:var(--orange-800);color:#fff;border-radius:var(--radius-pill);font-size:13px;padding:0 10px;margin-right:6px;}
+  .q.solved .qno{background:var(--green);}
+  .q .qno.free{background:var(--sub);}
+  .frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:16px;}
+  input.num{font-size:18px;width:78px;padding:5px 8px;border:1.5px solid var(--line-strong);border-radius:var(--radius-md);text-align:center;font-family:inherit;}
+  input.num.ok{border-color:var(--green);background:#f0fdf4;}
+  input.num.ng{border-color:var(--red);background:#fef2f2;}
+  input.txt{font-size:15px;padding:5px 8px;border:1px solid var(--line-strong);border-radius:var(--radius-md);font-family:inherit;}
+  .mk{font-weight:800;font-size:18px;min-width:20px;}
+  .mk.ok{color:var(--green);} .mk.ng{color:var(--red);}
+  .pred{font-size:14px;color:var(--sub);}
+  .qbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .hints{margin-top:6px;display:flex;flex-direction:column;gap:6px;}
+  .hint{background:#f1f5f9;border-left:4px solid var(--blue);padding:6px 10px;border-radius:4px;font-size:15px;}
+  .hint b{color:var(--blue);}
+  .fb{margin:6px 0 0;font-weight:700;font-size:15px;}
+  .fb.ok{color:var(--green);} .fb.ng{color:var(--red);}
+  .reason{margin-top:8px;padding:10px 12px;border:2px dashed var(--orange-400);border-radius:var(--radius-md);background:#fffaf5;}
+  .reason .rp{font-weight:700;font-size:15px;margin-bottom:4px;}
+  textarea{width:100%;min-height:84px;font-size:15px;font-family:inherit;padding:8px;border:1px solid var(--line-strong);border-radius:var(--radius-md);resize:vertical;line-height:1.6;}
+  .model{margin-top:8px;padding:10px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--radius-md);font-size:15px;line-height:1.85;}
+  .model .t{font-weight:700;color:var(--green);font-size:13px;}
+  .small-note{font-size:12px;color:var(--sub);}
+  .bridge{margin-top:8px;padding:10px 14px;border-radius:var(--radius-md);background:linear-gradient(135deg,#fff3ea,#fff);border:1.5px solid var(--orange-800);font-weight:700;}
+
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25;margin:0 2px;}
+  .frac .num, .frac .den{padding:0 4px;white-space:nowrap;}
+  .neg{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;white-space:nowrap;}
+  .frac .bar{display:block;width:100%;height:2px;background:currentColor;margin:2px 0;}
+
+  .sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;}
+  .sum-grid label{font-size:12px;font-weight:700;color:var(--sub);display:block;}
+  .sum-grid input{width:100%;}
+  pre.out{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;font-family:inherit;font-size:14px;line-height:1.7;max-height:60vh;overflow:auto;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=mathA&u=zukei-seishitsu">← 単元ページに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1><span class="badge">探究</span>切る・ボール・ドーム ― 多面体のふしぎな「12」</h1>
+  <p class="lead">立体を「切る」ところから始めて、サッカーボールの形の秘密、ドーム型ハウスの材料の見積もりへと進みます。これまでに学んだこと（空間の平面、正多面体、かしこい数え方、オイラーの多面体定理）を使って、自分で答えと理由を見つけよう。行き詰まったらヒントを1つずつ開けます。</p>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-ch="1">第1章　切る<small>切り口は何角形まで？</small></button>
+    <button class="tab" data-ch="2">第2章　ボール<small>五角形はなぜ12枚？</small></button>
+    <button class="tab" data-ch="3">第3章　ドーム<small>ハウスの材料を見積もる</small></button>
+    <button class="tab" data-ch="4">まとめ・提出<small>答えと理由をコピー</small></button>
+  </div>
+
+  <div class="main-grid" id="mainGrid">
+    <div class="card viewer">
+      <svg id="fig" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="vctrl" id="vctrl"></div>
+    </div>
+    <div id="panel"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fracHTML = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="bar"></span><span class="den">${d}</span></span>`;
+  const mathHTML = s => String(s).replace(/(−?)\{([^|{}]+)\|([^|{}]+)\}/g, (_, m, n, d) => m ? `<span class="neg">−${fracHTML(n, d)}</span>` : fracHTML(n, d));
+
+  // ---------- ベクトル ----------
+  const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+  const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const mul = (a, k) => [a[0]*k, a[1]*k, a[2]*k];
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const len = a => Math.hypot(a[0], a[1], a[2]);
+  const unit = a => mul(a, 1 / len(a));
+  const PHI = (1 + Math.sqrt(5)) / 2;
+  const apply = (M, p) => [dot(M[0], p), dot(M[1], p), dot(M[2], p)];
+  const mm = (A, B) => A.map(row => [0, 1, 2].map(j => row[0] * B[0][j] + row[1] * B[1][j] + row[2] * B[2][j]));
+  const Rx = a => [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]];
+  const Ry = a => [[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]];
+
+  // ---------- 立体をつくる ----------
+  // 面の頂点番号の並びから、法線・中心・辺・頂点の次数を求める
+  function finish(P, idxs){
+    const faces = idxs.map(idx => {
+      const c = mul(idx.map(k => P[k]).reduce(add), 1 / idx.length);
+      let n = [0, 0, 0];
+      idx.forEach((k, j) => { const a = P[k], b = P[idx[(j + 1) % idx.length]]; n = add(n, cross(a, b)); });
+      n = unit(n);
+      if(dot(n, c) < 0){ n = mul(n, -1); idx = idx.slice().reverse(); }
+      return { idx, n, c };
+    });
+    const em = new Map();
+    faces.forEach((f, fi) => f.idx.forEach((a, j) => { const b = f.idx[(j + 1) % f.idx.length]; const k = Math.min(a, b) + '-' + Math.max(a, b); if(!em.has(k)) em.set(k, { a: Math.min(a, b), b: Math.max(a, b), faces: [] }); em.get(k).faces.push(fi); }));
+    const edges = [...em.values()];
+    const deg = P.map(() => 0); edges.forEach(e => { deg[e.a]++; deg[e.b]++; });
+    const used = P.map(() => false); faces.forEach(f => f.idx.forEach(k => used[k] = true));
+    return { P, faces, edges, deg, used };
+  }
+  function normalize(P){
+    const cen = mul(P.reduce(add), 1 / P.length); P = P.map(p => sub(p, cen));
+    const r = Math.max(...P.map(len)); return P.map(p => mul(p, 1 / r));
+  }
+  function dedupe(P){ const out = [], keys = new Set(); P.forEach(p => { const k = p.map(x => Math.round(x * 1e5)).join(','); if(!keys.has(k)){ keys.add(k); out.push(p); } }); return out; }
+  function hullFaces(P){
+    const faces = [], seen = new Set(), N = P.length, eps = 1e-6;
+    for(let i = 0; i < N; i++) for(let j = i + 1; j < N; j++) for(let k = j + 1; k < N; k++){
+      let n = cross(sub(P[j], P[i]), sub(P[k], P[i]));
+      if(len(n) < eps) continue;
+      n = unit(n); let d = dot(n, P[i]); let pos = 0, neg = 0;
+      for(let m = 0; m < N; m++){ const s = dot(n, P[m]) - d; if(s > eps) pos++; else if(s < -eps) neg++; if(pos && neg) break; }
+      if(pos && neg) continue;
+      if(pos){ n = mul(n, -1); d = -d; }
+      const key = n.map(x => Math.round(x * 1e4)).join(',');
+      if(seen.has(key)) continue; seen.add(key);
+      const idx = []; for(let m = 0; m < N; m++) if(Math.abs(dot(n, P[m]) - d) < eps) idx.push(m);
+      const c = mul(idx.map(m => P[m]).reduce(add), 1 / idx.length);
+      const u = unit(sub(P[idx[0]], c)), w = cross(n, u);
+      idx.sort((a, b) => Math.atan2(dot(sub(P[a], c), w), dot(sub(P[a], c), u)) - Math.atan2(dot(sub(P[b], c), w), dot(sub(P[b], c), u)));
+      faces.push(idx);
+    }
+    return faces;
+  }
+  const fromHull = P => { P = normalize(dedupe(P)); return finish(P, hullFaces(P)); };
+  function icosaPts(){
+    const a = []; for(const s of [-1, 1]) for(const t of [-1, 1]){ a.push([0, s, t * PHI]); a.push([s, t * PHI, 0]); a.push([t * PHI, 0, s]); }
+    const M = Rx(-Math.atan(PHI));   // 頂点の1つを真上に
+    return a.map(p => apply(M, p));
+  }
+  const CACHE = {};
+  function solid(key){
+    if(CACHE[key]) return CACHE[key];
+    let g;
+    if(key === 'cube'){ const a = []; for(const x of [-1, 1]) for(const y of [-1, 1]) for(const z of [-1, 1]) a.push([x, y, z]); g = fromHull(a); }
+    else if(key === 'octa') g = fromHull([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]);
+    else if(key === 'icosa') g = fromHull(icosaPts());
+    else if(key.startsWith('trunc:')) { const m = +key.slice(6); g = truncIcosa(m === 333 ? 1 / 3 : m / 1000); }
+    else if(key.startsWith('geo:')) g = geodesic(+key.slice(4));
+    else if(key.startsWith('gp:')) g = dualOf(solid('geo:' + key.slice(3)));
+    else if(key.startsWith('dome:')) g = halfOf(solid('geo:' + key.slice(5)));
+    CACHE[key] = g; return g;
+  }
+  // 正二十面体の角を、辺の t の位置で切り落とす
+  function truncIcosa(t){
+    if(t < 0.001) return solid('icosa');
+    const I = solid('icosa'), P = [];
+    I.edges.forEach(e => { const a = I.P[e.a], b = I.P[e.b], d = sub(b, a); P.push(add(a, mul(d, t))); P.push(add(a, mul(d, 1 - t))); });
+    return fromHull(P);
+  }
+  // 正二十面体の三角形を n 分割して球にふくらませる（ジオデシック・ドーム）
+  function geodesic(n){
+    const I = solid('icosa'), P = [], map = new Map(), tris = [];
+    const id = p => { const q = unit(p); const k = q.map(x => Math.round(x * 1e5)).join(','); if(!map.has(k)){ map.set(k, P.length); P.push(q); } return map.get(k); };
+    I.faces.forEach(f => {
+      const [A, B, C] = f.idx.map(k => I.P[k]);
+      const pt = (i, j) => id(add(A, add(mul(sub(B, A), i / n), mul(sub(C, A), j / n))));
+      for(let i = 0; i < n; i++) for(let j = 0; j < n - i; j++){
+        tris.push([pt(i, j), pt(i + 1, j), pt(i, j + 1)]);
+        if(i + j < n - 1) tris.push([pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)]);
+      }
+    });
+    return finish(P, tris);
+  }
+  // 双対（頂点 ⇔ 面 を入れかえる）：ドームの金具がボールの面になる
+  function dualOf(g){
+    const Q = g.faces.map(f => mul(f.n, 1 / dot(f.n, g.P[f.idx[0]])));
+    const faces = g.P.map((v, vi) => {
+      const inc = []; g.faces.forEach((f, fi) => { if(f.idx.indexOf(vi) >= 0) inc.push(fi); });
+      const nv = unit(v), u = unit(sub(Q[inc[0]], mul(nv, dot(nv, Q[inc[0]])))), w = cross(nv, u);
+      return inc.sort((a, b) => Math.atan2(dot(Q[a], w), dot(Q[a], u)) - Math.atan2(dot(Q[b], w), dot(Q[b], u)));
+    });
+    const r = Math.max(...Q.map(len));
+    return finish(Q.map(p => mul(p, 1 / r)), faces);
+  }
+  function halfOf(g){
+    const idxs = g.faces.filter(f => f.c[1] > -0.12).map(f => f.idx);
+    return finish(g.P, idxs);
+  }
+
+  // ---------- 見る向き ----------
+  let R = mm(Rx(0.38), Ry(-0.42));
+  const VIEWS = { 1: [0.38, -0.42], 2: [0.3, -0.3], 3: [0.32, -0.25] };
+  function resetView(){ const v = VIEWS[ch] || VIEWS[1]; R = mm(Rx(v[0]), Ry(v[1])); }
+  const rot = p => apply(R, p);
+  const S = 175, OX = 300, OY = 235;
+  const scr = q => [OX + S * q[0], OY - S * q[1]];
+  const P2 = q => scr(q).map(x => x.toFixed(1)).join(',');
+  let out = [];
+  function line(a, b, c, w, dash, op){ const [x1, y1] = scr(a), [x2, y2] = scr(b); out.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''} ${op != null ? `opacity="${op}"` : ''}/>`); }
+  function caption(s){ if(s) out.push(`<text x="300" y="484" text-anchor="middle" font-size="24" font-weight="700" fill="#AC3E00" paint-order="stroke" stroke="#fff" stroke-width="5">${s}</text>`); }
+  const FACE_COL = { 3:'#F97316', 4:'#2563EB', 5:'#16A34A', 6:'#9333EA' };
+
+  function drawPlain(g, o){
+    o = o || {};
+    const RP = g.P.map(rot);
+    const front = g.faces.map(f => rot(f.n)[2] > 1e-9);
+    const col = f => o.color || FACE_COL[f.idx.length] || '#64748b';
+    const thin = g.faces.length > 60;
+    g.faces.forEach((f, i) => { if(!front[i]) out.push(`<polygon points="${f.idx.map(k => P2(RP[k])).join(' ')}" fill="${col(f)}" fill-opacity="${o.backOp != null ? o.backOp : .05}"/>`); });
+    g.edges.forEach(e => { if(e.faces.every(fi => !front[fi])) line(RP[e.a], RP[e.b], '#94a3b8', thin ? 1 : 1.6, thin ? '' : '6 5', thin ? .45 : 1); });
+    g.faces.forEach((f, i) => { if(front[i]) out.push(`<polygon points="${f.idx.map(k => P2(RP[k])).join(' ')}" fill="${col(f)}" fill-opacity="${o.frontOp || .2}"/>`); });
+    g.edges.forEach(e => { if(e.faces.some(fi => front[fi])) line(RP[e.a], RP[e.b], '#1E293B', thin ? 1.6 : 2.4); });
+    if(o.dots) RP.forEach((q, i) => {
+      if(!g.used[i]) return;
+      const vis = g.faces.some((f, fi) => front[fi] && f.idx.indexOf(i) >= 0);
+      const [x, y] = scr(q);
+      if(o.degColor){
+        const five = g.deg[i] === 5 && !(o.rim && o.rim[i]);
+        out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${five ? 7 : 3.5}" fill="${five ? '#DC2626' : '#2563EB'}" stroke="#fff" stroke-width="1" opacity="${vis ? 1 : .3}"/>`);
+      } else out.push(vis ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o.r || 4.5}" fill="#1E293B"/>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`);
+    });
+  }
+
+  // ======================================================
+  // 状態（このブラウザにだけ一時保存）
+  // ======================================================
+  const KEY = 'polyhedra-inquiry-v1';
+  let st = { a: {}, name: { kumi: '', ban: '', nm: '' }, shapes: {} };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s && s.a) st = Object.assign(st, s); } catch(e){}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
+  const A = id => st.a[id] || (st.a[id] = { v: {}, ok: false, hints: 0, reason: '', pred: '', model: false });
+  let ch = 1;
+
+  // ======================================================
+  // 問い
+  // ======================================================
+  const QS = [
+    // ---- 第1章 ----
+    { id:'c1', ch:1, no:'問1',
+      text:'立方体（とうふ）を平面でまっすぐ1回切ります。切り口は最大で何角形になるでしょう？ 左の図で切る向きと位置を変えて、いろいろな切り口を作ってみよう。',
+      fields:[ { k:'n', pre:'最大で', unit:'角形', ans:6 } ],
+      hints:[ '切り口の多角形の「辺」は、立方体のどこにできているかな？ 図をよく見よう。',
+              '切り口の1本の辺は、立方体の1つの面の上にある。では、1つの面の上に、切り口の辺は何本できる？',
+              '平面と平面が交わると1本の直線になる。だから1つの面には切り口の辺は1本だけ。立方体の面は何枚？' ],
+      rp:'なぜ七角形以上はできないのか、説明しよう。',
+      model:'切り口の辺は、それぞれ立方体のどれか1つの面の上にできる。1つの面と切る平面の交わりは1本の直線なので、1つの面には切り口の辺は1本しかできない。立方体の面は6枚だから、切り口は最大で<b>六角形</b>。七角形以上はできない。' },
+    { id:'c2', ch:1, no:'問2',
+      text:'立体の「角（頂点）」を1つだけ小さく切り落とします。切り口は何角形になるでしょう？ 左の図で立体を変えて「角を1つ切る」をおしてみよう。',
+      fields:[ { k:'cube', pre:'立方体', unit:'角形', ans:3 }, { k:'octa', pre:'正八面体', unit:'角形', ans:4 }, { k:'icosa', pre:'正二十面体', unit:'角形', ans:5 } ],
+      hints:[ '切り口の辺は、切り落とした頂点のまわりの面の上にできる。',
+              '問1と同じで、1つの面には切り口の辺が1本。頂点のまわりに面は何枚ある？',
+              '1つの頂点に集まる面の数は、立方体は3、正八面体は4、正二十面体は5。' ],
+      rp:'切り口の角の数と、立体のどんな数が同じになるのか、理由も書こう。',
+      model:'頂点のまわりの面1枚ごとに、切り口の辺が1本できる。だから切り口は「<b>1つの頂点に集まる面の数</b>」角形になる（立方体3、正八面体4、正二十面体5）。正二十面体の12個の角を全部切り落とすと、五角形の切り口が12個できる…これが第2章につながる。' },
+    { id:'c3', ch:1, no:'発展', free:true,
+      text:'立方体の切り口で「正五角形」を作ることはできるでしょうか？ 左の図で試しながら考えて、自分の考えを書こう。',
+      rp:'できる？ できない？ その理由は？（ヒント：立方体には平行な面が3組ある。平行な2つの面を1つの平面で切ると、2本の切り口の線はどうなる？）',
+      model:'作れない。五角形の切り口は、立方体の6つの面のうち5つの面の上に辺をもつ。平行な面は3組なので、5つの面の中には平行な面が2組まるごと入っている。平行な2つの面を1つの平面で切ると切り口の線は平行になるから、切り口の五角形には<b>平行な辺が2組</b>できる。正五角形には平行な辺がないので、正五角形にはならない。' },
+    // ---- 第2章 ----
+    { id:'b1', ch:2, no:'問3',
+      text:'左の図の正二十面体の12個の角を、辺を3等分する位置（スライダーの「3等分」）で切り落とすと、サッカーボールの形になります。五角形と六角形は、それぞれ何枚あるでしょう？',
+      fields:[ { k:'p', pre:'五角形', unit:'枚', ans:12 }, { k:'h', pre:'六角形', unit:'枚', ans:20 } ],
+      hints:[ '五角形はどこからできた？ 問2で、正二十面体の角を切った切り口は何角形だった？',
+              '五角形は、切り落とした角1つにつき1枚。正二十面体の頂点の数は？',
+              '六角形は、もとの正三角形の面の3つの角が切られてできる。もとの面は何枚？' ],
+      rp:'五角形と六角形がそれぞれその枚数になる理由を書こう。',
+      model:'五角形は切り落とした角の切り口なので、正二十面体の頂点の数と同じ <b>12枚</b>。六角形は、もとの正三角形の面の角が3つとも切られてできるので、もとの面の数と同じ <b>20枚</b>。' },
+    { id:'b2', ch:2, no:'問4',
+      text:'このサッカーボール型の立体の、頂点の数と辺の数を求めよう。（どの頂点にも面が3枚集まっています）',
+      fields:[ { k:'v', pre:'頂点', unit:'個', ans:60 }, { k:'e', pre:'辺', unit:'本', ans:90 } ],
+      hints:[ '「かしこい数え方」を使おう。面をバラバラにすると、角は全部でいくつ？',
+              '角の合計は 5×12＋6×20 ＝ 180 個。',
+              '頂点は1つに3個ずつ角が集まるから 180÷3、辺は2本ずつ重なるから 180÷2。' ],
+      rp:'どう計算したか、考え方を書こう。',
+      model:'面をバラバラにすると、角は 5×12＋6×20 ＝ 180 個。どの頂点にも角が3個ずつ集まるので、頂点は 180÷3 ＝ <b>60</b>。辺は2本ずつ重なるので 180÷2 ＝ <b>90</b>。（確かめ：60 − 90 ＋ 32 ＝ 2）' },
+    { id:'b3', ch:2, no:'問5', pred:true,
+      text:'六角形の数がちがうボールもあります（左の図の「ほかのボール」）。五角形と六角形だけでできていて、どの頂点にも面が3枚集まる立体で、六角形が h 枚のとき、五角形は何枚必要でしょう？ 五角形を p 枚として考えよう。',
+      fields:[ { k:'p', pre:'五角形 p ＝', unit:'枚', ans:12 } ],
+      hints:[ '面をバラバラにしたときの角の合計を p と h で表すと？ → 5p ＋ 6h',
+              '頂点 v ＝ {5p＋6h|3}、辺 e ＝ {5p＋6h|2}、面 f ＝ p ＋ h',
+              'v − e ＋ f ＝ 2 に代入して通分すると、{5p＋6h|3} − {5p＋6h|2} ＝ −{5p＋6h|6} なので、−{5p＋6h|6} ＋ p ＋ h ＝ 2 を整理しよう。' ],
+      rp:'h がいくつでも五角形が同じ枚数になる理由と、六角形だけではボールが作れない理由を書こう。',
+      model:'v − e ＋ f ＝ {5p＋6h|3} − {5p＋6h|2} ＋ p ＋ h ＝ −{5p＋6h|6} ＋ p ＋ h ＝ {p|6} となり、オイラーの多面体定理から {p|6} ＝ 2、つまり <b>p ＝ 12</b>。式から <b>h が消えてしまう</b>ので、六角形が何枚でも五角形は必ず12枚。六角形だけ（p ＝ 0）だと 0 ＝ 2 となって成り立たないから、六角形だけでボール（へこみのない多面体）は作れない。平らなハチの巣なら六角形だけで作れるのに、まるくするには必ず五角形12枚が要る。' },
+    // ---- 第3章 ----
+    { id:'d1', ch:3, no:'問6',
+      text:'正二十面体の三角形の辺を2等分して、1枚を4枚の三角形に分け、球にふくらませた「2分割」のドームを作ります（左の図）。三角形の面は何枚、パイプ（辺）は何本必要でしょう？',
+      fields:[ { k:'f', pre:'三角形の面', unit:'枚', ans:80 }, { k:'e', pre:'パイプ', unit:'本', ans:120 } ],
+      hints:[ '正二十面体の面は20枚。1枚が何枚に分かれる？',
+              '面は 20×4 ＝ 80 枚。パイプは「かしこい数え方」：三角形の辺は全部で 3×80 本。',
+              'パイプは2枚の三角形で共有されるので 3×80÷2。' ],
+      rp:'どう計算したか、考え方を書こう。',
+      model:'1枚の正三角形が4枚に分かれるので、面は 20×4 ＝ <b>80</b> 枚。三角形の辺は全部で 3×80 ＝ 240 本で、どのパイプも2枚の三角形で共有されるから、パイプは 240÷2 ＝ <b>120</b> 本。' },
+    { id:'d2', ch:3, no:'問7',
+      text:'金具（頂点）は何個必要でしょう？ 実は金具には、パイプが5本集まるものと6本集まるものがあり、「÷集まる数」の数え方がそのままでは使えません。',
+      fields:[ { k:'v', pre:'金具', unit:'個', ans:42 } ],
+      hints:[ '面の数とパイプ（辺）の数はもうわかっている。',
+              'どんな多面体でも成り立つ式があった！',
+              'オイラーの多面体定理 v − e ＋ f ＝ 2 より v ＝ e − f ＋ 2。' ],
+      rp:'どう求めたか書こう。',
+      model:'オイラーの多面体定理 v − e ＋ f ＝ 2 に e ＝ 120、f ＝ 80 を入れると v − 120 ＋ 80 ＝ 2 より v ＝ <b>42</b>。数えにくいものでも、定理を「道具」として使えば計算で求められる。' },
+    { id:'d3', ch:3, no:'問8', pred:true,
+      text:'42個の金具のうち、パイプが5本集まる金具と6本集まる金具は、それぞれ何個でしょう？',
+      fields:[ { k:'x', pre:'5本の金具', unit:'個', ans:12 }, { k:'y', pre:'6本の金具', unit:'個', ans:30 } ],
+      hints:[ '5本の金具を x 個、6本の金具を y 個とすると、x ＋ y ＝ 42。',
+              '金具に集まるパイプの本数を全部たすと？ パイプ1本は両はしの2つの金具につながっている。',
+              '5x ＋ 6y ＝ 2×120 ＝ 240。x ＋ y ＝ 42 と連立しよう。' ],
+      rp:'どう求めたか書こう。5本の金具はドームのどこにあるかも考えよう。',
+      model:'x ＋ y ＝ 42、5x ＋ 6y ＝ 240 を解くと <b>x ＝ 12、y ＝ 30</b>。5本の金具は、もとの正二十面体の12個の頂点のところにある。' },
+    { id:'d4', ch:3, no:'問9',
+      text:'もっと丸くするため「3分割」（辺を3等分し、1枚を9枚に分ける）にします。面・パイプ・金具はそれぞれいくつ？ 左の図で 3分割 にして眺めてみよう。',
+      fields:[ { k:'f', pre:'面', unit:'枚', ans:180 }, { k:'e', pre:'パイプ', unit:'本', ans:270 }, { k:'v', pre:'金具', unit:'個', ans:92 } ],
+      hints:[ '1枚の正三角形が 3×3 ＝ 9 枚に分かれる。',
+              'パイプ ＝ 3×（面の数）÷2',
+              '金具 ＝ パイプ − 面 ＋ 2（オイラーの多面体定理）' ],
+      rp:'n 分割のときの 面・パイプ・金具 の数を n の式で表してみよう。5本の金具の数はどうなる？',
+      model:'面 20×9 ＝ <b>180</b>、パイプ 3×180÷2 ＝ <b>270</b>、金具 270 − 180 ＋ 2 ＝ <b>92</b>。n 分割なら 面 20n²、パイプ 30n²、金具 10n² ＋ 2。5本の金具を x、6本を y とすると x ＋ y ＝ 10n² ＋ 2、5x ＋ 6y ＝ 60n² から <b>x ＝ 12</b>（いつも12）、y ＝ 10n² − 10。' },
+    { id:'d5', ch:3, no:'発展', free:true,
+      text:'第2章のボールの「五角形12枚」と、ドームの「5本の金具12個」。どちらも12になるのは偶然でしょうか？ 左の図の「ボールに変身」をおして、ドームとボールを見比べて考えを書こう。',
+      rp:'ドームの金具・パイプ・面は、ボールの何に対応している？',
+      model:'ドームの金具1つ1つを面に、三角形の面1つ1つを頂点に入れかえる（<b>双対</b>という）と、ドームはボールになる。パイプが5本集まる金具は五角形の面に、6本集まる金具は六角形の面になる。だから「5本の金具の数」と「五角形の数」は同じで、どちらもオイラーの多面体定理から必ず12になる。正六面体と正八面体、正十二面体と正二十面体も、この関係（頂点の数と面の数が入れかわる）になっている。' }
+  ];
+  const qById = id => QS.find(q => q.id === id);
+  const solved = id => A(id).ok;
+  const chDone = c => QS.filter(q => q.ch === c && !q.free).every(q => solved(q.id));
+
+  function qHTML(q){
+    const a = A(q.id);
+    let h = `<div class="q${a.ok ? ' solved' : ''}" id="q-${q.id}"><div class="qh"><span class="qno${q.free ? ' free' : ''}">${q.no}</span>${q.text}</div>`;
+    if(q.pred) h += `<div class="frow pred">予想（先に書いてから考えよう）：<input class="txt" data-pred="${q.id}" value="${esc(a.pred)}" placeholder="例：たぶん○枚" style="flex:1 1 160px;"></div>`;
+    if(!q.free){
+      h += q.fields.map(f => `<div class="frow">${f.pre} <input class="num" type="number" inputmode="numeric" data-q="${q.id}" data-k="${f.k}" value="${esc(a.v[f.k] != null ? a.v[f.k] : '')}"> ${f.unit}<span class="mk" id="mk-${q.id}-${f.k}"></span></div>`).join('');
+      h += `<div class="qbtns"><button class="btn primary" data-check="${q.id}">答え合わせ</button>${a.hints < q.hints.length ? `<button class="btn" data-hint="${q.id}">ヒント ${a.hints + 1} を見る</button>` : ''}</div>`;
+      h += `<div class="hints">${q.hints.slice(0, a.hints).map((t, i) => `<div class="hint"><b>ヒント${i + 1}</b>　${mathHTML(t)}</div>`).join('')}</div>`;
+      h += `<div class="fb" id="fb-${q.id}"></div>`;
+    }
+    if(q.free || a.ok){
+      h += `<div class="reason"><div class="rp">${a.ok && !q.free ? '正解！ 次は理由を書こう：' : ''}${q.rp}</div>
+        <textarea data-reason="${q.id}" placeholder="自分のことばで書こう">${esc(a.reason)}</textarea>
+        <div class="qbtns"><button class="btn small" data-model="${q.id}" ${a.reason.trim().length < 15 ? 'disabled' : ''}>説明の例を見る</button><span class="small-note">（15文字以上書くと見られます）</span></div>
+        ${a.model ? `<div class="model"><div class="t">説明の例</div>${mathHTML(q.model)}</div>` : ''}</div>`;
+    }
+    return h + '</div>';
+  }
+
+  function renderPanel(){
+    let h = '';
+    if(ch === 1){
+      h += `<div class="intro"><b>第1章　切る</b>　とうふを包丁でまっすぐ切ると、切り口はいろいろな多角形になります。左の図の「切る向き」「切る位置」を動かして、下の形がいくつ作れるか試してみよう。（切り口のかき方は「立体の切断シミュレーター」でも練習できます）</div>`;
+    } else if(ch === 2){
+      h += `<div class="intro"><b>第2章　ボール</b>　問2で、正二十面体の角を切ると切り口は五角形になりました。では12個の角を全部切り落とすと…？ 左の図のスライダーで「切る深さ」を変えてみよう。</div>`;
+    } else if(ch === 3){
+      h += `<div class="intro"><b>第3章　ドーム</b>　学校に、球の形をした骨組みの温室（ドーム型ハウス）を建てることにしました。骨組みは三角形を組み合わせたもので、<b>パイプ ＝ 辺</b>、<b>金具（ジョイント）＝ 頂点</b> です。材料をいくつ注文すればよいか見積もろう。</div>`;
+    }
+    if(ch <= 3) h += QS.filter(q => q.ch === ch).map(qHTML).join('');
+    if(ch <= 3 && chDone(ch)) h += `<div class="bridge">${ch === 1 ? '第1章クリア！ 正二十面体の角を切ると切り口は五角形…。第2章で12個全部切り落としてみよう。' : ch === 2 ? '第2章クリア！ ボールの五角形はいつも12枚。第3章のドームにも「12」が隠れています。' : '第3章クリア！ 「まとめ・提出」で答えと理由をコピーして提出しよう。'}</div>`;
+    if(ch === 4) h += summaryHTML();
+    $('panel').innerHTML = h;
+    wirePanel();
+  }
+
+  function checkQ(id){
+    const q = qById(id), a = A(id);
+    let all = true, empty = false;
+    q.fields.forEach(f => {
+      const inp = document.querySelector(`input[data-q="${id}"][data-k="${f.k}"]`);
+      const v = inp.value.trim(); a.v[f.k] = v;
+      const mk = $(`mk-${id}-${f.k}`);
+      if(v === ''){ empty = true; all = false; inp.classList.remove('ok', 'ng'); mk.textContent = ''; return; }
+      const ok = +v === f.ans;
+      if(!ok) all = false;
+      inp.classList.toggle('ok', ok); inp.classList.toggle('ng', !ok);
+      mk.textContent = ok ? '○' : '×'; mk.className = 'mk ' + (ok ? 'ok' : 'ng');
+    });
+    const fb = $('fb-' + id);
+    if(all){
+      const first = !a.ok; a.ok = true; save();
+      if(first){ renderPanel(); updateTabs(); draw(); const el = $('q-' + id); if(el) el.querySelector('textarea').focus(); return; }
+      fb.className = 'fb ok'; fb.textContent = '正解！';
+    } else {
+      fb.className = 'fb ng';
+      fb.textContent = empty ? 'まだ空らんがあります。' : (a.hints < q.hints.length ? '×のところを考え直そう。行き詰まったらヒントを開こう。' : '×のところを考え直そう。ヒントの式をもう一度たどってみよう。');
+      save();
+    }
+  }
+
+  function wirePanel(){
+    const p = $('panel');
+    p.querySelectorAll('[data-check]').forEach(b => b.onclick = () => checkQ(b.dataset.check));
+    p.querySelectorAll('[data-hint]').forEach(b => b.onclick = () => { const a = A(b.dataset.hint); saveInputs(b.dataset.hint); a.hints++; save(); renderPanel(); });
+    p.querySelectorAll('input[data-q]').forEach(inp => {
+      inp.addEventListener('input', () => { A(inp.dataset.q).v[inp.dataset.k] = inp.value; save(); });
+      inp.addEventListener('keydown', e => { if(e.key === 'Enter') checkQ(inp.dataset.q); });
+    });
+    p.querySelectorAll('[data-pred]').forEach(inp => inp.addEventListener('input', () => { A(inp.dataset.pred).pred = inp.value; save(); }));
+    p.querySelectorAll('[data-reason]').forEach(ta => ta.addEventListener('input', () => {
+      const a = A(ta.dataset.reason); a.reason = ta.value; save();
+      const b = p.querySelector(`[data-model="${ta.dataset.reason}"]`); if(b) b.disabled = a.reason.trim().length < 15;
+    }));
+    p.querySelectorAll('[data-model]').forEach(b => b.onclick = () => { A(b.dataset.model).model = true; save(); renderPanel(); });
+    // 答え合わせ済みの○×をもう一度つける
+    QS.filter(q => q.ch === ch && !q.free && A(q.id).ok).forEach(q => q.fields.forEach(f => {
+      const inp = p.querySelector(`input[data-q="${q.id}"][data-k="${f.k}"]`), mk = $(`mk-${q.id}-${f.k}`);
+      if(inp){ inp.classList.add('ok'); mk.textContent = '○'; mk.className = 'mk ok'; }
+    }));
+    if(ch === 4) wireSummary();
+  }
+  function saveInputs(id){ document.querySelectorAll(`input[data-q="${id}"]`).forEach(inp => A(id).v[inp.dataset.k] = inp.value); }
+
+  // ---------- まとめ・提出 ----------
+  function summaryText(){
+    const n = st.name;
+    const lines = [`【探究】切る・ボール・ドーム ― 多面体のふしぎな「12」`, `${n.kumi || '　'}組 ${n.ban || '　'}番　名前：${n.nm || ''}`, ''];
+    const chName = { 1:'第1章　切る', 2:'第2章　ボール', 3:'第3章　ドーム' };
+    [1, 2, 3].forEach(c => {
+      lines.push('■' + chName[c]);
+      QS.filter(q => q.ch === c).forEach(q => {
+        const a = A(q.id);
+        lines.push(`${q.no}　${q.text.replace(/（.*?）/g, '').slice(0, 60)}…`);
+        if(q.pred && a.pred) lines.push(`　予想：${a.pred}`);
+        if(!q.free) lines.push(`　答え：${q.fields.map(f => `${f.pre} ${a.v[f.k] || '（未記入）'}${f.unit}`).join('、')}　→ ${a.ok ? '正解' : 'まだ'}（ヒント ${a.hints} 回）`);
+        lines.push(`　理由・考え：${a.reason ? a.reason.replace(/\n/g, ' ') : '（未記入）'}`);
+      });
+      lines.push('');
+    });
+    const tot = QS.filter(q => !q.free).length, ok = QS.filter(q => !q.free && A(q.id).ok).length;
+    lines.push(`正解 ${ok} / ${tot} 問`);
+    return lines.join('\n');
+  }
+  function summaryHTML(){
+    const n = st.name;
+    return `<div class="card"><p class="section-title">まとめ・提出</p>
+      <p style="margin-top:0;">名前を入れて「コピー」をおし、先生の指示する場所（フォームなど）に貼り付けて提出しよう。入力した内容はこのブラウザにだけ一時保存されます（先生に自動では送られません）。</p>
+      <div class="sum-grid"><div><label>組</label><input class="txt" id="nKumi" value="${esc(n.kumi)}"></div><div><label>番</label><input class="txt" id="nBan" value="${esc(n.ban)}"></div><div><label>名前</label><input class="txt" id="nNm" value="${esc(n.nm)}"></div></div>
+      <div class="qbtns" style="margin-bottom:8px;"><button class="btn primary" id="copyBtn">提出用テキストをコピー</button><span id="copyMsg" class="small-note"></span></div>
+      <pre class="out" id="outText">${esc(summaryText())}</pre>
+      <div class="qbtns"><button class="btn small" id="clearBtn">記入した内容をすべて消す</button></div></div>`;
+  }
+  function wireSummary(){
+    const up = () => { st.name = { kumi: $('nKumi').value, ban: $('nBan').value, nm: $('nNm').value }; save(); $('outText').textContent = summaryText(); };
+    ['nKumi', 'nBan', 'nNm'].forEach(id => $(id).addEventListener('input', up));
+    $('copyBtn').onclick = () => {
+      const t = summaryText();
+      const done = () => { $('copyMsg').textContent = 'コピーしました。'; };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => fallback(t, done)); else fallback(t, done);
+    };
+    $('clearBtn').onclick = () => { if(confirm('記入した答え・理由・名前をすべて消します。よろしいですか？')){ st = { a: {}, name: { kumi: '', ban: '', nm: '' }, shapes: {} }; save(); updateTabs(); renderPanel(); } };
+  }
+  function fallback(t, done){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(e){} ta.remove(); }
+
+  // ======================================================
+  // 第1章：切る
+  // ======================================================
+  const c1 = { solid: 'cube', th: 20, ph: 0, s: 0.4, snapped: false };
+  const SHAPES = ['三角形', '四角形', '五角形', '六角形', '七角形', '正三角形', '長方形', '正方形', '正六角形'];
+  function specialDirs(g){
+    const ds = [];
+    g.P.forEach(p => ds.push(unit(p)));
+    g.faces.forEach(f => ds.push(f.n));
+    g.edges.forEach(e => ds.push(unit(add(g.P[e.a], g.P[e.b]))));
+    return ds.map(d => d[1] < 0 ? mul(d, -1) : d);
+  }
+  function c1Normal(){
+    const t = c1.th * Math.PI / 180, p = c1.ph * Math.PI / 180;
+    let n = [Math.sin(p) * Math.cos(t), Math.cos(p), Math.sin(p) * Math.sin(t)];
+    c1.snapped = false;
+    const g = solid(c1.solid);
+    for(const d of specialDirs(g)){ if(dot(d, n) > Math.cos(2.5 * Math.PI / 180)){ n = d; c1.snapped = true; break; } }
+    return n;
+  }
+  function section(g, n, d){
+    const pts = [];
+    g.edges.forEach(e => {
+      const a = g.P[e.a], b = g.P[e.b], sa = dot(n, a) - d, sb = dot(n, b) - d;
+      if(Math.abs(sa) < 1e-9) pts.push(a);
+      if(Math.abs(sb) < 1e-9) pts.push(b);
+      if(sa * sb < 0 && Math.abs(sa) > 1e-9 && Math.abs(sb) > 1e-9) pts.push(add(a, mul(sub(b, a), sa / (sa - sb))));
+    });
+    const P = dedupe(pts);
+    if(P.length < 3) return [];
+    const u = unit(Math.abs(n[0]) < 0.9 ? cross(n, [1, 0, 0]) : cross(n, [0, 1, 0])), w = cross(n, u);
+    const q = P.map(p => ({ p, x: dot(p, u), y: dot(p, w) })).sort((A, B) => A.x - B.x || A.y - B.y);
+    const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const lo = [], hi = [];
+    q.forEach(t => { while(lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], t) <= 1e-9) lo.pop(); lo.push(t); });
+    q.slice().reverse().forEach(t => { while(hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], t) <= 1e-9) hi.pop(); hi.push(t); });
+    const H = lo.slice(0, -1).concat(hi.slice(0, -1));
+    return H.length >= 3 ? H.map(t => t.p) : [];
+  }
+  function shapeName(poly){
+    const n = poly.length; if(n < 3) return '';
+    const L = poly.map((p, i) => len(sub(poly[(i + 1) % n], p)));
+    const ang = poly.map((p, i) => { const a = unit(sub(poly[(i + n - 1) % n], p)), b = unit(sub(poly[(i + 1) % n], p)); return Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) * 180 / Math.PI; });
+    const eqS = Math.max(...L) / Math.min(...L) < 1.004, eqA = Math.max(...ang) - Math.min(...ang) < 0.4;
+    const base = ({3:'三角形', 4:'四角形', 5:'五角形', 6:'六角形', 7:'七角形', 8:'八角形'})[n] || n + '角形';
+    if(eqS && eqA) return n === 4 ? '正方形' : '正' + base;
+    if(n === 4 && eqA) return '長方形';
+    return base;
+  }
+  function drawC1(){
+    const g = solid(c1.solid), n = c1Normal();
+    const h = Math.max(...g.P.map(p => dot(n, p)));
+    const d = c1.s * h;
+    // 切る平面（大きめの四角）
+    const u = unit(Math.abs(n[0]) < 0.9 ? cross(n, [1, 0, 0]) : cross(n, [0, 1, 0])), w = cross(n, u), c = mul(n, d), k = 1.35;
+    const sq = [add(c, add(mul(u, -k), mul(w, -k))), add(c, add(mul(u, k), mul(w, -k))), add(c, add(mul(u, k), mul(w, k))), add(c, add(mul(u, -k), mul(w, k)))].map(rot);
+    out.push(`<polygon points="${sq.map(P2).join(' ')}" fill="#38bdf8" fill-opacity=".10" stroke="#38bdf8" stroke-opacity=".5" stroke-width="1.2"/>`);
+    drawPlain(g, { dots: true, frontOp: .08 });
+    const poly = section(g, n, d);
+    let name = '';
+    if(poly.length >= 3){
+      name = shapeName(poly);
+      out.push(`<polygon points="${poly.map(p => P2(rot(p))).join(' ')}" fill="#F97316" fill-opacity=".55" stroke="#C2410C" stroke-width="3.5" stroke-linejoin="round"/>`);
+      { const front = g.faces.map(f => rot(f.n)[2] > 1e-9); g.edges.forEach(e => { if(e.faces.some(fi => front[fi])) line(rot(g.P[e.a]), rot(g.P[e.b]), '#1E293B', 2); }); }
+      poly.forEach(p => { const [x, y] = scr(rot(p)); out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#C2410C" stroke="#fff" stroke-width="1.5"/>`); });
+      if(c1.solid === 'cube'){
+        const got = st.shapes;
+        const nm = ({3:'三角形', 4:'四角形', 5:'五角形', 6:'六角形', 7:'七角形'})[poly.length];
+        let changed = false;
+        [nm, name].forEach(x => { if(x && SHAPES.indexOf(x) >= 0 && !got[x]){ got[x] = true; changed = true; } });
+        if(changed){ save(); renderChk(); }
+      }
+    }
+    caption(name ? `切り口：${name}` : '');
+  }
+  function renderChk(){ const el = $('chk'); if(el) el.innerHTML = SHAPES.map(s => `<span class="${st.shapes[s] ? 'got' : ''}">${s}</span>`).join(''); }
+  function cornerCut(){
+    const g = solid(c1.solid);
+    let best = 0, bz = -9; g.P.forEach((p, i) => { const z = rot(p)[2] + 0.3 * rot(p)[1]; if(z > bz){ bz = z; best = i; } });
+    let n = unit(g.P[best]), s = 0.8;
+    if(n[1] < 0){ n = mul(n, -1); s = -0.8; }
+    c1.ph = Math.round(Math.acos(Math.max(-1, Math.min(1, n[1]))) * 180 / Math.PI);
+    c1.th = Math.round(((Math.atan2(n[2], n[0]) * 180 / Math.PI) + 360) % 360);
+    c1.s = s; syncC1();
+  }
+  function syncC1(){ if($('c1th')){ $('c1th').value = c1.th; $('c1ph').value = c1.ph; $('c1s').value = c1.s; } draw(); }
+
+  // ======================================================
+  // 第2章：ボール
+  // ======================================================
+  const c2 = { mode: 'trunc', t: 0 };
+  const BALLS = [ { k:'gp:1', name:'正十二面体', h:0 }, { k:'trunc:333', name:'サッカーボール', h:20 }, { k:'gp:2', name:'ボールA', h:30 }, { k:'gp:3', name:'ボールB', h:80 } ];
+  function c2Key(){ if(c2.mode !== 'trunc') return c2.mode; let t = c2.t; if(Math.abs(t - 1 / 3) < 0.012) t = 1 / 3; return 'trunc:' + Math.round(t * 1000); }
+  function drawC2(){
+    const g = solid(c2Key());
+    drawPlain(g, { frontOp: .32, backOp: .07 });
+    if(c2.mode === 'trunc'){
+      const t = c2.t;
+      caption(t < 0.005 ? '正二十面体' : Math.abs(t - 1 / 3) < 0.012 ? '辺を3等分する位置で切った' : t > 0.495 ? '辺のまん中で切った' : '');
+    } else {
+      const b = BALLS.find(x => x.k === c2.mode);
+      if(solved('b1')) caption(`六角形 ${b.h} 枚・五角形 ${solved('b3') ? 12 : '？'} 枚`);
+    }
+  }
+
+  // ======================================================
+  // 第3章：ドーム
+  // ======================================================
+  const c3 = { n: 2, dome: false, color: false, dual: false };
+  function drawC3(){
+    if(c3.dual){
+      const g = solid('gp:' + c3.n);
+      drawPlain(g, { frontOp: .32, backOp: .07 });
+      caption(`${c3.n}分割のドーム → ボールに変身`);
+      return;
+    }
+    const g = solid((c3.dome ? 'dome:' : 'geo:') + c3.n);
+    let rim = null;
+    if(c3.dome){ const full = solid('geo:' + c3.n); rim = g.deg.map((d, i) => g.used[i] && d !== full.deg[i]); }
+    drawPlain(g, { color: '#F97316', frontOp: .16, backOp: .05, dots: true, r: c3.n >= 3 ? 3 : 4, degColor: c3.color, rim });
+    if(c3.dome){ // 地面
+      const yg = Math.min(...g.faces.flatMap(f => f.idx.map(k => g.P[k][1])));
+      const pts = []; for(let i = 0; i < 48; i++){ const a = i / 48 * Math.PI * 2; pts.push(rot([1.25 * Math.cos(a), yg, 1.25 * Math.sin(a)])); }
+      out.unshift(`<polygon points="${pts.map(P2).join(' ')}" fill="#86efac" fill-opacity=".25" stroke="#22c55e" stroke-opacity=".5"/>`);
+    }
+    caption(`${c3.n}分割${c3.dome ? '（地面で切ったドーム）' : '（球）'}`);
+  }
+
+  // ======================================================
+  // 共通
+  // ======================================================
+  function draw(){
+    out = [];
+    if(ch === 1) drawC1(); else if(ch === 2) drawC2(); else if(ch === 3) drawC3();
+    $('fig').innerHTML = out.join('');
+  }
+  function renderVctrl(){
+    let h = '';
+    if(ch === 1){
+      h = `<div class="row"><span class="lab">立体</span>${[['cube','立方体'],['octa','正八面体'],['icosa','正二十面体']].map(([k, n]) => `<button class="btn small${c1.solid === k ? ' on' : ''}" data-solid="${k}">${n}</button>`).join('')}<button class="btn small primary" id="corner">角を1つ切る</button></div>
+        <div class="row"><span class="lab">切る向き（まわす）</span><input type="range" id="c1th" min="0" max="359" step="1" value="${c1.th}"></div>
+        <div class="row"><span class="lab">切る向き（かたむける）</span><input type="range" id="c1ph" min="0" max="90" step="1" value="${c1.ph}"></div>
+        <div class="row"><span class="lab">切る位置</span><input type="range" id="c1s" min="-0.98" max="0.98" step="0.01" value="${c1.s}"></div>
+        <div class="vhint">図はドラッグで回せます。「ぴったりの向き」に近づくと、そこで止まります。</div>
+        <div class="vhint" style="margin-top:4px;font-weight:700;">立方体で作れた切り口</div><div class="chk" id="chk"></div>`;
+    } else if(ch === 2){
+      h = `<div class="row"><span class="lab">見るもの</span><button class="btn small${c2.mode === 'trunc' ? ' on' : ''}" data-ball="trunc">正二十面体の角を切る</button></div>
+        <div class="row ${c2.mode === 'trunc' ? '' : 'hidden'}"><span class="lab">切る深さ</span><input type="range" id="c2t" min="0" max="0.5" step="0.005" value="${c2.t}" list="c2marks"><datalist id="c2marks"><option value="0.3333"></option></datalist><span class="val">0 ／ 3等分 ／ まん中</span></div>
+        <div class="row"><span class="lab">ほかのボール</span>${BALLS.map(b => `<button class="btn small${c2.mode === b.k ? ' on' : ''}" data-ball="${b.k}">${b.name}</button>`).join('')}</div>
+        <div class="vhint">図はドラッグで回せます。緑＝五角形、むらさき＝六角形、オレンジ＝三角形。</div>`;
+    } else if(ch === 3){
+      h = `<div class="row"><span class="lab">分割</span>${[1, 2, 3, 4].map(n => `<button class="btn small${c3.n === n ? ' on' : ''}" data-n="${n}">${n === 1 ? '1（正二十面体）' : n + '分割'}</button>`).join('')}</div>
+        <div class="row"><span class="lab">表示</span><button class="btn small${c3.dome ? ' on' : ''}" id="tDome">地面で切ってドームにする</button><button class="btn small${c3.color ? ' on' : ''}" id="tColor" ${solved('d3') ? '' : 'disabled title="問8を正解すると使えます"'}>金具を色分け（5本＝赤）</button><button class="btn small${c3.dual ? ' on' : ''}" id="tDual">ボールに変身</button></div>
+        <div class="vhint">図はドラッグで回せます。${solved('d3') ? '' : '「金具を色分け」は問8を正解すると使えます。'}</div>`;
+    }
+    $('vctrl').innerHTML = h;
+    if(ch === 1){
+      renderChk();
+      document.querySelectorAll('[data-solid]').forEach(b => b.onclick = () => { c1.solid = b.dataset.solid; renderVctrl(); draw(); });
+      $('corner').onclick = cornerCut;
+      $('c1th').oninput = e => { c1.th = +e.target.value; draw(); };
+      $('c1ph').oninput = e => { c1.ph = +e.target.value; draw(); };
+      $('c1s').oninput = e => { c1.s = Math.abs(+e.target.value) < 0.015 ? 0 : +e.target.value; draw(); };
+    } else if(ch === 2){
+      document.querySelectorAll('[data-ball]').forEach(b => b.onclick = () => { c2.mode = b.dataset.ball; renderVctrl(); draw(); });
+      if($('c2t')) $('c2t').oninput = e => { c2.t = +e.target.value; draw(); };
+    } else if(ch === 3){
+      document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { c3.n = +b.dataset.n; renderVctrl(); draw(); });
+      $('tDome').onclick = () => { c3.dome = !c3.dome; c3.dual = false; renderVctrl(); draw(); };
+      $('tColor').onclick = () => { c3.color = !c3.color; c3.dual = false; renderVctrl(); draw(); };
+      $('tDual').onclick = () => { c3.dual = !c3.dual; renderVctrl(); draw(); };
+    }
+  }
+  function updateTabs(){
+    document.querySelectorAll('.tab').forEach(b => {
+      const c = +b.dataset.ch; const sm = b.querySelector('small');
+      const base = ({1:'切り口は何角形まで？', 2:'五角形はなぜ12枚？', 3:'ハウスの材料を見積もる', 4:'答えと理由をコピー'})[c];
+      sm.innerHTML = c <= 3 && chDone(c) ? `<span class="done">✓ クリア</span>　${base}` : base;
+      b.classList.toggle('on', c === ch);
+    });
+  }
+  function setCh(c){
+    ch = c; resetView();
+    $('mainGrid').classList.toggle('solo', c === 4);
+    if(c === 3 && solved('d3') === false) c3.color = false;
+    updateTabs(); renderVctrl(); renderPanel(); draw();
+  }
+  function wire(){
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => { setCh(+b.dataset.ch); window.scrollTo({ top: $('tabs').offsetTop - 8, behavior: 'smooth' }); });
+    const fig = $('fig'); let drag = null;
+    fig.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; fig.setPointerCapture(e.pointerId); fig.classList.add('drag'); });
+    fig.addEventListener('pointermove', e => {
+      if(!drag) return;
+      const k = 600 / fig.getBoundingClientRect().width;
+      const dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k; drag.x = e.clientX; drag.y = e.clientY;
+      R = mm(Rx(dy * 0.009), mm(Ry(dx * 0.009), R));
+      draw();
+    });
+    const end = () => { drag = null; fig.classList.remove('drag'); };
+    fig.addEventListener('pointerup', end); fig.addEventListener('pointercancel', end);
+  }
+
+  wire();
+  setCh(1);
+  window.__inq = { solid, setCh, c1, c2, c3, QS, st, section, shapeName, c1Normal, draw, renderVctrl };
+})();
+</script>
+</body>
+</html>
