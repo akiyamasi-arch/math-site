@@ -258,6 +258,16 @@ const APP_DATA = [
   },
   {
     subject: "数学A",
+    unit: "図形の性質",
+    order: 50,
+    title: "正多面体の頂点・辺・面（オイラーの多面体定理）",
+    description: "5種類の正多面体などを回しながら頂点・辺・面を数えて表をうめると、「頂点−辺＋面」がいつも同じ数になることに気づけます。面をバラバラにしてくっつける「かしこい数え方」を1段階ずつ確かめ、練習問題で身につけます。",
+    file: "apps/regular-polyhedra.html",
+    thumb: "apps/thumbs/regular-polyhedra.jpg",
+    added: "2026-12-14"
+  },
+  {
+    subject: "数学A",
     unit: "場合の数と確率",
     order: 20,
     title: "約数の個数はなぜかけ算になる？",

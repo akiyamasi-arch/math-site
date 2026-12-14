@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正多面体の頂点・辺・面（オイラーの多面体定理）｜数学学習サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+  :root{
+    --orange-50:#FFEEE2; --orange-100:#FFDFCA; --orange-400:#FF8D44;
+    --orange-700:#E25100; --orange-800:#C74700; --orange-900:#AC3E00;
+    --ink:#1E293B; --sub:#475569; --line:#D9DEE6; --line-strong:#B9C2CF;
+    --bg:#FBFBFA; --card:#FFFFFF; --focus:#FFD866;
+    --blue:#1D4ED8; --green:#15803D; --red:#B91C1C;
+    --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-6:48px;
+    --radius-sm:4px; --radius-md:8px; --radius-pill:999px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;}
+  a{color:var(--orange-800);}
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .brand-bar{height:6px;background:var(--orange-700);}
+  .site-header{background:var(--card);border-bottom:1px solid var(--line);padding:var(--sp-2);}
+  .site-header .inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;}
+  .site-title{margin:0;font-size:18px;font-weight:700;}
+  .site-title a{color:var(--ink);text-decoration:none;}
+  .back-link{font-size:14px;font-weight:700;}
+  .wrap{max-width:1180px;margin:0 auto;padding:var(--sp-3) var(--sp-2) var(--sp-6);}
+  .title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+  h1{margin:0 0 4px;font-size:26px;line-height:1.4;}
+  .lead{margin:0 0 var(--sp-2);color:var(--sub);font-size:15px;}
+  @media (max-width:600px){ h1{font-size:22px;} }
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);}
+  @media (max-width:600px){ .card{padding:var(--sp-2) 12px;} }
+  .section-title{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 var(--sp-1);}
+  .btn{border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:8px 14px;border-radius:var(--radius-pill);font-size:15px;cursor:pointer;font-family:inherit;min-height:40px;}
+  .btn:hover{border-color:var(--orange-800);background:var(--orange-50);}
+  .btn:disabled{opacity:.35;cursor:default;}
+  .btn.primary{background:var(--orange-800);color:#fff;border-color:var(--orange-800);font-weight:700;}
+  .btn.primary:hover{background:var(--orange-900);}
+  .btn.on{background:var(--orange-50);border-color:var(--orange-800);font-weight:700;}
+  .btn.small{padding:4px 12px;min-height:32px;font-size:13px;}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-2);}
+  .tab{flex:1 1 170px;border:2px solid var(--orange-800);background:#fff;color:var(--orange-800);padding:10px;border-radius:var(--radius-md);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .tab small{display:block;font-size:12px;font-weight:400;}
+  .tab.on{background:var(--orange-800);color:#fff;}
+
+  .main-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--sp-2);align-items:start;}
+  @media (max-width:900px){ .main-grid{grid-template-columns:1fr;} }
+  .viewer{position:sticky;top:8px;z-index:5;}
+  .pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
+  .pick .btn{padding:4px 12px;min-height:34px;font-size:14px;}
+  .pick .sep{flex-basis:100%;height:0;}
+  .pick .lab{font-size:12px;color:var(--sub);font-weight:700;align-self:center;}
+  .vname{font-size:18px;font-weight:700;margin:0 0 2px;}
+  #fig{width:100%;height:auto;max-height:calc(100vh - 170px);display:block;touch-action:none;cursor:grab;background:#fbfcfe;border-radius:var(--radius-md);user-select:none;}
+  #fig.drag{cursor:grabbing;}
+  .viewer-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--sub);user-select:none;}
+  .viewer-bar input[type=range]{flex:1 1 140px;accent-color:var(--orange-800);}
+  @media (max-width:900px){
+    .viewer{top:0;padding:6px 8px;box-shadow:0 4px 10px rgba(15,23,42,.12);}
+    #fig{max-height:36vh;}
+    .viewer-bar{margin-top:4px;gap:4px;font-size:12px;}
+    .pick .btn{padding:2px 8px;min-height:30px;font-size:13px;}
+  }
+
+  .inrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:17px;}
+  .inrow > label{min-width:220px;font-weight:700;}
+  @media (max-width:600px){ .inrow > label{min-width:0;flex-basis:100%;} }
+  input.num{font-size:18px;width:76px;padding:6px 8px;border:1.5px solid var(--line-strong);border-radius:var(--radius-md);text-align:center;font-family:inherit;}
+  input.num.ok, select.ok{border-color:var(--green);background:#f0fdf4;}
+  input.num.ng, select.ng{border-color:var(--red);background:#fef2f2;}
+  select.shape{font-size:17px;padding:6px 8px;border:1.5px solid var(--line-strong);border-radius:var(--radius-md);font-family:inherit;background:#fff;min-height:42px;}
+  .mk{font-weight:800;font-size:20px;min-width:24px;}
+  .mk.ok{color:var(--green);} .mk.ng{color:var(--red);}
+  .fb{margin:8px 0;font-weight:700;}
+  .fb.ok{color:var(--green);} .fb.ng{color:var(--red);}
+  .euler-box{margin:12px 0;padding:12px 14px;border:2px dashed var(--orange-400);border-radius:var(--radius-md);background:#fffaf5;font-size:18px;}
+  .euler-box .expr{font-weight:800;font-size:20px;}
+
+  .tbl-wrap{overflow-x:auto;margin-top:6px;}
+  table.sum{border-collapse:collapse;width:100%;min-width:520px;font-size:15px;}
+  table.sum th, table.sum td{border:1px solid var(--line-strong);padding:5px 6px;text-align:center;}
+  table.sum td{white-space:nowrap;}
+  table.sum th{background:#f1f5f9;font-size:13px;line-height:1.35;}
+  table.sum td.nm{text-align:left;font-weight:700;white-space:nowrap;cursor:pointer;}
+  table.sum tr.cur td{background:#fff7ed;}
+  table.sum td.eu, table.sum th.eu{background:var(--orange-50);font-weight:800;font-size:18px;color:var(--orange-900);}
+  table.sum td.eu.filled{animation:pop .6s ease;}
+  table.sum tr.gap td{border:none;background:none;font-size:12px;color:var(--sub);text-align:left;padding-top:10px;font-weight:700;}
+  @keyframes pop{0%{transform:scale(.4);} 60%{transform:scale(1.35);} 100%{transform:scale(1);}}
+  .msg{margin-top:12px;padding:12px 14px;border-radius:var(--radius-md);background:#f8fafc;font-size:16px;}
+  .msg.wow{background:linear-gradient(135deg,#fff3ea,#fff);border:2px solid var(--orange-800);font-size:18px;font-weight:700;animation:pop .7s ease;}
+  .theorem{margin-top:12px;padding:14px 16px;border:3px double var(--orange-800);border-radius:var(--radius-md);background:#fff;animation:pop .8s ease;}
+  .theorem .t{font-weight:800;color:var(--orange-900);font-size:18px;}
+  .theorem .f{font-size:22px;font-weight:800;margin:6px 0;text-align:center;}
+
+  .stepper{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:var(--sp-2);padding-bottom:12px;border-bottom:1px dashed var(--line);}
+  .stepper .progress{font-size:13px;font-weight:700;color:var(--sub);text-align:center;}
+  .steps{display:flex;flex-direction:column;gap:10px;}
+  .step{display:flex;gap:10px;padding:6px 8px;margin:0 -8px;border-radius:var(--radius-md);cursor:pointer;font-size:16px;}
+  .step:hover{background:#f8fafc;}
+  .step.dim{opacity:.4;}
+  .step.now{background:var(--orange-50);}
+  .step-num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:3px;}
+  .step.dim .step-num{background:#cbd5e1;}
+  .step b{color:var(--orange-900);font-size:18px;}
+  .answer{margin-top:var(--sp-2);padding:14px 16px;border:1.5px solid var(--orange-800);border-radius:var(--radius-md);background:linear-gradient(135deg,#fff3ea,#fff);}
+  .answer .label{font-size:12px;font-weight:700;color:var(--orange-800);}
+  .answer .value{font-size:20px;font-weight:800;}
+  .answer.pending{opacity:.6;}
+  .answer.pending .value{font-size:15px;font-weight:400;}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin:6px 0;}
+  .legend span{display:inline-flex;align-items:center;gap:4px;}
+  .legend i{display:inline-block;width:16px;height:16px;border-radius:3px;}
+
+  .qtext{font-size:18px;font-weight:700;margin:4px 0 8px;}
+  .drill-row{border-left:4px solid var(--orange-100);padding:4px 0 4px 12px;margin:10px 0;}
+  .drill-row .h{font-size:13px;font-weight:700;color:var(--sub);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;}
+  .chips .btn{padding:2px 10px;min-height:30px;font-size:13px;}
+  .chips .btn.done::after{content:" ✓";color:var(--green);font-weight:800;}
+  .model{margin-top:10px;padding:10px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--radius-md);font-size:15px;line-height:1.9;}
+  .hidden{display:none !important;}
+
+  /* 授業で大きく映すとき */
+  body.big{font-size:20px;}
+  body.big h1{font-size:32px;}
+  body.big .inrow, body.big .step, body.big .euler-box{font-size:21px;}
+  body.big input.num{font-size:22px;width:90px;}
+  body.big table.sum{font-size:18px;}
+  body.big table.sum td.eu{font-size:22px;}
+  body.big #fig{max-height:calc(100vh - 140px);}
+</style>
+</head>
+<body>
+
+<div class="brand-bar"></div>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">数学学習サイト</a></p>
+    <a class="back-link" href="../unit.html?s=mathA&u=zukei-seishitsu">← 単元ページに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="title-row">
+    <div>
+      <h1>正多面体の頂点・辺・面（オイラーの多面体定理）</h1>
+      <p class="lead">立体をドラッグして回しながら、頂点・辺・面の数を数えて表をうめよう。数えにくい立体は「面をバラバラにする」かしこい数え方で求められます。</p>
+    </div>
+    <button class="btn small" id="bigBtn">大きく表示（授業用）</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="count">① 数えて表をうめる<small>頂点・辺・面を数える</small></button>
+    <button class="tab" data-tab="smart">② かしこい数え方<small>面をバラバラにして考える</small></button>
+    <button class="tab" data-tab="drill">③ 練習<small>数え方を使って求める</small></button>
+  </div>
+
+  <div class="main-grid">
+    <div class="card viewer">
+      <div class="pick" id="pick"></div>
+      <p class="vname" id="vname"></p>
+      <svg id="fig" viewBox="0 0 600 520" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="viewer-bar">
+        <span>ドラッグで回せます</span>
+        <button class="btn small" id="viewReset">向きをもどす</button>
+        <span id="explodeWrap" class="hidden" style="display:flex;align-items:center;gap:6px;flex:1 1 220px;">くっつける<input type="range" id="explode" min="0" max="1" step="0.01" value="0">バラバラ</span>
+      </div>
+    </div>
+
+    <div>
+      <!-- ① 数えて表をうめる -->
+      <div class="card" id="panel-count">
+        <p class="section-title">① 左の立体の 頂点・辺・面 を数えて、答え合わせしよう</p>
+        <p class="qtext" id="cName"></p>
+        <div class="inrow"><label for="cV">頂点の数</label><input class="num" id="cV" type="number" inputmode="numeric" min="0"><span class="mk" id="mV"></span></div>
+        <div class="inrow"><label for="cE">辺の数</label><input class="num" id="cE" type="number" inputmode="numeric" min="0"><span class="mk" id="mE"></span></div>
+        <div class="inrow"><label for="cF">面の数</label><input class="num" id="cF" type="number" inputmode="numeric" min="0"><span class="mk" id="mF"></span></div>
+        <div id="cRegRows">
+          <div class="inrow"><label for="cShape">面の形</label>
+            <select class="shape" id="cShape"><option value="">えらぶ</option><option>正三角形</option><option>正方形</option><option>正五角形</option><option>正六角形</option></select><span class="mk" id="mShape"></span></div>
+          <div class="inrow"><label for="cM">1つの頂点に集まる面の数</label><input class="num" id="cM" type="number" inputmode="numeric" min="0"><span class="mk" id="mM"></span></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn primary" id="cCheck">答え合わせ</button>
+          <button class="btn hidden" id="cShow">答えを見る</button>
+        </div>
+        <div class="fb" id="cFb"></div>
+        <div class="euler-box hidden" id="cEuler">
+          <div>頂点・辺・面がそろいました。<b>（頂点）−（辺）＋（面）</b> を計算してみよう。</div>
+          <div class="inrow"><span class="expr" id="cExpr"></span><span class="expr">＝</span><input class="num" id="cEu" type="number" inputmode="numeric"><button class="btn primary" id="cEuCheck">確かめる</button><span class="mk" id="mEu"></span></div>
+        </div>
+
+        <p class="section-title" style="margin-top:16px;">まとめの表（立体の名前をおすと、その立体にかわります）</p>
+        <div class="tbl-wrap"><table class="sum" id="cTable"></table></div>
+        <div id="cMsg"></div>
+      </div>
+
+      <!-- ② かしこい数え方 -->
+      <div class="card hidden" id="panel-smart">
+        <p class="section-title">② 面をバラバラにして数える</p>
+        <div class="stepper">
+          <button class="btn" id="sPrev">◀ 前へ</button>
+          <span class="progress" id="sProg"></span>
+          <button class="btn primary" id="sNext">次へ ▶</button>
+        </div>
+        <div class="legend" id="sLegend"></div>
+        <div class="steps" id="sSteps"></div>
+        <div class="answer pending" id="sAns"><div class="label">答え</div><div class="value" id="sAnsV">ステップを最後まで進めると表示されます</div></div>
+      </div>
+
+      <!-- ③ 練習 -->
+      <div class="card hidden" id="panel-drill">
+        <p class="section-title">③ かしこい数え方で求めよう（全部クリアをめざそう）</p>
+        <div class="chips" id="dChips"></div>
+        <p class="qtext" id="dQ"></p>
+        <div class="drill-row"><div class="h">1. 面の形と枚数</div><div id="dGroups"></div></div>
+        <div class="drill-row"><div class="h">2. バラバラにしたときの角（面の頂点）の合計</div>
+          <div class="inrow">合計 ＝ <input class="num" id="dT" type="number" inputmode="numeric"> 個<span class="mk" id="mdT"></span></div></div>
+        <div class="drill-row"><div class="h">3. 頂点の数</div>
+          <div class="inrow">1つの頂点に集まる面の数 ＝ <input class="num" id="dM" type="number" inputmode="numeric"><span class="mk" id="mdM"></span></div>
+          <div class="inrow">頂点の数 ＝ 合計 ÷（集まる数）＝ <input class="num" id="dV" type="number" inputmode="numeric"><span class="mk" id="mdV"></span></div></div>
+        <div class="drill-row"><div class="h">4. 辺の数</div>
+          <div class="inrow">辺の数 ＝ 合計 ÷ <input class="num" id="d2" type="number" inputmode="numeric" style="width:56px"> ＝ <input class="num" id="dE" type="number" inputmode="numeric"><span class="mk" id="mdE"></span></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn primary" id="dCheck">答え合わせ</button>
+          <button class="btn" id="dHint">ヒント：②で見る</button>
+          <button class="btn" id="dNext">次の問題 ▶</button>
+        </div>
+        <div class="fb" id="dFb"></div>
+        <div class="model hidden" id="dModel"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // ---------- ベクトル ----------
+  const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+  const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const mul = (a, k) => [a[0]*k, a[1]*k, a[2]*k];
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const len = a => Math.hypot(a[0], a[1], a[2]);
+  const unit = a => mul(a, 1 / len(a));
+  const PHI = (1 + Math.sqrt(5)) / 2;
+
+  // ---------- 立体の頂点 ----------
+  function ngon(n, r, y, rot){ const a = []; for(let i = 0; i < n; i++){ const t = rot + 2 * Math.PI * i / n; a.push([r * Math.cos(t), y, r * Math.sin(t)]); } return a; }
+  function prism(n){ const h = Math.sin(Math.PI / n); return ngon(n, 1, h, Math.PI / 2 + 0.3).concat(ngon(n, 1, -h, Math.PI / 2 + 0.3)); }
+  function icosaPts(){ const a = []; for(const s of [-1, 1]) for(const t of [-1, 1]){ a.push([0, s, t * PHI]); a.push([s, t * PHI, 0]); a.push([t * PHI, 0, s]); } return a; }
+  function soccerPts(){
+    const P = icosaPts(), out = [];
+    for(let i = 0; i < P.length; i++) for(let j = i + 1; j < P.length; j++){
+      if(Math.abs(len(sub(P[i], P[j])) - 2) < 1e-6){ const d = sub(P[j], P[i]); out.push(add(P[i], mul(d, 1 / 3))); out.push(add(P[i], mul(d, 2 / 3))); }
+    }
+    return out;
+  }
+  const SOLIDS = {
+    tetra:  { name:'正四面体', reg:true, freg:true, pts:() => { const r = Math.sqrt(8) / 3; return [[0, 1, 0]].concat(ngon(3, r, -1 / 3, -Math.PI / 2 + 0.35)); }, view:[0.22, 0] },
+    cube:   { name:'正六面体（立方体）', short:'正六面体', reg:true, freg:true, pts:() => { const a = []; for(const x of [-1, 1]) for(const y of [-1, 1]) for(const z of [-1, 1]) a.push([x, y, z]); return a; } },
+    octa:   { name:'正八面体', reg:true, freg:true, pts:() => [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], view:[0.3, -0.35] },
+    dodeca: { name:'正十二面体', reg:true, freg:true, pts:() => { const a = [], q = 1 / PHI; for(const x of [-1, 1]) for(const y of [-1, 1]) for(const z of [-1, 1]) a.push([x, y, z]); for(const s of [-1, 1]) for(const t of [-1, 1]){ a.push([0, s * q, t * PHI]); a.push([s * q, t * PHI, 0]); a.push([t * PHI, 0, s * q]); } return a; } },
+    icosa:  { name:'正二十面体', reg:true, freg:true, pts:icosaPts, view:[0.3, 0.2] },
+    prism3: { name:'三角柱', pts:() => prism(3) },
+    prism5: { name:'五角柱', pts:() => prism(5) },
+    prism6: { name:'六角柱', pts:() => prism(6) },
+    pyr5:   { name:'五角錐', pts:() => ngon(5, 1, -0.55, Math.PI / 2 + 0.3).concat([[0, 1.05, 0]]) },
+    soccer: { name:'サッカーボール型（発展）', short:'サッカーボール型', freg:true, pts:soccerPts }
+  };
+  const shortName = k => SOLIDS[k].short || SOLIDS[k].name;
+  const FACE_COL = { 3:'#F97316', 4:'#2563EB', 5:'#16A34A', 6:'#9333EA' };
+  const shapeName = (n, reg) => reg ? ({3:'正三角形', 4:'正方形', 5:'正五角形', 6:'正六角形'})[n] : ({3:'三角形', 4:'四角形', 5:'五角形', 6:'六角形'})[n];
+
+  // 凸包（へこみのない立体の面を、頂点の座標から自動で求める）
+  function hull(P){
+    const faces = [], seen = new Set(), N = P.length, eps = 1e-6;
+    for(let i = 0; i < N; i++) for(let j = i + 1; j < N; j++) for(let k = j + 1; k < N; k++){
+      let n = cross(sub(P[j], P[i]), sub(P[k], P[i]));
+      if(len(n) < eps) continue;
+      n = unit(n); let d = dot(n, P[i]);
+      let pos = 0, neg = 0;
+      for(let m = 0; m < N; m++){ const s = dot(n, P[m]) - d; if(s > eps) pos++; else if(s < -eps) neg++; if(pos && neg) break; }
+      if(pos && neg) continue;
+      if(pos){ n = mul(n, -1); d = -d; }
+      const key = n.map(x => Math.round(x * 1e4)).join(',');
+      if(seen.has(key)) continue; seen.add(key);
+      const idx = []; for(let m = 0; m < N; m++) if(Math.abs(dot(n, P[m]) - d) < eps) idx.push(m);
+      const c = mul(idx.map(m => P[m]).reduce(add), 1 / idx.length);
+      const u = unit(sub(P[idx[0]], c)), w = cross(n, u);
+      idx.sort((a, b) => Math.atan2(dot(sub(P[a], c), w), dot(sub(P[a], c), u)) - Math.atan2(dot(sub(P[b], c), w), dot(sub(P[b], c), u)));
+      faces.push({ idx, n, c });
+    }
+    return faces;
+  }
+  function geo(key){
+    const d = SOLIDS[key]; if(d.g) return d.g;
+    let P = d.pts();
+    const cen = mul(P.reduce(add), 1 / P.length); P = P.map(p => sub(p, cen));
+    const r = Math.max(...P.map(len)); P = P.map(p => mul(p, 1 / r));
+    const faces = hull(P);
+    const em = new Map();
+    faces.forEach((f, fi) => f.idx.forEach((a, j) => { const b = f.idx[(j + 1) % f.idx.length]; const k = Math.min(a, b) + '-' + Math.max(a, b); if(!em.has(k)) em.set(k, { a: Math.min(a, b), b: Math.max(a, b), faces: [] }); em.get(k).faces.push(fi); }));
+    const edges = [...em.values()];
+    const vf = P.map((_, i) => faces.filter(f => f.idx.indexOf(i) >= 0).length);
+    const gm = {}; faces.forEach(f => { gm[f.idx.length] = (gm[f.idx.length] || 0) + 1; });
+    const groups = Object.keys(gm).map(Number).sort((a, b) => a - b).map(n => ({ n, c: gm[n] }));
+    const m = vf.every(x => x === vf[0]) ? vf[0] : null;
+    const T = groups.reduce((s, x) => s + x.n * x.c, 0);
+    d.g = { P, faces, edges, v: P.length, e: edges.length, f: faces.length, groups, m, T };
+    return d.g;
+  }
+
+  // ---------- 見る向き（ドラッグで回す） ----------
+  const mm = (A, B) => A.map((row, i) => [0, 1, 2].map(j => row[0] * B[0][j] + row[1] * B[1][j] + row[2] * B[2][j]));
+  const Rx = a => [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]];
+  const Ry = a => [[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]];
+  const R0 = () => { const k = curKey(), v = (k && SOLIDS[k].view) || [0.38, -0.42]; return mm(Rx(v[0]), Ry(v[1])); };
+  let R = null;
+  const rot = p => [dot(R[0], p), dot(R[1], p), dot(R[2], p)];
+  const S = 175, OX = 300, OY = 250;
+  let Z = 1;   // バラバラにしたときは少し縮めて画面に収める
+  const scr = q => [OX + S * Z * q[0], OY - S * Z * q[1]];
+  const P2 = q => scr(q).map(x => x.toFixed(1)).join(',');
+
+  // ---------- 描画 ----------
+  let out = [];
+  function line(a, b, c, w, dash, op){ const [x1, y1] = scr(a), [x2, y2] = scr(b); out.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''} ${op != null ? `opacity="${op}"` : ''}/>`); }
+  function caption(s){ out.push(`<text x="300" y="502" text-anchor="middle" font-size="26" font-weight="700" fill="#AC3E00" paint-order="stroke" stroke="#fff" stroke-width="5">${s}</text>`); }
+
+  // ふつうの見た目（見えない辺は点線）
+  function drawPlain(g){
+    const RP = g.P.map(rot);
+    const front = g.faces.map(f => rot(f.n)[2] > 1e-9);
+    g.faces.forEach((f, i) => { if(!front[i]) out.push(`<polygon points="${f.idx.map(k => P2(RP[k])).join(' ')}" fill="${FACE_COL[f.idx.length]}" fill-opacity=".05"/>`); });
+    g.edges.forEach(e => { if(e.faces.every(fi => !front[fi])) line(RP[e.a], RP[e.b], '#64748b', 1.8, '7 6'); });
+    g.faces.forEach((f, i) => { if(front[i]) out.push(`<polygon points="${f.idx.map(k => P2(RP[k])).join(' ')}" fill="${FACE_COL[f.idx.length]}" fill-opacity=".16"/>`); });
+    g.edges.forEach(e => { if(e.faces.some(fi => front[fi])) line(RP[e.a], RP[e.b], '#1E293B', 2.6); });
+    RP.forEach((q, i) => {
+      const vis = g.faces.some((f, fi) => front[fi] && f.idx.indexOf(i) >= 0);
+      const [x, y] = scr(q);
+      out.push(vis ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#1E293B"/>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#fff" stroke="#64748b" stroke-width="1.5"/>`);
+    });
+  }
+  // 面を1枚ずつ（バラバラにできる）
+  function drawFaces(g, o){
+    const sc = 1 - o.inset - 0.3 * o.t, off = 0.62 * o.t;
+    const items = g.faces.map(f => {
+      const Q = f.idx.map(k => rot(add(add(f.c, mul(sub(g.P[k], f.c), sc)), mul(f.n, off))));
+      return { f, Q, z: rot(add(f.c, mul(f.n, off)))[2], front: rot(f.n)[2] > 1e-9 };
+    }).sort((a, b) => a.z - b.z);
+    items.forEach(it => {
+      const col = FACE_COL[it.f.idx.length];
+      out.push(`<polygon points="${it.Q.map(P2).join(' ')}" fill="${col}" fill-opacity="${it.front ? .42 : .1}" stroke="${it.front ? col : '#94a3b8'}" stroke-width="${it.front ? 2.4 : 1.4}" stroke-linejoin="round" ${it.front ? '' : 'stroke-dasharray="6 5"'}/>`);
+      if(o.he){
+        const ia = it.f.idx.indexOf(o.he[0]), ib = it.f.idx.indexOf(o.he[1]);
+        if(ia >= 0 && ib >= 0) line(it.Q[ia], it.Q[ib], '#DC2626', 6, '', it.front ? 1 : .5);
+      }
+      if(o.dots) it.Q.forEach((q, j) => {
+        const hl = it.f.idx[j] === o.hv, [x, y] = scr(q);
+        out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hl ? 7.5 : 4.5}" fill="${hl ? '#DC2626' : '#1E293B'}" stroke="#fff" stroke-width="1.2" opacity="${it.front || hl ? 1 : .35}"/>`);
+      });
+    });
+    if(o.hv != null && o.t < 0.05){ const [x, y] = scr(rot(g.P[o.hv])); out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="30" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="5 4"/>`); }
+  }
+
+  // ---------- 状態 ----------
+  let tab = 'count';
+  const COUNT_LIST = ['tetra', 'cube', 'octa', 'dodeca', 'icosa', 'prism3', 'pyr5'];
+  const SMART_LIST = ['tetra', 'cube', 'octa', 'dodeca', 'icosa', 'prism3', 'soccer'];
+  const DRILL_LIST = ['tetra', 'cube', 'octa', 'dodeca', 'icosa', 'prism3', 'prism5', 'prism6'];
+  const cnt = { key: 'tetra', rec: {} };
+  const sm = { key: 'octa', lv: 0, t: 0, hv: null, he: null };
+  const dr = { key: null, done: new Set() };
+  const curKey = () => tab === 'count' ? cnt.key : tab === 'smart' ? sm.key : dr.key;
+
+  function draw(){
+    out = [];
+    const g = geo(curKey());
+    Z = (tab === 'smart' && sm.lv >= 1) ? 1 / (1 + 0.38 * sm.t) : 1;
+    if(tab === 'smart' && sm.lv >= 1){
+      const lv = sm.lv;
+      drawFaces(g, { t: sm.t, inset: (lv >= 2 && lv <= 4) ? 0.13 : 0, dots: lv === 2 || lv === 3, hv: lv === 3 ? sm.hv : null, he: lv === 4 ? sm.he : null });
+      const expr = g.groups.map(x => `${x.n}×${x.c}`).join('＋');
+      if(lv === 1) caption(`面の数 ＝ ${g.f}`);
+      if(lv === 2) caption(`角（●）の数 ＝ ${expr} ＝ ${g.T} 個`);
+      if(lv === 3) caption(`頂点の数 ＝ ${g.T} ÷ ${g.m} ＝ ${g.v}`);
+      if(lv === 4) caption(`辺の数 ＝ ${g.T} ÷ 2 ＝ ${g.e}`);
+      if(lv === 5) caption(`${g.v} − ${g.e} ＋ ${g.f} ＝ 2`);
+    } else drawPlain(g);
+    $('fig').innerHTML = out.join('');
+  }
+
+  // ---------- 立体を選ぶボタン ----------
+  function renderPick(){
+    let list, cur = curKey(), html = '';
+    if(tab === 'drill'){ $('pick').innerHTML = ''; $('vname').textContent = SOLIDS[cur].name; return; }
+    list = tab === 'count' ? COUNT_LIST : SMART_LIST;
+    list.forEach((k, i) => {
+      if(i === 5) html += `<span class="sep"></span><span class="lab">${tab === 'count' ? '正多面体ではない立体：' : 'ほかの立体：'}</span>`;
+      html += `<button class="btn${k === cur ? ' on' : ''}" data-k="${k}">${shortName(k)}</button>`;
+    });
+    $('pick').innerHTML = html;
+    $('pick').querySelectorAll('button').forEach(b => b.onclick = () => { if(tab === 'count') selectCount(b.dataset.k); else selectSmart(b.dataset.k); });
+    $('vname').textContent = SOLIDS[cur].name;
+  }
+
+  // ======================================================
+  // ① 数えて表をうめる
+  // ======================================================
+  const FIELDS = ['V', 'E', 'F', 'Shape', 'M'];
+  function truth(k){ const g = geo(k); return { V: g.v, E: g.e, F: g.f, Shape: SOLIDS[k].reg ? shapeName(g.groups[0].n, true) : null, M: SOLIDS[k].reg ? g.m : null, Eu: 2 }; }
+  function rec(k){ return cnt.rec[k] || (cnt.rec[k] = { vals: {}, ok: {}, tried: false, justEu: false }); }
+  function selectCount(k){ saveInputs(); cnt.key = k; R = R0(); loadInputs(); renderCount(); renderPick(); draw(); }
+  function saveInputs(){ const r = rec(cnt.key); FIELDS.forEach(f => r.vals[f] = $('c' + f).value); r.vals.Eu = $('cEu').value; }
+  function loadInputs(){ const r = rec(cnt.key); FIELDS.forEach(f => $('c' + f).value = r.vals[f] || ''); $('cEu').value = r.vals.Eu || ''; $('cFb').textContent = ''; $('cFb').className = 'fb'; }
+  function mark(id, inp, st){ $(id).textContent = st === true ? '○' : st === false ? '×' : ''; $(id).className = 'mk' + (st === true ? ' ok' : st === false ? ' ng' : ''); inp.classList.toggle('ok', st === true); inp.classList.toggle('ng', st === false); }
+  function checkCount(){
+    saveInputs();
+    const k = cnt.key, r = rec(k), tr = truth(k), reg = SOLIDS[k].reg;
+    let allOk = true, empty = false;
+    FIELDS.forEach(f => {
+      if(tr[f] == null) return;
+      const v = r.vals[f];
+      if(v === '' || v == null){ empty = true; r.ok[f] = undefined; allOk = false; return; }
+      r.ok[f] = (f === 'Shape') ? v === tr[f] : +v === tr[f];
+      if(!r.ok[f]) allOk = false;
+    });
+    r.tried = true;
+    const fb = $('cFb');
+    if(allOk){ fb.className = 'fb ok'; fb.textContent = '全部正解！ 表に記入しました。'; }
+    else {
+      fb.className = 'fb ng';
+      let s = empty ? 'まだ空らんがあります。' : '';
+      if(FIELDS.some(f => r.ok[f] === false)) s += '×のところを、もう一度数えてみよう。';
+      if((k === 'dodeca' || k === 'icosa') && FIELDS.some(f => r.ok[f] === false)) s += '（数えにくいときは「② かしこい数え方」を使ってみよう）';
+      if(!reg && r.ok.E === false) s += '（辺は、見えない点線の辺も忘れずに）';
+      fb.textContent = s;
+    }
+    renderCount(true);
+  }
+  function renderCount(fresh){
+    const k = cnt.key, r = rec(k), tr = truth(k), reg = SOLIDS[k].reg;
+    $('cName').textContent = SOLIDS[k].name;
+    $('cRegRows').classList.toggle('hidden', !reg);
+    FIELDS.forEach(f => mark('m' + f, $('c' + f), r.ok[f]));
+    $('cShow').classList.toggle('hidden', !r.tried || (r.ok.V && r.ok.E && r.ok.F && (!reg || (r.ok.Shape && r.ok.M))));
+    const vefOk = r.ok.V && r.ok.E && r.ok.F;
+    $('cEuler').classList.toggle('hidden', !vefOk);
+    if(vefOk) $('cExpr').textContent = `${tr.V} − ${tr.E} ＋ ${tr.F}`;
+    mark('mEu', $('cEu'), r.ok.Eu);
+    renderTable(fresh);
+  }
+  function checkEuler(){
+    const k = cnt.key, r = rec(k), tr = truth(k);
+    r.vals.Eu = $('cEu').value;
+    if(r.vals.Eu === ''){ return; }
+    const was = r.ok.Eu;
+    r.ok.Eu = +r.vals.Eu === tr.V - tr.E + tr.F;
+    r.justEu = r.ok.Eu && !was;
+    if(!r.ok.Eu){ $('cFb').className = 'fb ng'; $('cFb').textContent = `計算をもう一度。${tr.V} − ${tr.E} ＝ ${tr.V - tr.E}、それに ${tr.F} をたすと？`; }
+    else { $('cFb').className = 'fb ok'; $('cFb').textContent = '表の右はしに記入しました。'; }
+    renderCount(true);
+  }
+  function renderTable(){
+    let h = '<tr><th>立体</th><th>頂点の数</th><th>辺の数</th><th>面の数</th><th>面の形</th><th>1つの頂点に<br>集まる面の数</th><th class="eu">頂点−辺＋面</th></tr>';
+    COUNT_LIST.forEach((k, i) => {
+      if(i === 5) h += '<tr class="gap"><td colspan="7">正多面体ではない立体</td></tr>';
+      const r = rec(k), tr = truth(k), reg = SOLIDS[k].reg;
+      const cell = f => r.ok[f] ? tr[f] : '';
+      const eu = r.ok.Eu ? 2 : '';
+      h += `<tr class="${k === cnt.key ? 'cur' : ''}"><td class="nm" data-k="${k}">${shortName(k)}</td><td>${cell('V')}</td><td>${cell('E')}</td><td>${cell('F')}</td><td>${reg ? cell('Shape') : '—'}</td><td>${reg ? cell('M') : '—'}</td><td class="eu${r.justEu ? ' filled' : ''}">${eu}</td></tr>`;
+      r.justEu = false;
+    });
+    $('cTable').innerHTML = h;
+    $('cTable').querySelectorAll('td.nm').forEach(td => td.onclick = () => selectCount(td.dataset.k));
+    renderMsg();
+  }
+  function renderMsg(){
+    const regDone = COUNT_LIST.slice(0, 5).filter(k => rec(k).ok.Eu), othDone = COUNT_LIST.slice(5).filter(k => rec(k).ok.Eu);
+    const n = regDone.length + othDone.length;
+    let h = '';
+    if(n === 0) h = '<div class="msg">表の右はしの列「頂点−辺＋面」に注目しながら進めよう。</div>';
+    else if(n === 1) h = `<div class="msg">${shortName((regDone.concat(othDone))[0])}は「頂点−辺＋面」が 2 になりました。ほかの立体ではどうなるでしょう？</div>`;
+    else if(regDone.length < 5) h = `<div class="msg">あれ？ ${(regDone.concat(othDone)).map(shortName).join('、')} … どれも <b>2</b> …？ のこりの正多面体でも確かめてみよう。</div>`;
+    else if(othDone.length < 2) h = `<div class="msg wow">正多面体 5種類、すべて「頂点−辺＋面＝2」になった！</div><div class="msg">では、正多面体ではない <b>三角柱</b>・<b>五角錐</b> ではどうでしょう？ 立体のボタン（または表の名前）をおして確かめよう。</div>`;
+    else h = `<div class="msg wow">正多面体ではない立体でも、やっぱり 2 ！</div>
+      <div class="theorem"><div class="t">オイラーの多面体定理</div>
+        へこみのない多面体では、どんな形でも
+        <div class="f">（頂点の数）−（辺の数）＋（面の数）＝ 2</div>
+        頂点の数を <i>v</i>、辺の数を <i>e</i>、面の数を <i>f</i> とすると　<b><i>v</i> − <i>e</i> ＋ <i>f</i> ＝ 2</b>
+        <p style="margin:8px 0 0;font-size:15px;">正多面体は全部で <b>5 種類</b>。面の数が少ない順に 正四面体・正六面体・正八面体・正十二面体・正二十面体。<br>「② かしこい数え方」で、面の数から頂点・辺の数を計算で求める方法も身につけよう。</p></div>`;
+    $('cMsg').innerHTML = h;
+  }
+  function showCount(){
+    const k = cnt.key, tr = truth(k);
+    FIELDS.forEach(f => { if(tr[f] != null) $('c' + f).value = tr[f]; });
+    $('cFb').className = 'fb'; $('cFb').textContent = '答えを入れました。左の図で確かめてから「答え合わせ」をおそう。';
+  }
+
+  // ======================================================
+  // ② かしこい数え方
+  // ======================================================
+  const S_LABELS = ['立体を見る', '1 面の数', '2 バラバラにする', '3 頂点の数', '4 辺の数', '5 確かめ'];
+  function frontmostVertex(g){ let b = 0, bz = -9; g.P.forEach((p, i) => { const z = rot(p)[2]; if(z > bz){ bz = z; b = i; } }); return b; }
+  function frontmostEdge(g){ let b = g.edges[0], bz = -9; g.edges.forEach(e => { const z = rot(add(g.P[e.a], g.P[e.b]))[2]; if(z > bz){ bz = z; b = e; } }); return [b.a, b.b]; }
+  function selectSmart(k){ sm.key = k; R = R0(); stopAnim(); sm.t = 0; goSmart(0); renderPick(); }
+  function goSmart(n){
+    const g = geo(sm.key), prev = sm.lv;
+    sm.lv = Math.max(0, Math.min(5, n));
+    if(sm.lv === 3) sm.hv = frontmostVertex(g);
+    if(sm.lv === 4) sm.he = frontmostEdge(g);
+    const target = sm.lv === 2 ? 1 : 0;
+    if(sm.t !== target && prev !== sm.lv) animT(target, 1100); else draw();
+    $('explodeWrap').classList.toggle('hidden', !(tab === 'smart' && sm.lv >= 2 && sm.lv <= 4));
+    renderSmart();
+  }
+  function renderSmart(){
+    const g = geo(sm.key), lv = sm.lv, reg = SOLIDS[sm.key].freg;
+    const grp = g.groups.map(x => `${shapeName(x.n, reg)} が ${x.c} 枚`).join('、');
+    const expr = g.groups.length === 1 ? `${g.groups[0].n} × ${g.groups[0].c}` : g.groups.map(x => `${x.n} × ${x.c}`).join(' ＋ ');
+    const steps = [
+      `<b>面</b>を見る：${grp}。<br>面の数 ＝ <b>${g.f}</b>`,
+      `面を<b>バラバラ</b>にする。${g.groups.map(x => `${shapeName(x.n, reg)}には角（●）が ${x.n} 個`).join('、')}あるから、角は全部で<br>${expr} ＝ <b>${g.T}</b> 個`,
+      `<b>くっつける</b>と、どの頂点にも角が <b>${g.m}</b> 個ずつ集まって1つの頂点になる（赤い●）。<br>頂点の数 ＝ ${g.T} ÷ ${g.m} ＝ <b>${g.v}</b>`,
+      `<b>辺</b>も同じ考え方。バラバラの面の辺は全部で ${g.T} 本（角の数と同じ）。くっつけると <b>2</b> 本ずつ重なって1本になる（赤い線）。<br>辺の数 ＝ ${g.T} ÷ 2 ＝ <b>${g.e}</b>`,
+      `確かめ：（頂点）−（辺）＋（面）＝ ${g.v} − ${g.e} ＋ ${g.f} ＝ <b>2</b>`
+    ];
+    $('sSteps').innerHTML = steps.map((s, i) => `<div class="step${i + 1 > lv ? ' dim' : ''}${i + 1 === lv ? ' now' : ''}" data-l="${i + 1}"><div class="step-num">${i + 1}</div><div>${i + 1 > lv ? '（「次へ」で表示）' : s}</div></div>`).join('');
+    $('sSteps').querySelectorAll('.step').forEach(el => el.onclick = () => goSmart(+el.dataset.l));
+    $('sProg').textContent = `${lv} / 5　${S_LABELS[lv]}`;
+    $('sPrev').disabled = lv <= 0; $('sNext').disabled = lv >= 5;
+    $('sLegend').innerHTML = lv >= 1 ? g.groups.map(x => `<span><i style="background:${FACE_COL[x.n]}"></i>${shapeName(x.n, reg)}</span>`).join('') : '';
+    const a = $('sAns');
+    if(lv >= 5){ a.classList.remove('pending'); $('sAnsV').innerHTML = `${SOLIDS[sm.key].short || SOLIDS[sm.key].name}：頂点 ${g.v}、辺 ${g.e}、面 ${g.f}`; }
+    else { a.classList.add('pending'); $('sAnsV').textContent = 'ステップを最後まで進めると表示されます'; }
+  }
+  let anim = null;
+  function stopAnim(){ if(anim){ cancelAnimationFrame(anim); anim = null; } }
+  function animT(to, ms){
+    stopAnim();
+    const from = sm.t, t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      sm.t = from + (to - from) * e; $('explode').value = sm.t; draw();
+      anim = k < 1 ? requestAnimationFrame(step) : null;
+    };
+    anim = requestAnimationFrame(step);
+  }
+
+  // ======================================================
+  // ③ 練習
+  // ======================================================
+  function newDrill(k){
+    if(!k){ const rest = DRILL_LIST.filter(x => !dr.done.has(x) && x !== dr.key); const pool = rest.length ? rest : DRILL_LIST.filter(x => x !== dr.key); k = pool[Math.floor(Math.random() * pool.length)]; }
+    dr.key = k; R = R0();
+    const g = geo(k);
+    $('dQ').textContent = `${SOLIDS[k].name}の 頂点の数 と 辺の数 を求めよう。`;
+    $('dGroups').innerHTML = g.groups.map((_, i) => `<div class="inrow"><input class="num" id="dn${i}" type="number" inputmode="numeric" style="width:60px"> 角形 が <input class="num" id="dc${i}" type="number" inputmode="numeric" style="width:60px"> 枚<span class="mk" id="mdg${i}"></span></div>`).join('');
+    ['dT', 'dM', 'dV', 'd2', 'dE'].forEach(id => { $(id).value = ''; $(id).classList.remove('ok', 'ng'); });
+    ['mdT', 'mdM', 'mdV', 'mdE'].forEach(id => { $(id).textContent = ''; });
+    $('dFb').textContent = ''; $('dModel').classList.add('hidden');
+    renderChips(); renderPick(); draw();
+  }
+  function renderChips(){
+    $('dChips').innerHTML = DRILL_LIST.map(k => `<button class="btn${dr.done.has(k) ? ' done' : ''}${k === dr.key ? ' on' : ''}" data-k="${k}">${shortName(k)}</button>`).join('') + `<span style="font-size:13px;color:var(--sub);align-self:center;">クリア ${dr.done.size} / ${DRILL_LIST.length}</span>`;
+    $('dChips').querySelectorAll('button').forEach(b => b.onclick = () => newDrill(b.dataset.k));
+  }
+  function checkDrill(){
+    const g = geo(dr.key);
+    const val = id => $(id).value === '' ? null : +$(id).value;
+    const set = (inp, mk, st) => { inp.forEach(x => { x.classList.toggle('ok', st === true); x.classList.toggle('ng', st === false); }); $(mk).textContent = st === true ? '○' : st === false ? '×' : ''; $(mk).className = 'mk' + (st === true ? ' ok' : st === false ? ' ng' : ''); };
+    let all = true;
+    const used = g.groups.map(() => false);
+    g.groups.forEach((_, i) => {
+      const n = val('dn' + i), c = val('dc' + i);
+      let st = null;
+      if(n != null && c != null){ const j = g.groups.findIndex((x, jj) => !used[jj] && x.n === n && x.c === c); st = j >= 0; if(st) used[j] = true; }
+      if(st !== true) all = false;
+      set([$('dn' + i), $('dc' + i)], 'mdg' + i, st);
+    });
+    const one = (ids, mk, ok) => { const empty = ids.some(id => val(id) == null); const st = empty ? null : ok; if(st !== true) all = false; set(ids.map($), mk, st); };
+    one(['dT'], 'mdT', val('dT') === g.T);
+    one(['dM'], 'mdM', val('dM') === g.m);
+    one(['dV'], 'mdV', val('dV') === g.v);
+    one(['d2', 'dE'], 'mdE', val('d2') === 2 && val('dE') === g.e);
+    const fb = $('dFb');
+    if(all){
+      dr.done.add(dr.key); renderChips();
+      fb.className = 'fb ok'; fb.textContent = dr.done.size === DRILL_LIST.length ? '全部正解！ 全問クリアです！' : '全部正解！';
+      const nm = SOLIDS[dr.key].name, ex = g.groups.length === 1 ? `${g.groups[0].n}×${g.groups[0].c}` : g.groups.map(x => `${x.n}×${x.c}`).join('＋');
+      const facePart = g.groups.length === 1 ? `1つの面に頂点が ${g.groups[0].n} 個あり（面は ${g.f} 個）` : g.groups.map(x => `${shapeName(x.n, SOLIDS[dr.key].freg)} ${x.c} 個`).join('と') + 'の頂点を合わせると';
+      $('dModel').innerHTML = `<b>解答の書き方の例</b><br>${nm}の${facePart}、どの頂点にも面の頂点が ${g.m} 個ずつ集まっているから、頂点の数は<br>　（${ex}）÷ ${g.m} ＝ ${g.v}<br>どの辺にも面の辺が 2 本ずつ集まっているから、辺の数は<br>　（${ex}）÷ 2 ＝ ${g.e}`;
+      $('dModel').classList.remove('hidden');
+    } else {
+      fb.className = 'fb ng'; fb.textContent = '×や空らんのところを見直そう。わからないときは「ヒント：②で見る」。';
+    }
+  }
+
+  // ======================================================
+  // 共通
+  // ======================================================
+  function setTab(t){
+    if(tab === 'count') saveInputs();
+    tab = t; stopAnim();
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+    ['count', 'smart', 'drill'].forEach(k => $('panel-' + k).classList.toggle('hidden', k !== t));
+    $('explodeWrap').classList.toggle('hidden', !(t === 'smart' && sm.lv >= 2 && sm.lv <= 4));
+    R = R0();
+    if(t === 'smart'){ sm.t = sm.lv === 2 ? 1 : 0; $('explode').value = sm.t; renderSmart(); }
+    if(t === 'drill' && !dr.key) newDrill();
+    renderPick(); draw();
+  }
+  function wire(){
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+    $('viewReset').onclick = () => { R = R0(); draw(); };
+    $('bigBtn').onclick = () => { document.body.classList.toggle('big'); $('bigBtn').classList.toggle('on'); };
+    $('cCheck').onclick = checkCount;
+    $('cShow').onclick = showCount;
+    $('cEuCheck').onclick = checkEuler;
+    FIELDS.forEach(f => $('c' + f).addEventListener('keydown', e => { if(e.key === 'Enter') checkCount(); }));
+    $('cEu').addEventListener('keydown', e => { if(e.key === 'Enter') checkEuler(); });
+    $('sPrev').onclick = () => goSmart(sm.lv - 1);
+    $('sNext').onclick = () => goSmart(sm.lv + 1);
+    $('explode').oninput = e => { stopAnim(); sm.t = +e.target.value; draw(); };
+    $('dCheck').onclick = checkDrill;
+    $('dNext').onclick = () => newDrill();
+    $('dHint').onclick = () => { const k = dr.key; setTab('smart'); selectSmart(k); };
+    $('panel-drill').addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.tagName === 'INPUT') checkDrill(); });
+
+    const fig = $('fig'); let drag = null;
+    fig.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; fig.setPointerCapture(e.pointerId); fig.classList.add('drag'); });
+    fig.addEventListener('pointermove', e => {
+      if(!drag) return;
+      const k = 600 / fig.getBoundingClientRect().width;
+      const dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k; drag.x = e.clientX; drag.y = e.clientY;
+      R = mm(Rx(dy * 0.009), mm(Ry(dx * 0.009), R));
+      draw();
+    });
+    const end = () => { drag = null; fig.classList.remove('drag'); };
+    fig.addEventListener('pointerup', end); fig.addEventListener('pointercancel', end);
+  }
+
+  wire();
+  R = R0();
+  loadInputs(); renderCount(); renderPick(); draw();
+  window.__poly = { geo, SOLIDS, goSmart, selectSmart, setTab, sm };
+})();
+</script>
+</body>
+</html>
