@@ -268,6 +268,16 @@ const APP_DATA = [
   },
   {
     subject: "数学A",
+    unit: "図形の性質",
+    order: 60,
+    title: "立体の切断シミュレーター",
+    description: "豆腐を切った切り口の形を予想するクイズから始めて、立方体の辺の上の3点をタップすると、切り口のかき方（同じ面の2点を結ぶ・平行な面には平行な線・延長して交点を作る）を1段階ずつ確かめられます。平面を動かして三角形〜正六角形への変化を見たり、切り取った立体の形と体積を調べたりもできます。",
+    file: "apps/cube-section.html",
+    thumb: "apps/thumbs/cube-section.jpg",
+    added: "2026-12-14"
+  },
+  {
+    subject: "数学A",
     unit: "場合の数と確率",
     order: 20,
     title: "約数の個数はなぜかけ算になる？",
