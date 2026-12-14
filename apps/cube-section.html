@@ -655,127 +655,291 @@
   function quizShape(q){ return classify(sectionOf(tofuFaces(), unit(q.n), q.h / len(q.n))); }
 
   // ---------- 一豆瞠のマーク・店員さん（SVG） ----------
+  const R = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // 決まった乱数（木目など）
   // ツバメが、とうふをつつんだふろしきを運んでいるマーク
-  function emblemSVG(x, y, s, col){
+  function emblemSVG(x, y, s, col, plain){
     col = col || '#6b3b3b';
+    const fill = plain ? col : 'url(#dotp)';
     return `<g transform="translate(${x},${y}) scale(${s})">
-      <path d="M6,34 L60,56 L12,80 L72,72 C96,92 132,88 150,72 L174,66 L150,55 C140,45 126,43 112,49 L150,4 L94,45 C84,43 74,47 68,52 Z" fill="url(#dotp)" stroke="${col}" stroke-width="1"/>
-      <path d="M150,70 C160,62 172,62 178,70 C172,74 166,76 158,78 Z" fill="${col}"/>
-      <path d="M132,80 L180,72 L198,122 L180,152 L140,154 L120,120 Z" fill="url(#dotp)" stroke="${col}" stroke-width="1"/>
-      <path d="M148,118 L168,108 L186,118 L166,130 Z M148,118 L148,138 L166,150 L166,130 Z M166,130 L186,118 L186,136 L166,150 Z" fill="#fff" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M6,30 L62,56 L10,84 L74,73 C98,93 134,89 152,72 L176,64 L152,54 C142,44 128,42 114,48 L156,2 L96,44 C86,42 76,46 70,51 Z" fill="${fill}" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="150" cy="60" r="2.6" fill="${plain ? '#fff' : '#fff'}"/>
+      <path d="M152,70 C162,62 174,64 180,72 C172,76 164,78 156,80 Z" fill="${col}"/>
+      <path d="M134,80 L182,72 L200,122 L182,152 L142,154 L122,120 Z" fill="${fill}" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M150,118 L170,108 L188,118 L168,130 Z" fill="#fff" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M150,118 L150,138 L168,150 L168,130 Z" fill="#f3f1ec" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M168,130 L188,118 L188,136 L168,150 Z" fill="#e7e3da" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>
     </g>`;
   }
+  // 店員さん（足もとが基準点）。o.talk：口を開ける／o.blink：まばたき／o.wave：手をふる角度
   function keeperSVG(x, y, s, o){
     o = o || {};
-    const blink = o.blink ? `<line x1="-18" y1="-150" x2="-10" y2="-150" stroke="#222" stroke-width="3" stroke-linecap="round"/><line x1="10" y1="-150" x2="18" y2="-150" stroke="#222" stroke-width="3" stroke-linecap="round"/>`
-      : `<circle cx="-14" cy="-150" r="4.5" fill="#222"/><circle cx="14" cy="-150" r="4.5" fill="#222"/>`;
-    const mouth = o.talk ? `<ellipse cx="0" cy="-128" rx="7" ry="5" fill="#a33"/>` : `<path d="M-10,-132 Q0,-122 10,-132" fill="none" stroke="#7a3b2e" stroke-width="3" stroke-linecap="round"/>`;
+    const eyes = o.blink
+      ? `<path d="M-23,-301 L-8,-301 M8,-301 L23,-301" stroke="#1c1917" stroke-width="3.2" stroke-linecap="round"/>`
+      : `<path d="M-24,-299 Q-15.5,-310 -7,-299 M7,-299 Q15.5,-310 24,-299" fill="none" stroke="#1c1917" stroke-width="3.6" stroke-linecap="round"/>`;
+    const mouth = o.talk
+      ? `<path d="M-15,-285 Q0,-260 15,-285 Z" fill="#7f1d1d"/><path d="M-14,-285 Q0,-281.5 14,-285 L12.5,-280.5 Q0,-277 -12.5,-280.5 Z" fill="#fff"/><ellipse cx="0" cy="-270" rx="6.5" ry="3.5" fill="#f87171"/>`
+      : `<path d="M-18,-286 Q0,-264 18,-286 Q0,-282 -18,-286 Z" fill="#7f1d1d"/><path d="M-16.5,-285.6 Q0,-281.6 16.5,-285.6 L15,-281 Q0,-277.5 -15,-281 Z" fill="#fff"/><ellipse cx="0" cy="-272" rx="7" ry="3" fill="#f87171"/>`;
+    const fringe = []; for(let i = -48; i <= 48; i += 5) fringe.push(`M${i},-44 l${(i % 2 ? 0.6 : -0.6)},8`);
     return `<g transform="translate(${x},${y}) scale(${s})">
-      <path d="M-66,10 L-62,-72 Q-58,-102 -22,-106 L22,-106 Q58,-102 62,-72 L66,10 Z" fill="#fff" stroke="#d6d3d1" stroke-width="2"/>
-      <path d="M-42,10 L-40,-82 L40,-82 L42,10 Z" fill="#5b3434"/>
-      <line x1="-38" y1="-82" x2="-20" y2="-106" stroke="#5b3434" stroke-width="6"/><line x1="38" y1="-82" x2="20" y2="-106" stroke="#5b3434" stroke-width="6"/>
-      <text x="0" y="-48" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" font-family="serif">一豆瞠</text>
-      <rect x="-11" y="-120" width="22" height="16" fill="#f3c9a4"/>
-      <circle cx="0" cy="-150" r="40" fill="#f6d3b3"/>
-      <path d="M-40,-152 Q-44,-176 -30,-186 L-26,-160 Z M40,-152 Q44,-176 30,-186 L26,-160 Z" fill="#3b2a20"/>
-      <path d="M-45,-160 Q-42,-200 0,-203 Q42,-200 45,-160 Q0,-174 -45,-160 Z" fill="#fff" stroke="#d6d3d1" stroke-width="2"/>
-      <path d="M40,-170 L58,-178 L54,-162 Z" fill="#fff" stroke="#d6d3d1" stroke-width="2"/>
-      ${blink}
-      <ellipse cx="-25" cy="-136" rx="7" ry="4.5" fill="#f9a8a8" opacity=".8"/><ellipse cx="25" cy="-136" rx="7" ry="4.5" fill="#f9a8a8" opacity=".8"/>
+      <ellipse cx="0" cy="2" rx="62" ry="9" fill="#000" opacity=".16"/>
+      <!-- 足・くつ下・ピンクのランニングシューズ -->
+      <path d="M-27,-46 L-25,-18 L-11,-18 L-9,-46 Z M9,-46 L11,-18 L25,-18 L27,-46 Z" fill="url(#skin)"/>
+      <rect x="-26" y="-22" width="16" height="9" rx="2" fill="#f8fafc"/><rect x="10" y="-22" width="16" height="9" rx="2" fill="#f8fafc"/>
+      <path d="M-38,-1 Q-39,-15 -26,-16 L-9,-16 Q-4,-10 -3,-1 Z" fill="#f9a8b8" stroke="#e1798f" stroke-width="1.5"/>
+      <path d="M3,-1 Q4,-10 9,-16 L26,-16 Q39,-15 38,-1 Z" fill="#f9a8b8" stroke="#e1798f" stroke-width="1.5"/>
+      <path d="M-38,-2 L-3,-2 M3,-2 L38,-2" stroke="#fff" stroke-width="3"/>
+      <path d="M-22,-14 l8,0 M-21,-10 l8,0 M14,-14 l8,0 M13,-10 l8,0" stroke="#fff" stroke-width="1.5"/>
+      <!-- 左うで（下ろしている） -->
+      <path d="M-56,-232 Q-68,-196 -64,-158" fill="none" stroke="url(#skin)" stroke-width="17" stroke-linecap="round"/>
+      <circle cx="-63" cy="-152" r="10" fill="#efc09a"/>
+      <!-- シャツ（白いハーフジップ） -->
+      <path d="M-56,-244 Q-50,-259 -20,-261 L20,-261 Q50,-259 56,-244 L53,-150 L-53,-150 Z" fill="url(#shirt)" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M-56,-244 Q-70,-226 -72,-206 L-52,-202 L-50,-232 Z" fill="url(#shirt)" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M-34,-210 Q-30,-190 -36,-168 M30,-214 Q34,-192 28,-170 M-10,-180 Q0,-176 12,-182" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+      <!-- えり（黒）・中の赤いシャツ・ファスナー -->
+      <path d="M-21,-262 L-13,-243 L0,-236 L13,-243 L21,-262 L14,-266 L0,-254 L-14,-266 Z" fill="#111827"/>
+      <path d="M-9,-258 L0,-244 L9,-258 Z" fill="#b91c1c"/>
+      <path d="M0,-236 L0,-206" stroke="#94a3b8" stroke-width="2"/><rect x="-2.5" y="-238" width="5" height="9" rx="1.5" fill="#64748b"/>
+      <!-- まえかけ（黒）とロゴ -->
+      <path d="M-51,-150 L51,-150 L57,-44 L-57,-44 Z" fill="#161b26"/>
+      <path d="${fringe.join(' ')}" stroke="#161b26" stroke-width="2.2"/>
+      <ellipse cx="0" cy="-101" rx="25" ry="34" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+      ${emblemSVG(-17, -128, 0.17, '#e5e7eb', true)}
+      <text x="0" y="-77" font-size="10" fill="#e5e7eb" text-anchor="middle" font-family="serif" font-weight="700">一豆瞠</text>
+      <!-- こしの赤い布 -->
+      <path d="M-54,-162 Q0,-156 54,-162 L54,-148 Q0,-142 -54,-148 Z" fill="#c2410c"/>
+      <path d="M-54,-156 Q0,-150 54,-156" fill="none" stroke="#fb923c" stroke-width="2"/>
+      <path d="M-4,-160 L-14,-166 L-16,-146 L-4,-152 Z M4,-160 L14,-166 L16,-146 L4,-152 Z" fill="#ea580c"/><rect x="-5" y="-161" width="10" height="11" rx="2" fill="#c2410c"/>
+      <path d="M-3,-150 Q-8,-136 -6,-124 M3,-150 Q9,-138 6,-128" fill="none" stroke="#ea580c" stroke-width="5" stroke-linecap="round"/>
+      <path d="M0,-150 Q2,-140 -1,-132" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      ${o.noWave ? `<!-- 右うで（下ろしている） -->
+      <path d="M56,-232 Q68,-196 64,-158" fill="none" stroke="url(#skin)" stroke-width="17" stroke-linecap="round"/>
+      <circle cx="63" cy="-152" r="10" fill="#efc09a"/>
+      <path d="M56,-244 Q70,-226 72,-206 L52,-202 L50,-232 Z" fill="url(#shirt)" stroke="#cbd5e1" stroke-width="1.5"/>` : `<!-- 右うで（手をふる） -->
+      <g transform="rotate(${(o.wave || 0).toFixed(1)},54,-236)">
+        <path d="M56,-238 L82,-270 L90,-312" fill="none" stroke="url(#skin)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50,-246 Q60,-262 74,-262 L80,-246 Q70,-232 56,-228 Z" fill="url(#shirt)" stroke="#cbd5e1" stroke-width="1.5"/>
+        <ellipse cx="91" cy="-322" rx="10" ry="12" fill="#efc09a"/>
+        <path d="M84,-330 l-2,-10 M89,-333 l0,-11 M94,-332 l2,-10 M98,-326 l5,-7" stroke="#efc09a" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+`}
+      <!-- くび・頭 -->
+      <rect x="-9" y="-272" width="18" height="15" fill="#e8b48c"/>
+      <ellipse cx="-37" cy="-296" rx="6.5" ry="10" fill="#eab38a"/><ellipse cx="37" cy="-296" rx="6.5" ry="10" fill="#eab38a"/>
+      <ellipse cx="0" cy="-298" rx="36" ry="39" fill="url(#skin)"/>
+      <path d="M-37,-306 Q-42,-340 -4,-343 Q38,-345 37,-308 Q35,-318 29,-322 L25,-313 L19,-324 L11,-315 L5,-327 L-3,-316 L-11,-326 L-17,-315 L-25,-323 Q-33,-318 -37,-306 Z" fill="#1c1917"/><path d="M-8,-343 l-4,-6 M2,-344 l2,-7 M12,-342 l6,-5" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-24,-315 Q-15,-320 -7,-316 M7,-316 Q15,-320 24,-315" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+      ${eyes}
+      <ellipse cx="-24" cy="-286" rx="7" ry="4" fill="#f9a8a8" opacity=".55"/><ellipse cx="24" cy="-286" rx="7" ry="4" fill="#f9a8a8" opacity=".55"/>
+      <path d="M-2,-294 Q0,-290 3,-293" fill="none" stroke="#c98c66" stroke-width="2" stroke-linecap="round"/>
       ${mouth}
     </g>`;
   }
   const DEFS = `<defs>
     <pattern id="dotp" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#6b3b3b"/><circle cx="1.5" cy="1.5" r=".8" fill="#fff" opacity=".85"/></pattern>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec5ff"/><stop offset="1" stop-color="#e0f0ff"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9f5"/><stop offset="1" stop-color="#cfe7ff"/></linearGradient>
     <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+    <linearGradient id="steelH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".5" stop-color="#cbd5e1"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+    <radialGradient id="skin" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f9d7b5"/><stop offset="1" stop-color="#e8b088"/></radialGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e5e9ef"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".75" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe4ea"/></linearGradient>
+    <linearGradient id="stucco" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e4cc"/><stop offset="1" stop-color="#e3cfae"/></linearGradient>
+    <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9e7e1"/><stop offset=".12" stop-color="#f8f7f3"/><stop offset=".3" stop-color="#efede7"/><stop offset=".5" stop-color="#faf9f6"/>
+      <stop offset=".68" stop-color="#eeece5"/><stop offset=".85" stop-color="#f9f8f4"/><stop offset="1" stop-color="#e6e3dc"/></linearGradient>
+    <linearGradient id="noren" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ece9e2"/><stop offset=".5" stop-color="#fbfaf7"/><stop offset="1" stop-color="#e8e4dc"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3eef4"/><stop offset=".55" stop-color="#b9d1de"/><stop offset="1" stop-color="#9dbccc"/></linearGradient>
+    <linearGradient id="doorwood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d4520"/><stop offset=".5" stop-color="#94562c"/><stop offset="1" stop-color="#7a431f"/></linearGradient>
+    <linearGradient id="awnShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6f1fb"/><stop offset="1" stop-color="#8ccbe3"/></linearGradient>
+    <linearGradient id="tofuTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f2efe6"/></linearGradient>
+    <linearGradient id="counterTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7a56f"/><stop offset="1" stop-color="#c08a55"/></linearGradient>
+    <linearGradient id="wallIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e7d2"/><stop offset="1" stop-color="#ead6b8"/></linearGradient>
+    <linearGradient id="winLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#cfe9f7"/></linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5"/></filter>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".22"/></filter>
   </defs>`;
 
   // ---------- オープニング（自動で流れる・とばせる） ----------
   const OPEN_LEN = 12.5;
   const opening = { on: false, t0: 0 };
   const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  function cloudSVG(x, y, k){
+    return `<g transform="translate(${x},${y}) scale(${k})" fill="#fff" opacity=".95"><ellipse cx="0" cy="0" rx="34" ry="16"/><ellipse cx="-26" cy="6" rx="22" ry="12"/><ellipse cx="28" cy="6" rx="24" ry="12"/><ellipse cx="6" cy="-10" rx="20" ry="14"/></g>`;
+  }
   function storeSVG(t){
     const door = ease((t - 3.2) / 1.1), sway = Math.sin(t * 2.2);
     const s = [];
+    // 空と外壁
     s.push(`<rect width="600" height="520" fill="url(#sky)"/>`);
-    s.push(`<rect x="0" y="16" width="600" height="450" fill="#ead9bf"/>`);
-    // ひさし
-    for(let i = 0; i < 6; i++) s.push(`<polygon points="${300 + i * 50},0 ${350 + i * 50},0 ${358 + i * 50},34 ${308 + i * 50},34" fill="${['#f97316','#fde047'][i % 2]}"/>`);
-    s.push(`<rect x="300" y="32" width="300" height="5" fill="#d1d5db"/>`);
-    // 木の壁
-    s.push(`<rect x="250" y="58" width="310" height="400" fill="#9a5a2e"/>`);
-    for(let x = 250; x <= 560; x += 14) s.push(`<line x1="${x}" y1="58" x2="${x}" y2="458" stroke="#7a4422" stroke-width="1.5"/>`);
-    s.push(`<rect x="345" y="150" width="150" height="308" fill="#7a4422"/>`);
-    // 入口（戸が開くと中が見える）
-    s.push(`<rect x="362" y="238" width="118" height="210" fill="#3b2a1e"/>`);
-    s.push(`<g opacity="${(0.15 + 0.85 * door).toFixed(2)}"><rect x="362" y="238" width="118" height="210" fill="#f3e7d3"/><rect x="362" y="370" width="118" height="78" fill="#8b5a2b"/><rect x="372" y="330" width="60" height="40" fill="#bfe3f2"/><rect x="380" y="342" width="14" height="9" fill="#fff"/><rect x="404" y="346" width="14" height="9" fill="#fff"/></g>`);
-    const pane = (x) => `<g transform="translate(${x},238)"><rect width="59" height="210" fill="#8a4e26" stroke="#5c3317" stroke-width="3"/>
-      <rect x="6" y="6" width="47" height="118" fill="#cfe3ee" opacity=".85"/><line x1="29.5" y1="6" x2="29.5" y2="124" stroke="#5c3317" stroke-width="2"/><line x1="6" y1="65" x2="53" y2="65" stroke="#5c3317" stroke-width="2"/>
-      <line x1="12" y1="20" x2="24" y2="8" stroke="#fff" stroke-width="2" opacity=".7"/>
-      <rect x="6" y="132" width="47" height="70" fill="#9a5a2e"/></g>`;
-    s.push(pane(362 + 59 * 0));
-    s.push(pane(421 - 57 * door));
+    s.push(cloudSVG(330 + t * 4, 14, .7), cloudSVG(560 - t * 3, 6, .55));
+    s.push(`<rect x="0" y="18" width="600" height="448" fill="url(#stucco)"/>`);
+    s.push(`<rect x="0" y="14" width="600" height="7" fill="#9ca3af"/>`);
+    // テント（ひさし）
+    s.push(`<rect x="286" y="40" width="314" height="44" fill="url(#awnShade)"/>`);
+    for(let i = 0; i < 7; i++){
+      const x0 = 290 + i * 46;
+      s.push(`<polygon points="${x0},18 ${x0 + 46},18 ${x0 + 50},40 ${x0 + 4},40" fill="${['#ea580c','#facc15','#dc2626'][i % 3]}"/>`);
+    }
+    let val = 'M290,40';
+    for(let x = 290; x < 600; x += 23) val += ` Q${x + 11.5},56 ${x + 23},40`;
+    s.push(`<path d="${val} L600,40 L290,40 Z" fill="#c2410c"/>`);
+    s.push(`<path d="${val}" fill="none" stroke="#9a3412" stroke-width="1.5"/>`);
+    s.push(`<rect x="288" y="36" width="312" height="5" fill="#e5e7eb"/>`);
+    // 木の壁（板ごとに色と木目を変える）
+    s.push(`<rect x="246" y="54" width="318" height="9" fill="#5c3317"/>`);
+    for(let i = 0; i < 20; i++){
+      const x = 248 + i * 15.6, c = ['#9b5b2f','#a4653a','#94552b','#a05f33'][Math.floor(R(i) * 4)];
+      s.push(`<rect x="${x.toFixed(1)}" y="63" width="15.6" height="395" fill="${c}"/>`);
+      s.push(`<line x1="${x.toFixed(1)}" y1="63" x2="${x.toFixed(1)}" y2="458" stroke="#5c3317" stroke-width="1.6" opacity=".7"/>`);
+      for(let k = 0; k < 3; k++){ const gy = 90 + R(i * 7 + k) * 330, gx = x + 3 + R(i * 3 + k) * 9; s.push(`<path d="M${gx.toFixed(1)},${gy.toFixed(1)} q2,14 -1,30" fill="none" stroke="#c07a46" stroke-width="1" opacity=".45"/>`); }
+    }
+    s.push(`<rect x="248" y="63" width="312" height="14" fill="#000" opacity=".12"/>`);
+    // 入口のわく
+    s.push(`<rect x="342" y="150" width="156" height="308" fill="#5c3317"/>`);
+    s.push(`<rect x="352" y="230" width="136" height="228" fill="#3b2412"/>`);
+    // 戸のむこう（開くと店内が見える）
+    s.push(`<g opacity="${(0.25 + 0.75 * door).toFixed(2)}"><rect x="358" y="236" width="124" height="222" fill="url(#wallIn)"/>
+      <rect x="358" y="236" width="124" height="16" fill="#c9a77d"/>
+      <rect x="362" y="290" width="40" height="18" rx="3" fill="#e0f2fe" stroke="#94a3b8"/><rect x="408" y="290" width="40" height="18" rx="3" fill="#fef3c7" stroke="#94a3b8"/>
+      <polygon points="358,372 482,372 482,388 358,388" fill="#c08a55"/><rect x="358" y="388" width="124" height="70" fill="#8b5a2b"/>
+      <polygon points="370,374 440,374 444,386 366,386" fill="#bfe3f2"/>
+      <rect x="378" y="377" width="14" height="6" fill="#fff"/><rect x="398" y="377" width="14" height="6" fill="#fff"/><rect x="418" y="377" width="14" height="6" fill="#fff"/></g>`);
+    // ガラス戸（右の戸が左にすべる）
+    const pane = x => `<g transform="translate(${x.toFixed(1)},236)" filter="url(#drop)">
+      <rect width="62" height="222" fill="url(#doorwood)" stroke="#4a2810" stroke-width="2"/>
+      ${[0,1].map(r => [0,1].map(c => `<rect x="${7 + c * 25}" y="${8 + r * 60}" width="23" height="56" fill="url(#glass)" opacity="${0.55 + 0.35 * (1 - door * (x > 400 ? 1 : 0))}"/>`).join('')).join('')}
+      <path d="M12,22 L26,10 M12,34 L30,16 M37,82 L50,70" stroke="#fff" stroke-width="2" opacity=".7"/>
+      <rect x="7" y="134" width="48" height="78" fill="#8a4e26" stroke="#5c3317" stroke-width="1.5"/>
+      <rect x="13" y="140" width="36" height="66" fill="none" stroke="#a8693b" stroke-width="1.5"/>
+      <rect x="${x > 400 ? 6 : 52}" y="118" width="4" height="16" rx="2" fill="#2b1a0e"/></g>`;
+    s.push(pane(358));
+    s.push(pane(420 - 58 * door));
     // のれん「とうふ」
-    s.push(`<rect x="346" y="166" width="150" height="5" fill="#5c3317" rx="2"/>`);
+    s.push(`<rect x="344" y="164" width="152" height="6" rx="3" fill="#4a2810"/><circle cx="344" cy="167" r="5" fill="#2b1a0e"/><circle cx="496" cy="167" r="5" fill="#2b1a0e"/>`);
     ['', 'と', 'う', 'ふ', ''].forEach((c, i) => {
-      const x = 350 + i * 29;
-      s.push(`<g transform="rotate(${(sway * 2.2 * (i % 2 ? 1 : -1)).toFixed(2)},${x + 14},171)"><rect x="${x}" y="171" width="27" height="66" fill="#f8f7f3" stroke="#d6d3d1"/>${c ? `<text x="${x + 13.5}" y="212" font-size="22" font-weight="700" fill="#3b2a20" text-anchor="middle" font-family="serif">${c}</text>` : ''}</g>`);
+      const x = 348 + i * 29.2, a = sway * (1.6 + i * 0.3) * (i % 2 ? 1 : -0.8);
+      s.push(`<g transform="rotate(${a.toFixed(2)},${(x + 14).toFixed(1)},170)"><path d="M${x},170 L${x + 27.5},170 L${x + 27.5},236 Q${x + 14},240 ${x},236 Z" fill="url(#noren)" stroke="#d6d3d1"/>
+        <path d="M${x + 4},176 l0,6 M${x + 23},176 l0,6" stroke="#d6d3d1"/>
+        ${c ? `<text x="${x + 13.75}" y="214" font-size="23" font-weight="700" fill="#2b1a0e" text-anchor="middle" font-family="'Yu Mincho','Hiragino Mincho ProN',serif">${c}</text>` : ''}</g>`);
     });
-    // 黒い看板
-    s.push(`<rect x="266" y="190" width="70" height="140" fill="#1f1f1f" stroke="#5c3317" stroke-width="2"/>`);
-    s.push(`<text x="301" y="210" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" font-family="serif">一豆瞠</text>`);
-    s.push(`<circle cx="301" cy="250" r="22" fill="none" stroke="#e5e7eb" stroke-width="5" stroke-dasharray="2 3"/>`);
-    s.push(emblemSVG(290, 242, 0.11, '#e5e7eb').replace(/url\(#dotp\)/g, '#e5e7eb'));
-    ['平日 9:00-11:00', '土 9:00-12:30', '日 不定休'].forEach((tx, i) => s.push(`<text x="301" y="${292 + i * 11}" font-size="8" fill="#fff" text-anchor="middle">${tx}</text>`));
-    s.push(`<rect x="512" y="225" width="36" height="80" fill="#1e3a5f" stroke="#5c3317" stroke-width="2"/>`);
-    // 床・ベンチ・看板
-    s.push(`<rect x="0" y="456" width="600" height="64" fill="#e7e5e4"/>`);
-    for(let x = 0; x < 600; x += 30) s.push(`<line x1="${x}" y1="456" x2="${x - 20}" y2="520" stroke="#d6d3d1"/>`);
-    s.push(`<line x1="0" y1="485" x2="600" y2="485" stroke="#d6d3d1"/>`);
-    s.push(`<rect x="300" y="438" width="110" height="10" fill="#e0a458" rx="2"/><rect x="306" y="448" width="8" height="26" fill="#c98b3f"/><rect x="396" y="448" width="8" height="26" fill="#c98b3f"/>`);
-    s.push(`<rect x="504" y="410" width="58" height="46" fill="#1f1f1f" stroke="#555"/><text x="533" y="426" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">SOY FROZEN</text><text x="533" y="446" font-size="9" fill="#fde047" text-anchor="middle">¥600</text>`);
-    // 白い幕（マーク）
-    s.push(`<rect x="12" y="26" width="236" height="440" fill="#f6f5f1" stroke="#d6d3d1"/>`);
-    s.push(`<ellipse cx="130" cy="246" rx="98" ry="178" fill="none" stroke="#6b3b3b" stroke-width="3"/><ellipse cx="130" cy="246" rx="91" ry="171" fill="none" stroke="#6b3b3b" stroke-width="1"/>`);
+    // 黒い看板（花輪とマーク）
+    s.push(`<g filter="url(#drop)"><rect x="262" y="186" width="74" height="146" fill="#6b3f1f"/><rect x="266" y="190" width="66" height="138" fill="#1f1f1f"/></g>`);
+    s.push(`<text x="299" y="208" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" font-family="serif">一豆瞠</text>`);
+    for(let k = 0; k < 22; k++){ const a = k / 22 * Math.PI * 2; s.push(`<circle cx="${(299 + Math.cos(a) * 21).toFixed(1)}" cy="${(250 + Math.sin(a) * 21).toFixed(1)}" r="${(2.6 + R(k) * 1.6).toFixed(1)}" fill="none" stroke="#f3f4f6" stroke-width="1"/>`); }
+    s.push(emblemSVG(285, 241, 0.13, '#f3f4f6', true));
+    ['平日 9:00-11:00', '土 9:00-12:30', '日 不定休'].forEach((tx, i) => s.push(`<text x="299" y="${292 + i * 11}" font-size="8" fill="#f3f4f6" text-anchor="middle">${tx}</text>`));
+    // 右のポスター
+    s.push(`<g filter="url(#drop)"><rect x="510" y="222" width="40" height="84" fill="#4a2810"/><rect x="513" y="225" width="34" height="78" fill="#1e3a5f"/>
+      <circle cx="526" cy="250" r="9" fill="#38bdf8" opacity=".7"/><circle cx="536" cy="272" r="12" fill="#22c55e" opacity=".55"/><path d="M516,292 q8,-8 16,0 t14,0" fill="none" stroke="#fde047" stroke-width="2"/></g>`);
+    // 歩道のタイル
+    s.push(`<rect x="0" y="458" width="600" height="62" fill="#e5e7eb"/>`);
+    s.push(`<rect x="0" y="458" width="600" height="10" fill="#000" opacity=".08"/>`);
+    for(let k = -2; k < 24; k++) s.push(`<line x1="${k * 28}" y1="458" x2="${k * 28 - 24}" y2="520" stroke="#d1d5db" stroke-width="1.2"/>`);
+    [474, 494, 516].forEach(yy => s.push(`<line x1="0" y1="${yy}" x2="600" y2="${yy}" stroke="#d1d5db" stroke-width="1.2"/>`));
+    // ベンチ
+    s.push(`<ellipse cx="356" cy="484" rx="64" ry="6" fill="#000" opacity=".15"/>`);
+    s.push(`<rect x="300" y="452" width="10" height="30" fill="#c8893f"/><rect x="402" y="452" width="10" height="30" fill="#c8893f"/>`);
+    [0, 1, 2].forEach(k => s.push(`<rect x="294" y="${438 + k * 5}" width="124" height="4.2" rx="1.5" fill="${k === 0 ? '#f0b46a' : '#e2a259'}"/>`));
+    s.push(`<rect x="294" y="452" width="124" height="5" fill="#b77a35"/>`);
+    // SOY FROZEN の看板
+    s.push(`<g filter="url(#drop)"><polygon points="512,488 520,412 568,412 576,488" fill="#8b5a2b"/><rect x="518" y="416" width="52" height="56" fill="#1f1f1f"/>
+      <text x="544" y="430" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700">SOY FROZEN</text>
+      <path d="M536,436 l16,0 l-3,22 l-10,0 Z" fill="#fef3c7" opacity=".9"/><ellipse cx="544" cy="436" rx="9" ry="3" fill="#fde68a"/>
+      <text x="544" y="468" font-size="8" fill="#fde047" text-anchor="middle">¥600</text></g>`);
+    // 白い幕（マーク）と、下の重り
+    s.push(`<rect x="4" y="22" width="252" height="7" rx="3" fill="#57534e"/>`);
+    s.push(`<path d="M12,29 L248,29 L248,462 Q130,468 12,462 Z" fill="url(#cloth)" stroke="#d6d3d1" filter="url(#drop)"/>`);
+    s.push(`<path d="M130,462 L132,488" stroke="#9ca3af" stroke-width="2"/><rect x="120" y="486" width="26" height="22" rx="3" fill="#1f2937"/>`);
+    s.push(`<ellipse cx="130" cy="244" rx="98" ry="178" fill="none" stroke="#6b3b3b" stroke-width="3.2"/><ellipse cx="130" cy="244" rx="91" ry="171" fill="none" stroke="#6b3b3b" stroke-width="1"/>`);
     s.push(`<path id="arcT" d="M70,190 A72,72 0 0 1 196,170" fill="none"/><text font-size="15" fill="#6b3b3b" letter-spacing="3"><textPath href="#arcT">てづくりとうふ</textPath></text>`);
     s.push(emblemSVG(44, 178, 0.85));
-    s.push(`<text x="130" y="348" font-size="46" font-weight="700" fill="#6b3b3b" text-anchor="middle" font-family="serif">一豆瞠</text>`);
+    s.push(`<text x="130" y="348" font-size="46" font-weight="700" fill="#6b3b3b" text-anchor="middle" font-family="'Yu Mincho','Hiragino Mincho ProN',serif">一豆瞠</text>`);
     s.push(`<text x="130" y="378" font-size="16" font-weight="700" fill="#6b3b3b" text-anchor="middle">イットウドウ</text>`);
     s.push(`<text x="130" y="402" font-size="11" fill="#6b3b3b" text-anchor="middle" letter-spacing="3">MARUGAME</text>`);
+    // 日ざし
+    s.push(`<polygon points="600,0 600,140 420,0" fill="#fff" opacity=".12"/>`);
     return s.join('');
   }
   function bubbleSVG(x, y, w, text, tailX){
     const lines = text.split('\n'), h = 22 + lines.length * 26;
-    return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fff" stroke="#6b3b3b" stroke-width="2.5"/>
-      <polygon points="${tailX - 10},${y + h - 1} ${tailX + 10},${y + h - 1} ${tailX + 4},${y + h + 18}" fill="#fff" stroke="#6b3b3b" stroke-width="2.5" stroke-linejoin="round"/>
+    return `<g filter="url(#drop)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#fff" stroke="#6b3b3b" stroke-width="2.5"/>
+      <polygon points="${tailX - 10},${y + h - 1} ${tailX + 10},${y + h - 1} ${tailX + 14},${y + h + 20}" fill="#fff" stroke="#6b3b3b" stroke-width="2.5" stroke-linejoin="round"/>
       <rect x="${tailX - 12}" y="${y + h - 4}" width="24" height="5" fill="#fff"/>
       ${lines.map((l, i) => `<text x="${x + w / 2}" y="${y + 30 + i * 26}" font-size="20" font-weight="700" fill="#3b2a20" text-anchor="middle">${l}</text>`).join('')}</g>`;
   }
+  // 水槽（ステンレス）に浮かぶとうふ
+  function tankSVG(t){
+    const s = [];
+    const BL = [30, 256], BR = [206, 256], FR = [222, 346], FL = [14, 346];
+    const Q = (u, v) => [BL[0] + (BR[0] - BL[0]) * u + ((FL[0] + (FR[0] - FL[0]) * u) - (BL[0] + (BR[0] - BL[0]) * u)) * v, BL[1] + (FL[1] - BL[1]) * v];
+    const poly = ps => ps.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+    s.push(`<polygon points="${poly([BL, BR, FR, FL])}" fill="url(#water)"/>`);
+    s.push(`<polygon points="${poly([BL, BR, Q(1, .18), Q(0, .18)])}" fill="#7fb6cc" opacity=".35"/>`);
+    // とうふ（奥の列から）
+    const blocks = [[.2,.3],[.5,.28],[.8,.3],[.16,.7],[.5,.72],[.84,.7]];
+    blocks.forEach(([u, v], i) => {
+      const bob = Math.sin(t * 1.8 + i * 1.3) * 1.2;
+      const w = 0.22, d = 0.24, k = 0.85 + v * 0.25;
+      const p = [Q(u - w / 2, v - d / 2), Q(u + w / 2, v - d / 2), Q(u + w / 2, v + d / 2), Q(u - w / 2, v + d / 2)].map(q => [q[0], q[1] + bob]);
+      const sh = p.map(q => [q[0] + 3, q[1] + 6]);
+      const side = [p[3], p[2], [p[2][0], p[2][1] + 7 * k], [p[3][0], p[3][1] + 7 * k]];
+      s.push(`<polygon points="${poly(sh)}" fill="#3b7f9b" opacity=".35" filter="url(#soft)"/>`);
+      s.push(`<polygon points="${poly(side)}" fill="#e9eef0"/><polygon points="${poly(side)}" fill="#8ccbe3" opacity=".45"/>`);
+      s.push(`<polygon points="${poly(p)}" fill="url(#tofuTop)" stroke="#d9e6ea" stroke-width="1"/>`);
+      s.push(`<path d="M${(p[0][0] + 4).toFixed(1)},${(p[0][1] + 3).toFixed(1)} L${(p[1][0] - 6).toFixed(1)},${(p[1][1] + 3).toFixed(1)}" stroke="#fff" stroke-width="2" opacity=".9"/>`);
+    });
+    // 水面のゆらめき
+    for(let k = 0; k < 7; k++){
+      const u = (k * 0.137 + t * 0.03) % 1, v = 0.1 + (k % 4) * 0.25, a = Q(u, v), b = Q(Math.min(1, u + 0.09), v);
+      s.push(`<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)} q${((b[0] - a[0]) / 2).toFixed(1)},-1.2 ${(b[0] - a[0]).toFixed(1)},0" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/>`);
+    }
+    // ふち
+    s.push(`<polygon points="${poly([BL, BR, FR, FL])}" fill="none" stroke="url(#steelH)" stroke-width="8" stroke-linejoin="round"/>`);
+    s.push(`<polygon points="${poly([BL, BR, FR, FL])}" fill="none" stroke="#64748b" stroke-width="1" transform="translate(0,0)"/>`);
+    return s.join('');
+  }
   function shopSVG(t){
     const s = [];
-    s.push(`<rect width="600" height="520" fill="#f3e7d3"/>`);
-    for(let x = 0; x < 600; x += 40) s.push(`<line x1="${x}" y1="0" x2="${x}" y2="380" stroke="#e6d3b6" stroke-width="2"/>`);
-    s.push(`<rect x="0" y="120" width="600" height="10" fill="#b07b4a"/>`);
-    [[40,'#e0f2fe'],[90,'#fef3c7'],[470,'#fef3c7'],[520,'#e0f2fe']].forEach(([x, c]) => s.push(`<rect x="${x}" y="80" width="34" height="40" rx="6" fill="${c}" stroke="#b07b4a"/>`));
-    s.push(emblemSVG(236, 150, 0.45));
-    // 水槽ととうふ
-    s.push(`<rect x="30" y="292" width="200" height="96" fill="#bfe3f2" stroke="#7fb4c9" stroke-width="3" opacity=".9"/>`);
-    [[48,318],[96,326],[150,316],[70,350],[130,354],[182,346]].forEach(([x, y], i) => s.push(`<g transform="translate(${x},${y + Math.sin(t * 2 + i) * 2})"><rect width="38" height="24" fill="#fffdf3" stroke="#d6d3d1"/><polygon points="0,0 10,-7 48,-7 38,0" fill="#fff" stroke="#d6d3d1"/></g>`));
-    // 店員さん（カウンターのうしろから出てくる）
-    const rise = (1 - ease((t - 5.5) / 1)) * 230;
-    const talk = (t > 6.6 && t < 8.6 && Math.floor(t * 6) % 2 === 0) || (t > 8.8 && t < 11 && Math.floor(t * 6) % 2 === 0);
-    s.push(keeperSVG(420, 386 + rise, 1.15, { talk, blink: (t % 3.1) < 0.12 }));
-    // カウンター
-    s.push(`<rect x="0" y="380" width="600" height="140" fill="#8b5a2b"/><rect x="0" y="376" width="600" height="10" fill="#a86b38"/>`);
+    // かべ・窓・品書き・たな
+    s.push(`<rect width="600" height="520" fill="url(#wallIn)"/>`);
+    for(let x = 0; x < 600; x += 34) s.push(`<line x1="${x}" y1="0" x2="${x}" y2="300" stroke="#e2cba8" stroke-width="2"/>`);
+    s.push(`<rect x="18" y="36" width="122" height="122" fill="#8b5a2b"/><rect x="24" y="42" width="110" height="110" fill="url(#winLight)"/>`);
+    s.push(`<path d="M79,42 L79,152 M24,97 L134,97" stroke="#8b5a2b" stroke-width="4"/><polygon points="34,50 66,50 38,144 24,144 24,70" fill="#fff" opacity=".45"/>`);
+    s.push(`<rect x="152" y="30" width="180" height="5" rx="2" fill="#6b3f1f"/>`);
+    [['もめん', '#fff7ed'], ['きぬ', '#fff7ed'], ['あつあげ', '#fef3c7'], ['とうにゅう', '#ecfeff']].forEach(([w, c], i) => {
+      const x = 160 + i * 44, sw = Math.sin(t * 1.5 + i) * 1.5;
+      s.push(`<g transform="rotate(${sw.toFixed(2)},${x + 18},35)"><line x1="${x + 18}" y1="35" x2="${x + 18}" y2="42" stroke="#6b3f1f" stroke-width="1.5"/><rect x="${x + 2}" y="42" width="32" height="${24 + w.length * 18}" rx="2" fill="${c}" stroke="#c9a77d"/>
+        ${w.split('').map((ch, j) => `<text x="${x + 18}" y="${62 + j * 18}" font-size="15" font-weight="700" fill="#3b2a20" text-anchor="middle" font-family="'Yu Mincho','Hiragino Mincho ProN',serif">${ch}</text>`).join('')}</g>`);
+    });
+    s.push(`<g filter="url(#drop)"><ellipse cx="392" cy="84" rx="48" ry="48" fill="#f8f7f3" stroke="#6b3b3b" stroke-width="2.5"/></g>`);
+    s.push(emblemSVG(362, 50, 0.3));
+    s.push(`<text x="392" y="118" font-size="14" font-weight="700" fill="#6b3b3b" text-anchor="middle" font-family="'Yu Mincho','Hiragino Mincho ProN',serif">一豆瞠</text>`);
+    s.push(`<rect x="388" y="222" width="212" height="8" fill="#8b5a2b"/>`);
+    [400, 428, 456, 484, 512, 540, 568].forEach((x, i) => s.push(`<g><rect x="${x}" y="${178 + (i % 2) * 6}" width="20" height="${44 - (i % 2) * 6}" rx="5" fill="#fafaf9" stroke="#d6d3d1"/><rect x="${x + 4}" y="${172 + (i % 2) * 6}" width="12" height="8" rx="2" fill="#a16207"/><rect x="${x + 3}" y="${196}" width="14" height="12" fill="#6b3b3b" opacity=".75"/></g>`));
+    s.push(`<rect x="0" y="300" width="600" height="220" fill="#d9c3a0"/>`);
+    // 店員さん（右から歩いてくる）
+    const walk = ease((t - 5.3) / 1.3), kx = 700 - (700 - 480) * walk;
+    const step = walk < 1 ? Math.abs(Math.sin(t * 9)) * 6 : 0;
+    const talk = ((t > 6.9 && t < 8.7) || (t > 8.9 && t < 11.2)) && Math.floor(t * 7) % 2 === 0;
+    const wave = t > 6.6 && t < 8.7 ? Math.sin(t * 9) * 14 : -60;
+    s.push(keeperSVG(kx, 506 - step, 1.12, { talk, blink: (t % 3.1) < 0.12, wave: wave === -60 ? 0 : wave, noWave: wave === -60 }));
+    // カウンターと水槽
+    s.push(`<polygon points="0,246 344,246 356,356 0,356" fill="url(#counterTop)"/>`);
+    s.push(`<rect x="0" y="356" width="356" height="164" fill="#8b5a2b"/>`);
+    for(let x = 0; x < 356; x += 30) s.push(`<line x1="${x}" y1="356" x2="${x}" y2="520" stroke="#6b3f1f" stroke-width="2" opacity=".6"/>`);
+    s.push(`<rect x="0" y="352" width="356" height="7" fill="#a86b38"/><polygon points="344,246 356,356 356,520 344,520" fill="#6b3f1f"/>`);
+    s.push(tankSVG(t));
     // まな板ととうふ
     const tofuIn = ease((t - 9.6) / 0.8);
     if(tofuIn > 0){
-      s.push(`<g opacity="${tofuIn}" transform="translate(0,${(1 - tofuIn) * -30})"><rect x="300" y="362" width="200" height="16" fill="#e0b07a" stroke="#b07b4a"/>
-        <rect x="350" y="318" width="100" height="44" fill="#fffdf3" stroke="#c8c2b4"/><polygon points="350,318 372,302 472,302 450,318" fill="#fff" stroke="#c8c2b4"/><polygon points="450,318 472,302 472,346 450,362" fill="#f4f1e6" stroke="#c8c2b4"/></g>`);
+      s.push(`<g opacity="${tofuIn.toFixed(2)}" transform="translate(0,${((1 - tofuIn) * -30).toFixed(1)})" filter="url(#drop)">
+        <polygon points="234,300 332,300 340,338 230,338" fill="#e8bd88" stroke="#b07b4a"/><polygon points="230,338 340,338 340,346 230,346" fill="#c98f55"/>
+        <polygon points="258,302 312,302 318,318 256,318" fill="url(#tofuTop)" stroke="#d6d0c0"/>
+        <polygon points="256,318 318,318 318,334 256,334" fill="#f6f2e7" stroke="#d6d0c0"/>
+        <polygon points="318,318 312,302 312,316 318,334" fill="#e9e3d2" stroke="#d6d0c0"/></g>`);
     }
-    if(t > 6.6 && t < 8.7) s.push(bubbleSVG(110, 40, 300, 'いらっしゃい！\n一豆瞠へようこそ。', 390));
-    if(t > 8.8 && t < 12.5) s.push(bubbleSVG(60, 40, 380, '今日は、とうふを切って\n切り口の形をあててもらうよ！', 390));
+    if(t > 6.7 && t < 8.7) s.push(bubbleSVG(90, 160, 300, 'いらっしゃい！\n一豆瞠へようこそ。', 376));
+    if(t > 8.9 && t < 12.5) s.push(bubbleSVG(40, 160, 360, '今日は、とうふを切って\n切り口の形をあててもらうよ！', 386));
     return s.join('');
   }
   function drawOpening(t){
@@ -787,7 +951,7 @@
       parts.push(`<g transform="translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${z.toFixed(3)})">${storeSVG(t)}</g>`);
       const f = ease((t - 4.2) / 0.8);
       if(f > 0) parts.push(`<rect width="600" height="520" fill="#fff" opacity="${f}"/>`);
-      if(t < 2.6) parts.push(`<text x="300" y="500" font-size="18" font-weight="700" fill="#3b2a20" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5" opacity="${1 - ease((t - 2) / 0.6)}">丸亀の とうふ屋さん「一豆瞠」</text>`);
+      if(t < 2.6) parts.push(`<g opacity="${(1 - ease((t - 2) / 0.6)).toFixed(2)}"><rect x="150" y="480" width="300" height="32" rx="16" fill="#fff" opacity=".9"/><text x="300" y="502" font-size="17" font-weight="700" fill="#3b2a20" text-anchor="middle">丸亀の とうふ屋さん「一豆瞠」</text></g>`);
     } else {
       parts.push(shopSVG(t));
       const f = 1 - ease((t - 5) / 0.6);
@@ -835,7 +999,7 @@
 
   // ---------- 店員さんのせりふ ----------
   function talkHTML(text){
-    return `<div class="talk"><svg class="avatar" viewBox="-62 -210 124 112">${DEFS}${keeperSVG(0, 0, 1, {})}</svg><div class="bubble">${text}</div></div>`;
+    return `<div class="talk"><svg class="avatar" viewBox="-50 -352 100 100">${DEFS}${keeperSVG(0, 0, 1, { noWave: true })}</svg><div class="bubble">${text}</div></div>`;
   }
   function renderQuiz(){
     const box = $('quizBox');
