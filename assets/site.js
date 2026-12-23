@@ -604,10 +604,36 @@
     }
     const furikaeriLink = document.getElementById('furikaeriLink');
     if(furikaeriLink) furikaeriLink.hidden = !hasCommonGem();
+    renderJumpLinks(s, u);
     const i = s.units.indexOf(u);
     const prev = s.units[i - 1], next = s.units[i + 1];
     nav.innerHTML = `<span>${prev ? `<a href="${unitUrl(s, prev)}">← ${esc(prev.name)}</a>` : ''}</span>
       <span>${next ? `<a href="${unitUrl(s, next)}">${esc(next.name)} →</a>` : ''}</span>`;
+  }
+
+  // 単元ページの上に「アプリ 6」「プリント 4」などの目次を出し、下の欄へすぐ移れるようにする。
+  // 教材がある欄が2つ以上のときだけ出す。
+  function renderJumpLinks(s, u){
+    const lead = document.querySelector('.page-lead');
+    if(!lead) return;
+    const c = counts(s, u);
+    const items = [
+      ['slideSection', '授業スライド', c.slides],
+      ['appSection',   'アプリ',       c.apps],
+      ['printSection', 'プリント',     c.prints],
+      ['videoSection', '動画',         c.videos],
+      ['gemSection',   '振り返りGEM',  c.gems]
+    ].filter(x => x[2]);
+    if(items.length < 2) return;
+    lead.insertAdjacentHTML('afterend', `<nav class="jump-nav" aria-label="このページの目次">${items.map(([id, name, n]) =>
+      `<a href="#${id}">${name}<span>${n}</span></a>`).join('')}</nav>`);
+    items.forEach(([id]) => document.getElementById(id).closest('.section').classList.add('jump-target'));
+    lead.nextElementSibling.addEventListener('click', e => {
+      const a = e.target.closest('a');
+      if(!a) return;
+      e.preventDefault();
+      document.getElementById(a.hash.slice(1)).closest('.section').scrollIntoView();
+    });
   }
 
   // ---- AI学習サポートページ ----

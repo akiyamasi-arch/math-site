@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2次関数の最大値・最小値</title>
   
   
@@ -39,12 +40,14 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
+      height: 100dvh; /* スマホのアドレスバーで下のボタンが隠れないように */
       overflow: hidden;
     }
 
     /* スライド表示エリア */
     #slide-container {
       flex: 1;
+      min-height: 0;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -64,7 +67,6 @@
       box-sizing: border-box;
       display: none;
       flex-direction: column;
-      justify-content: center;
       animation: fadeIn 0.5s ease;
       overflow-y: auto;
     }
@@ -72,6 +74,10 @@
     .slide.active {
       display: flex;
     }
+    /* 上下中央に置く。画面に入りきらないときは、上から順にスクロールして読める */
+    .slide > * { flex-shrink: 0; }
+    .slide > :first-child { margin-top: auto; }
+    .slide > :last-child { margin-bottom: auto; }
 
     /* コンテンツスタイル */
     h1 {
@@ -186,10 +192,27 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* スマホ */
+    @media (max-width: 600px) {
+      #slide-container { padding: 8px; }
+      .slide { padding: 20px 16px; max-height: none; }
+      h1 { font-size: 1.5rem; margin-bottom: 16px; }
+      h2 { font-size: 1.3rem; margin-bottom: 12px; }
+      p, li { font-size: 1.05rem; line-height: 1.7; margin-bottom: 10px; }
+      ul, ol { padding-left: 24px; }
+      #controls { padding: 10px 8px; }
+      #progress-container { margin: 0 8px; }
+      button { font-size: 1rem; padding: 10px 14px; min-height: 44px; }
+      .submit-area { max-width: 100%; box-sizing: border-box; padding: 12px; }
+      .submit-area input { max-width: 100%; box-sizing: border-box; }
+    }
+    #hint-canvas { max-width: 100%; height: auto; }
   </style>
 </head>
 <body>
 
+  <div style="padding:0 16px;background:white;border-bottom:1px solid #ddd;"><a href="../unit.html?s=math1&u=nijikansu" style="display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#C74700;font-weight:700;font-size:14px;text-decoration:underline;">← 単元ページに戻る</a></div>
   <div id="slide-container"></div>
 
   <div id="controls">
@@ -353,7 +376,7 @@
       
       document.addEventListener('keydown', (e) => {
         if (!quizMode) {
-          if (e.key === 'ArrowRight' || e.key === 'Space') nextSlide();
+          if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
           if (e.key === 'ArrowLeft') prevSlide();
         }
       });

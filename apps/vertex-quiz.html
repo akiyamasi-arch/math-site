@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
   <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2次関数のグラフ演習（頂点）｜数学学習サイト</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
     <base target="_top">
@@ -47,6 +50,8 @@
         };
       }
     </script>
+
+    <div class="w-full max-w-md"><a href="../unit.html?s=math1&u=nijikansu" style="display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#C74700;font-weight:700;font-size:14px;text-decoration:underline;">← 単元ページに戻る</a></div>
 
     <div class="w-full max-w-md bg-white rounded-xl shadow-lg p-6">
       <h1 class="text-xl font-bold text-center text-gray-800 mb-4">2次関数のグラフ演習 (5問)</h1>
@@ -143,6 +148,7 @@
       let answersLog = []; 
       let isGraphMode = true;
       let startTime;
+      let locked = false; // 判定を表示している間は、回答を重ねて受け付けない
 
       // 初期化
       google.script.run.withSuccessHandler(data => {
@@ -177,6 +183,7 @@
         document.getElementById('ans-x').value = '';
         document.getElementById('ans-y').value = '';
         document.getElementById('feedback').innerText = '';
+        locked = false;
 
         const graphContainer = document.getElementById('graph-container');
         const eqContainer = document.getElementById('equation-container');
@@ -188,7 +195,7 @@
           try {
             functionPlot({
               target: '#graph',
-              width: 350, 
+              width: document.getElementById('graph').clientWidth || 300,
               height: 300,
               yAxis: { domain: [-6, 6] },
               xAxis: { domain: [-6, 6] },
@@ -204,15 +211,17 @@
       }
 
       function checkAnswer() {
+        if (locked) return;
         const p = problems[currentIdx];
-        const userX = parseInt(document.getElementById('ans-x').value);
-        const userY = parseInt(document.getElementById('ans-y').value);
+        const userX = parseFloat(document.getElementById('ans-x').value);
+        const userY = parseFloat(document.getElementById('ans-y').value);
 
         if (isNaN(userX) || isNaN(userY)) {
           alert("数字を入力してください");
           return;
         }
 
+        locked = true;
         const isCorrect = (userX === p.ansX && userY === p.ansY);
         const feedback = document.getElementById('feedback');
 

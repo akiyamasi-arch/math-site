@@ -735,3 +735,17 @@ a.ex-btn:hover, a.ex-btn:focus-visible{background:var(--orange-50);text-decorati
 .kk-tabs a:hover,.kk-tabs a:focus-visible{background:var(--orange-50);}
 .kk-tabs a[aria-current="page"]{background:var(--orange-800);color:#fff;}
 .kk-tabs a[aria-current="page"] span{color:#FFE8D9;}
+
+/* ---- 単元ページの目次（下の欄へ移るボタン） ---- */
+.jump-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 var(--sp-4);}
+.jump-nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;background:var(--card);border:1px solid var(--orange-800);border-radius:999px;color:var(--orange-800);font-size:14px;font-weight:700;text-decoration:none;}
+.jump-nav a:hover{background:var(--orange-50);}
+.jump-nav a span{background:var(--orange-50);color:var(--ink);border-radius:999px;padding:0 8px;font-size:12px;}
+.jump-target{scroll-margin-top:16px;}
+
+/* ---- スマホ：上のメニューを指で押しやすい大きさにする ---- */
+@media (max-width:700px){
+  .site-nav{gap:0 4px;}
+  .site-nav > a, .site-nav .nav-menu > a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;}
+  .site-nav .nav-menu{display:inline-flex;}
+}
